@@ -373,10 +373,10 @@ function showPeek(el){
  place(el,box,true)
 }
 function hidePeek(){peekFor=null;$('#peek').hidden=true}
-function overlay(html){$('#sheet').innerHTML=html;$('#overlay').hidden=false;$('#overlay').scrollTop=0;clearTip();hidePeek()}
+function overlay(html){$('#sheet').innerHTML='<button class="x mono" type="button" onclick="closeOverlay()">Close</button>'+html;$('#overlay').hidden=false;$('#overlay').scrollTop=0;clearTip();hidePeek()}
 function closeOverlay(){$('#overlay').hidden=true}
 function outline(){
- let html='<button class="x mono" onclick="closeOverlay()">close · esc</button><h1>Contents</h1><div class="toc">'
+ let html='<h1>Contents</h1><div class="toc">'
  groups.forEach(([start,name],g)=>{
   const end=groups[g+1]?.[0]??chapters.length
   html+='<section><h3 class="sc">'+name+'</h3>'
@@ -391,15 +391,15 @@ const comparison=()=>`<h3 class="sc cmp">The fiber theorems side by side</h3><ta
 <tr><td><a data-to="14" href="#15">3.3</a></td><td>Zero biases, ${math('r\\ge2')}, ${math("\\sigma(0)=\\sigma'(0)=0")}.</td><td>${math('(D_lW_l)')}, ${math('D_l\\in\\mu_d(\\delta(\\sigma))_{\\mathbb R}')}.</td></tr>
 <tr><td><a data-to="7" href="#8">plain</a></td><td>Generic σ, ${math('r\\ge10d^2-9d+4')} ${reference(2,'[2]')}; monomial, ${math('r>6D^2-6D+1')} ${reference(5,'[5]')}.</td><td>Hidden-neuron permutations, and for monomials rescalings.</td></tr></tbody></table>`
 function glossary(){
- overlay('<button class="x mono" onclick="closeOverlay()">close · esc</button><h1>Definitions</h1><dl class="terms">'+Object.keys(definitions).sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'})).map(k=>'<div><dt>'+k.split('|')[0]+'</dt><dd>'+citeResults(prose(definitions[k]))+'</dd></div>').join('')+'</dl>')
+ overlay('<h1>Definitions</h1><dl class="terms">'+Object.keys(definitions).sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'})).map(k=>'<div><dt>'+k.split('|')[0]+'</dt><dd>'+citeResults(prose(definitions[k]))+'</dd></div>').join('')+'</dl>')
 }
 
 function resultsOverlay(){
- overlay('<button class="x mono" onclick="closeOverlay()">close · esc</button><h1>Results</h1><p class="bintro">In the order of the paper, each followed by an explanation in plain language. Hover over a label for the printed statement; click it to find the statement on the paper.</p><ol class="reslist">'+[...results.values()].sort((a,b)=>{const[x,y]=a.id.split('.').map(Number),[u,v]=b.id.split('.').map(Number);return x-u||y-v}).map(r=>'<li><div class="rhead">'+resultReference(r.id)+'<span class="mono">p.&nbsp;'+r.page+'</span></div>'+resultText(r.plain)+'</li>').join('')+'</ol>')
+ overlay('<h1>Results</h1><p class="bintro">In the order of the paper, each followed by an explanation in plain language. Hover over a label for the printed statement; click it to find the statement on the paper.</p><ol class="reslist">'+[...results.values()].sort((a,b)=>{const[x,y]=a.id.split('.').map(Number),[u,v]=b.id.split('.').map(Number);return x-u||y-v}).map(r=>'<li><div class="rhead">'+resultReference(r.id)+'<span class="mono">p.&nbsp;'+r.page+'</span></div>'+resultText(r.plain)+'</li>').join('')+'</ol>')
 }
 
 function bibliographyOverlay(id){
- overlay('<button class="x mono" onclick="closeOverlay()">close · esc</button><h1>References</h1><p class="bintro">Numbered as in the paper. Each entry notes the role the work plays in the argument.</p><ol class="biblist">'+bibliography.slice(1).map((b,i)=>'<li id="bib-'+(i+1)+'" class="'+(i+1===+id?'here':'')+'">'+bibCard(i+1)+'<div class="blinks mono">'+bibLinks(i+1)+'</div></li>').join('')+'</ol>')
+ overlay('<h1>References</h1><p class="bintro">Numbered as in the paper. Each entry notes the role the work plays in the argument.</p><ol class="biblist">'+bibliography.slice(1).map((b,i)=>'<li id="bib-'+(i+1)+'" class="'+(i+1===+id?'here':'')+'">'+bibCard(i+1)+'<div class="blinks mono">'+bibLinks(i+1)+'</div></li>').join('')+'</ol>')
  if(id)requestAnimationFrame(()=>$('#bib-'+id)?.scrollIntoView({block:'center'}))
 }
 function tipBib(el){const id=+el.dataset.bib,b=bibliography[id];$('#tip').innerHTML='<b>['+id+']</b><div class="tbib">'+bibText(id)+'</div>'+(b.role?'<div class="trole">'+citeResults(prose(b.role))+'</div>':'')+'<div class="tfoot mono">click for all references</div>';place(el,$('#tip'))}
@@ -453,8 +453,8 @@ function boot(){
  addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,textarea'))return
   const k=e.key
-  if(k==='Escape'){if(!$('#overlay').hidden)closeOverlay();else if(document.body.classList.contains('xray'))toggleOriginal(false);else{hidePeek();clearTip();hideSecond();aim()}return}
   if(!$('#overlay').hidden)return
+  if(k==='Escape'){if(document.body.classList.contains('xray'))toggleOriginal(false);else{hidePeek();clearTip();hideSecond();aim()}return}
   if(['ArrowRight','ArrowDown','PageDown',' '].includes(k)){if(k===' '&&e.target.matches('button'))return;e.preventDefault();next()}
   else if(['ArrowLeft','ArrowUp','PageUp'].includes(k)){e.preventDefault();prev()}
   else if(k==='o'||k==='O'){if(idx)toggleOriginal()}

@@ -1,11 +1,11 @@
-const {cover,heights,margins,groups,definitions={},symbols:SYM={},links=[]}=edition
+let {cover,heights,margins,groups,definitions={},symbols:SYM={},links=[]}=edition
 const [X0,X1]=margins,pages=heights.length-1
-const reading=[{...cover,key:'cover',label:groups[0][1],takeaway:cover.answer},...edition.scenes]
-const chapters=reading.map(s=>[s.key,s.page,s.from+','+s.to,s.location,s.title,s.intro,s.formula,s.answer])
-const field=name=>Object.fromEntries(reading.map(s=>[s.key,s[name]]))
+let reading=[{...cover,key:'cover',label:groups[0][1],takeaway:cover.answer},...edition.scenes]
+let chapters=reading.map(s=>[s.key,s.page,s.from+','+s.to,s.location,s.title,s.intro,s.formula,s.answer])
+const field=name=>Object.fromEntries([...edition.scenes,...edition.formal.scenes].map(s=>[s.key,s[name]]))
 const layouts=field('layout'), statements=field('result'), SCENESYM=field('symbols')
 const attr=s=>s.replaceAll('"','&quot;')
-const labels=reading.map(s=>attr(s.label)),takeaways=reading.map(s=>attr(s.takeaway))
+let labels=reading.map(s=>attr(s.label)),takeaways=reading.map(s=>attr(s.takeaway))
 const results=new Map(edition.results.map(r=>[r.id,r]))
 const bibliography=[null,...edition.references]
 const idle={paint(){},resize(){},activate(){}}
@@ -34,7 +34,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const math=(v,display=false)=>katex.renderToString(v,{throwOnError:false,displayMode:display})
 const prose=s=>s.replace(/\$\$([^$]+)\$\$/g,(_,v)=>'<span class="calc">'+math(v,true)+'</span>').replace(/\$([^$]+)\$([,.?!]?)/g,(_,v,end)=>'<span class="nw">'+math(v)+end+'</span>')
 const fmt=v=>String(+v.toFixed(3)).replace('-','−')
-const figures=[],scenes=[]
+let figures=[],scenes=[]
 let idx=0,seen=new Set([0])
 const printPage=n=>'print/'+String(n).padStart(2,'0')+'.png'
 const span=s=>s.split(',').map(Number)
@@ -148,7 +148,7 @@ function layoutPaper(){
   el.style.width=612*pageScale+'px';el.style.height=heights[i+1]*pageScale+'px'
   el.style.left=left+'px';el.style.top=y+'px';pageTop[i+1]=y;y+=heights[i+1]*pageScale+gap
  })
- placeHighlights();aim(true);Lean.relayPaper();Lean.paperMark(true)
+ placeHighlights();aim(true)
 }
 function rectOn(page,a,b){return {page,a,b,y:pageTop[page]+a*pageScale,h:(b-a)*pageScale}}
 function placeHighlights(){
@@ -166,10 +166,10 @@ function buildPaper(){
   const img=new Image();img.src=printPage(n);img.alt='Printed page '+n;img.loading=n<4?'eager':'lazy';img.decoding='async'
   const no=document.createElement('span');no.className='pno mono';no.textContent=n
   el.append(img,no)
-  chapters.forEach((c,i)=>{
+  for(const [mode,set] of Object.entries(Mode.sets))set.chapters.forEach((c,i)=>{
    if(+c[1]!==n||!i)return
    const [a,b]=span(c[2]),m=document.createElement('button')
-   m.bounds=reading[i].bounds;m.className='mark';m.dataset.a=a;m.dataset.b=b;m.dataset.to=i;m.dataset.tipTitle=reading[i].label;m.dataset.tip=c[4]
+   m.bounds=set.reading[i].bounds;m.dataset.mode=mode;m.className='mark';m.dataset.a=a;m.dataset.b=b;m.dataset.to=i;m.dataset.tipTitle=set.reading[i].label;m.dataset.tip=c[4]
    m.setAttribute('aria-label','Scene: '+c[4])
    el.append(m)
   })
@@ -219,7 +219,8 @@ function flyTo(y,instant=false){
 // Point the lens at the current passage.
 function aim(instant=false){
  $('#return').hidden=true
- const r=markPassage(instant);if(!r)return
+ if(idx&&Lean.view()){Lean.paperMark(instant);band.a.tau=band.b.tau=cam.tau;return}
+ const r=markPassage(instant);Lean.phrases(instant);if(!r)return
  flyTo(r.y+r.h/2-lensH*.44,instant)
  band.a.tau=band.b.tau=cam.tau // Highlight and paper travel as one.
 }
@@ -259,6 +260,7 @@ let secondOn=false,free=false,switched=0,overTop=0
 const gesture={owner:null,at:-1e9,size:0,since:0}
 function swallowGesture(){gesture.owner='nobody';gesture.at=gesture.since=performance.now()}
 function onWheel(e){
+ if(Lean.wheel(e))return
  if(e.ctrlKey)return
  const stage=$('#stage'),onStage=stage.contains(e.target),now=performance.now()
  const dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?lensH:1),size=Math.abs(dy)
@@ -336,6 +338,7 @@ function toggleOriginal(force){
 const tie={x:spring(.15),y:spring(.15),drawn:0,away:0,hold:0}
 const holdThread=ms=>{tie.hold=performance.now()+(reduce?0:ms);tie.drawn=0}
 function titleAt(){
+ const code=Lean.anchor();if(code)return code
  const h=scenes[idx].querySelector('h2'),s=scenes[idx]
  // Offsets ignore the transforms of a scene that is still arriving.
  return [s.offsetLeft+h.offsetLeft-18,s.offsetTop+h.offsetTop+parseFloat(getComputedStyle(h).lineHeight)/2]
@@ -344,14 +347,12 @@ function drawThread(now,dt){
  const svg=$('#thread'),body=document.body.classList
  if(!idx||body.contains('xray')||innerWidth<=900||!pageTop.length||now<tie.hold){svg.style.opacity=0;tie.drawn=0;return}
  const lens=$('#lens').getBoundingClientRect(),stage=$('#stage'),box=stage.getBoundingClientRect()
- const anchor=figures[idx].anchor?.()
- const [tx,ty]=anchor?[anchor.x-box.left,anchor.y-box.top+stage.scrollTop]:titleAt();tie.x.to=tx;tie.y.to=ty
+ const [tx,ty]=titleAt();tie.x.to=tx;tie.y.to=ty
  if(tie.drawn<.02){snap(tie.x);snap(tie.y)}else{advance(tie.x,dt);advance(tie.y,dt)}
- const phrase=$$('.ph.on').at(-1)?.getBoundingClientRect()
- const top=Math.max(lens.top,phrase?.top??(lens.top+band.a.x-cam.x)),bottom=Math.min(lens.bottom,phrase?.bottom??(lens.top+band.b.x-cam.x))
+ const from=Lean.source(),top=Math.max(lens.top,lens.top+from.a.x-cam.x),bottom=Math.min(lens.bottom,lens.top+from.b.x-cam.x)
  const x1=lens.right,x2=box.left+tie.x.x,y2=box.top+tie.y.x-stage.scrollTop
  const shown=y2>box.top+6&&y2<box.bottom-6&&band.glow>.3
- const gone=bottom-top<10,up=bottom<lens.top+lensH/2
+ const gone=bottom-top<10,up=from.b.x-cam.x<lensH/2
  tie.away=reduce||tie.drawn<.02?+gone:tie.away+(+gone-tie.away)*(1-Math.exp(-dt/.08))
  if(Math.abs(tie.away-gone)<.002)tie.away=+gone
  tie.drawn=reduce?+shown:tie.drawn+((shown?1:0)-tie.drawn)*(1-Math.exp(-dt/(shown?.13:.07)))
@@ -360,24 +361,23 @@ function drawThread(now,dt){
  if(tie.drawn<.004)return
  const t=Math.min(top,lens.bottom),b=Math.max(bottom,lens.top),inset=Math.min(9,Math.max(0,b-t)/2)
  // As the passage leaves, the foot of the line lets go of the paper and swings into the gutter.
- const edge=phrase&&b>t?b-1:b>t?Math.max(t+inset,Math.min(y2,b-inset)):up?lens.top:lens.bottom
+ const edge=b>t?Math.max(t+inset,Math.min(y2,b-inset)):up?lens.top:lens.bottom
  const y1=edge+(up?16:-16)*tie.away,rail=x1+Math.min(26,(x2-x1)/2),x0=x1+(rail-x1)*tie.away
- const start=phrase&&!gone?Math.min(x1,phrase.right):x0
- const tail=anchor?.tail?Math.max(x2,anchor.tail):x2
  const d=y2-y1,r=Math.min(13,Math.abs(d)/2,rail-x1),r0=Math.min(r,rail-x0),q=Math.sign(d)
- $('#threadpath').setAttribute('d',`M${start},${y1}H${rail-r0}Q${rail},${y1} ${rail},${y1+q*r0}V${y2-q*r}Q${rail},${y2} ${rail+r},${y2}H${tail}`)
+ $('#threadpath').setAttribute('d',`M${x0},${y1}H${rail-r0}Q${rail},${y1} ${rail},${y1+q*r0}V${y2-q*r}Q${rail},${y2} ${rail+r},${y2}H${x2}`)
  $('#threadpath').style.strokeDashoffset=1-tie.drawn
  $('#threadrule').setAttribute('d',b>t?`M${x1},${t}V${b}`:'')
  const tip=$('#threadtip'),h=up?-1:1
  tip.setAttribute('d',`M${rail-4.5},${y1-5*h}L${rail},${y1+1*h}L${rail+4.5},${y1-5*h}`)
  tip.style.opacity=Math.max(0,tie.away*2-1)
- const end=$('#threadend');end.setAttribute('cx',tail);end.setAttribute('cy',y2);end.setAttribute('r',3*Math.max(0,tie.drawn*4-3))
+ const end=$('#threadend');end.setAttribute('cx',x2);end.setAttribute('cy',y2);end.setAttribute('r',3*Math.max(0,tie.drawn*4-3))
 }
 // One clock moves the paper, then the highlight, then the thread, in that order,
 // so that within a frame they always agree.
 function moveDesk(now,dt){
  if(advance(cam,dt))setCam()
  followPaper(now)
+ Lean.tick(dt)
  const moved=[advance(band.a,dt),advance(band.b,dt)].some(Boolean),glow=band.glow
  band.glow=Math.min(1,glow+dt/.35)
  if(moved||glow!==band.glow)placeBand()
@@ -430,7 +430,7 @@ function buildScene(i){
  <div class="reference"><button class="replay" hidden></button></div>
  <div class="turn"></div>`
  $('#stage').append(el);scenes.push(el)
- if(Lean.has(k)){el.classList.remove('textonly');figures.push(Lean.build(el,k,reduce));return}
+ if(Mode.name==='formal'){el.classList.remove('textonly');figures.push(Lean.build(el,k,reduce));return}
  annotate(el)
  figures.push({...idle,...figuresByKey[k]?.(el,reduce)})
  symbolize(el,k)
@@ -486,7 +486,7 @@ function returnToSlide(mark){
  paper.animate([full,pane].map(r=>({width:r.width+'px',height:r.height+'px',zIndex:40})),timing)
 }
 // The old scene lifts away as the new one settles in, both in the direction of travel.
-function swap(old,next,forward,instant){
+function swap(old,next,forward,instant,axis='Y'){
  const stage=$('#stage'),top=stage.scrollTop,H=stage.clientHeight,W=stage.clientWidth
  const box=old&&old!==next&&!old.hidden&&{w:old.offsetWidth,r:W-old.offsetLeft-old.offsetWidth,o:+getComputedStyle(old).opacity}
  for(const s of scenes){s.getAnimations().forEach(a=>a.cancel());s.style.cssText='';s.hidden=s!==next&&s!==old}
@@ -496,8 +496,8 @@ function swap(old,next,forward,instant){
  old.style.cssText=`position:absolute;top:${-top}px;right:${box.r}px;width:${box.w}px;height:${top+H}px;min-height:0;margin:0;overflow:hidden;pointer-events:none`
  stage.scrollTop=0
  const s=forward?1:-1
- old.animate([{opacity:box.o,transform:'none'},{opacity:0,transform:`translateY(${-12*s}px)`}],{duration:150,easing:'ease-in',fill:'forwards'}).onfinish=()=>{old.hidden=true;old.style.cssText='';old.getAnimations().forEach(a=>a.cancel())}
- next.animate([{opacity:0,transform:`translateY(${22*s}px)`},{opacity:1,transform:'none'}],{duration:460,delay:90,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'})
+ old.animate([{opacity:box.o,transform:'none'},{opacity:0,transform:`translate${axis}(${-12*s}px)`}],{duration:150,easing:'ease-in',fill:'forwards'}).onfinish=()=>{old.hidden=true;old.style.cssText='';old.getAnimations().forEach(a=>a.cancel())}
+ next.animate([{opacity:0,transform:`translate${axis}(${22*s}px)`},{opacity:1,transform:'none'}],{duration:460,delay:90,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'})
 }
 // While the paper slides in or out, set the scene at its final width so the text does not reflow.
 let settleTimer
@@ -507,30 +507,28 @@ function holdWidth(el,cover){
  el.style.width=w+'px';el.style.marginLeft=`calc(100% - ${(full+w)/2}px)`;el.style.marginRight=0
  clearTimeout(settleTimer);settleTimer=setTimeout(()=>{el.style.width=el.style.marginLeft=el.style.marginRight='';figures[idx].resize()},880)
 }
-let hashTimer
-function go(j,{push=true,follow=true,fromPaper=false,jump=false}={}){
+function go(j,{push=true,follow=true,fromPaper=false,last=false}={}){
  j=Math.max(0,Math.min(chapters.length-1,j))
  const from=idx,forward=j>from
  closeOverlay();hidePeek();clearTip();hideSecond()
  if(follow&&document.body.classList.contains('xray'))toggleOriginal(false)
  if(j===idx&&scenes[j].hidden===false){if(follow&&j)aim();return}
- figures[from]?.leave?.()
  idx=j;seen.add(j);switched=performance.now()
  // Browsers ration history updates; write the address once the reader has settled.
- clearTimeout(hashTimer);if(push&&!figures[j].step)hashTimer=setTimeout(()=>history.replaceState(null,'','#'+(idx+1)),220)
+ if(push)Mode.address()
  const wasCover=document.body.classList.contains('cover'),turning=wasCover!==(j===0)
- swap(scenes[from],scenes[j],forward,fromPaper)
+ figures[from].leave?.();swap(scenes[from],scenes[j],forward,fromPaper)
  document.body.classList.toggle('cover',j===0)
  clearTimeout(settleTimer)
  if(turning)holdWidth(scenes[j],!j)
  if(turning||fromPaper)holdThread(fromPaper?440:640)
- if(j){if(follow)aim(wasCover);else markPassage()}
  figures[j].resize()
- if(j&&!scenes[j].classList.contains('textonly'))figures[j].activate(j!==from-1||jump)
+ if(j&&!scenes[j].classList.contains('textonly'))figures[j].activate(forward,last)
+ if(j){if(follow)aim(wasCover);else{markPassage();Lean.phrases(false)}}else Lean.phrases(true)
  refreshSpine();Lean.tickFill()
 }
-const next=(skip)=>{if(skip!==true&&figures[idx].step?.(1))return;if(idx===0&&coverGoal<1){setCover(coverGoal<.3?.45:1);return}go(idx+1)}
-const prev=(skip)=>{if(skip!==true&&figures[idx].step?.(-1))return;if(idx===0){setCover(coverGoal>.6?.45:0);return}if(idx===1){go(0);setCover(1);return}go(idx-1)}
+const next=skip=>{if(skip!==true&&figures[idx].step?.(1))return;if(idx===0&&coverGoal<1){setCover(coverGoal<.3?.45:1);return}go(idx+1)}
+const prev=skip=>{if(skip!==true&&figures[idx].step?.(-1))return;if(idx===0){setCover(coverGoal>.6?.45:0);return}if(idx===1){go(0);setCover(1);return}go(idx-1,{last:skip!==true})}
 
 // ───────────────────────────── Tips, peeks, overlays
 function place(el,box,below=false){
@@ -570,7 +568,7 @@ function outline(){
  overlay(html+'</div>')
 }
 function glossary(){
- overlay('<h1>Definitions</h1><dl class="terms">'+Object.keys(definitions).sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'})).map(k=>'<div><dt>'+k.split('|')[0]+'</dt><dd>'+citeResults(prose(definitions[k]))+'</dd></div>').join('')+'</dl>')
+ overlay('<h1>Definitions</h1><dl class="terms">'+Object.keys(definitions).filter(k=>Mode.name==='formal'||!/\(Lean\)|^kernel/.test(k)).sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'})).map(k=>'<div><dt>'+k.split('|')[0]+'</dt><dd>'+citeResults(prose(definitions[k]))+'</dd></div>').join('')+'</dl>')
 }
 
 function resultsOverlay(){
@@ -588,10 +586,8 @@ function tipBib(el){const id=+el.dataset.bib,b=bibliography[id];$('#tip').innerH
 // ───────────────────────────── Boot
 function boot(){
  history.scrollRestoration='manual'
- Lean.install();buildPaper();buildCover()
- for(let i=1;i<chapters.length;i++)buildScene(i)
- buildSpine()
- const start=Math.min(chapters.length-1,Math.max(0,(parseInt(location.hash.slice(1))||1)-1))
+ Mode.prepare();buildPaper();Lean.install();Mode.build()
+ const start=Mode.start();buildSpine()
  idx=-1;scenes.forEach(s=>s.hidden=true)
  idx=start;scenes[start].hidden=false;document.body.classList.toggle('cover',!start);seen.add(start)
  requestAnimationFrame(()=>{layoutPaper();figures[start].resize();if(start)figures[start].activate();aim(true);holdThread(250);refreshSpine()})
@@ -600,7 +596,7 @@ function boot(){
   if(to&&!e.metaKey&&!e.ctrlKey){
    e.preventDefault()
    if(to.matches('body.xray .mark'))returnToSlide(to)
-   else go(+to.dataset.to,{jump:true})
+   else go(+to.dataset.to)
    return
   }
   const bb=e.target.closest('[data-bib]')
@@ -634,7 +630,7 @@ function boot(){
  document.addEventListener('focusin',e=>{const t=e.target;if(t.matches('.term')){const g=gloss.get(t.dataset.word);tip(t,g.name,g.meaning)}else if(t.matches('[data-bib]'))tipBib(t);else if(t.matches('.cite'))showPeek(t)})
  document.addEventListener('focusout',()=>{clearTip()})
  $('#stage').addEventListener('scroll',()=>{clearTip();hidePeek()})
- $('#stage').addEventListener('wheel',e=>{if(!idx||!Lean.view())onWheel(e)},{passive:false})
+ $('#stage').addEventListener('wheel',onWheel,{passive:false})
  let touchY=null
  $('#stage').addEventListener('touchstart',e=>{if(!idx)touchY=e.touches[0].clientY},{passive:true})
  $('#stage').addEventListener('touchmove',e=>{if(idx||touchY==null)return;const y=e.touches[0].clientY;setCover(coverGoal+(touchY-y)/500);touchY=y},{passive:true})
@@ -657,7 +653,7 @@ function boot(){
  })
  // A slider keeps focus after a drag; give the arrow keys back to the reader.
  document.addEventListener('pointerup',e=>{if(e.target.matches?.('input[type=range]'))setTimeout(()=>e.target.blur(),0)})
- addEventListener('hashchange',()=>{const j=(parseInt(location.hash.slice(1))||1)-1;if(j!==idx)go(j,{push:false,jump:true})})
+ addEventListener('hashchange',Mode.follow)
  addEventListener('resize',()=>{layoutPaper();figures[idx].resize()})
  document.fonts.ready.then(()=>{layoutPaper();figures[idx].resize()})
  new ResizeObserver(()=>{layoutPaper();figures[idx]?.resize()}).observe($('#lens'))

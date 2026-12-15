@@ -1,5 +1,5 @@
-// The parallel reading. Every scene is a short sequence of beats. One beat ties together
-// a phrase on the printed page, the same phrase in the statement, its Lean counterpart and a figure.
+// The formal reading. Every scene shows one piece of Lean and walks through it in short steps.
+// A step ties together a phrase on the printed page, the code that says it, and a figure.
 const Lean=(()=>{
 const D=LEAN.scenes,views={},mix=(a,b,k)=>a+(b-a)*k,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),smooth=k=>{k=clamp(k);return k*k*(3-2*k)}
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
@@ -74,40 +74,18 @@ function lineRects(nodes,pad=[3,2]){
  return L.sort((a,b)=>a[1]-b[1]).map(l=>[l[0]-pad[0],l[1]-pad[1],l[2]+pad[0],l[3]+pad[1]])
 }
 
-// The English statement, cut into words that can travel.
-function wordsHTML(en){
- let html=''
- const piece=(s,id)=>{
-  for(const m of s.matchAll(/\$[^$]+\$[,.;:?!]*|[^\s$]+|\s+/g)){
-   if(/^\s+$/.test(m[0])){html+=' ';continue}
-   html+=`<span class="wd"${id?` data-id="${id}"`:''}>${prose(m[0])}</span>`
-  }
- }
- let last=0
- for(const m of en.matchAll(/\[\[(\w+)\|([\s\S]*?)\]\]/g)){piece(en.slice(last,m.index));piece(m[2],m[1]);last=m.index+m[0].length}
- piece(en.slice(last));return html
-}
-
 class View{
  constructor(section,key,reduce){
-  Object.assign(this,{key,reduce,section,d:D[key],i:0,p:0,timers:new Set(),marksW:[],marksL:[],goalNames:new Map()})
+  Object.assign(this,{key,reduce,section,d:D[key],i:0,timers:new Set(),marksL:[],goalNames:new Map()})
   const d=this.d,s=reading[+section.dataset.i]
   section.classList.add('score');section.classList.toggle('proof',d.proof);section.classList.toggle('codeless',!d.code)
   const parts=s.location.split(' · ')
   section.innerHTML=`<div class="kicker"><span>${s.location}</span>${d.decl?`<a class="decl" href="${d.url}" target="_blank" rel="noopener" title="Open this passage of the Lean source">${d.decl} ↗</a>`:''}</div><h2>${s.title}</h2>`
   this.names=binders(d.code||'')
   if(d.code){
-   const bar=el('div','dialrow',section)
-   if(d.en)bar.innerHTML='<div class="dial"><button data-p="0">In words</button><input type="range" min="0" max="1000" value="0" aria-label="From the printed statement to Lean"><button data-p="1">In Lean</button></div>'
    const slab=this.slab=el('div','slab',section),inner=this.inner=el('div','inner',slab)
-   if(d.en){this.W=el('div','en',inner);this.W.innerHTML='<div class="marks"></div>'+wordsHTML(d.en)}
    this.L=el('pre','ln',inner);this.L.innerHTML='<div class="marks"></div>'+codeHTML(d.code,this.names)+'<div class="checks"></div>'
-   this.range=bar.querySelector('input');this.dial=bar
-   if(d.en){
-    this.range.addEventListener('input',()=>{cancelAnimationFrame(this.raf);this.morph(this.range.value/1000)})
-    bar.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)this.flip(+b.dataset.p)})
-   }
-   slab.addEventListener('click',e=>{const t=e.target.closest('.tk,.wd');if(!t||t.dataset.unfold)return;const j=this.beatOf(t);if(j>=0&&j!==this.i)this.go(j)})
+   slab.addEventListener('click',e=>{const t=e.target.closest('.tk');if(!t||t.dataset.unfold)return;const j=this.beatOf(t);if(j>=0&&j!==this.i)this.go(j)})
   }
   const low=this.low=el('div','lower',section)
   this.stage=el('div',d.proof?'goals':'figwrap',low);this.note=el('div','note',low)
@@ -130,51 +108,22 @@ class View{
   if(!this.d.code)return
   const size=b=>b.ranges.reduce((a,[x,y])=>a+y-x,0),list=[...this.d.beats.filter(b=>b.ranges.length),...this.d.pairs].sort((a,b)=>size(b)-size(a))
   for(const b of list)for(const t of this.toks(b.ranges)){t.dataset.g=b.id||'';t.dataset.beat=this.d.beats.indexOf(b)}
-  if(this.W)this.W.querySelectorAll('.wd[data-id]').forEach(w=>w.dataset.beat=this.d.beats.findIndex(b=>b.id===w.dataset.id))
  }
  beatOf(t){return t.dataset.beat===undefined?-1:+t.dataset.beat}
- // Where every word and token rests, measured without the travelling transforms.
+ // Fit the longest line to the pane, and keep a long proof inside its own scrolling window.
  measure(){
   if(!this.d.code||!this.slab.clientWidth)return
   const cols=Math.max(...this.d.code.split('\n').map(l=>l.length)),W=this.slab.clientWidth-(this.hasChecks?30:8)
   this.L.style.fontSize=clamp((W-12)/(cols*.6),innerWidth<900?10:11,15.5)+'px'
-  this.hL=this.L.offsetHeight;this.hW=this.W?this.W.offsetHeight:0
-  if(this.W){
-   const at=n=>[n.offsetLeft,n.offsetTop,n.offsetWidth,n.offsetHeight],gW=new Map(),gL=new Map(),add=(m,k,v)=>m.has(k)?m.get(k).push(v):m.set(k,[v])
-   this.wd=[...this.W.querySelectorAll('.wd')].map(n=>({n,r:at(n),g:n.dataset.id}));this.tk=[...this.L.querySelectorAll('.tk')].map(n=>({n,r:at(n),g:n.dataset.g}))
-   this.wd.forEach(w=>w.g&&add(gW,w.g,w));this.tk.forEach(t=>t.g&&add(gL,t.g,t))
-   const ids=[...gW.keys()],link=(x,k,own,oth)=>{const o=oth?.[Math.min(oth.length-1,Math.floor((k+.5)/own.length*oth.length))];x.to=o?[o.r[0]+o.r[2]/2-x.r[0]-x.r[2]/2,o.r[1]+o.r[3]/2-x.r[1]-x.r[3]/2]:null;x.s=Math.max(0,ids.indexOf(x.g))/Math.max(1,ids.length)}
-   for(const [g,ws] of gW)ws.forEach((w,k)=>link(w,k,ws,gL.get(g)));for(const [g,ts] of gL)ts.forEach((t,k)=>link(t,k,ts,gW.get(g)))
-  }
-  this.morph(this.p);this.mark();if(this.settle)requestAnimationFrame(this.settle)
- }
- // p runs from 0 (the printed sentence) to 1 (the Lean statement).
- morph(p){
-  this.p=p
-  const max=Math.max(130,$('#stage').clientHeight*(this.d.proof?.42:.42))
-  if(!this.W){this.slab.style.height=Math.min(this.hL,max)+'px';this.slab.classList.toggle('scrolls',this.hL>max+4);this.L.style.opacity=1;return}
-  const h=mix(this.hW,this.hL,smooth(p));this.slab.style.height=Math.min(h,max)+'px';this.inner.style.height=h+'px';this.slab.classList.toggle('scrolls',h>max+4)
-  const lag=.42,local=s=>clamp((p-s*lag)/(1-lag)),rest=p===0||p===1
-  this.W.style.visibility=p===1?'hidden':'';this.L.style.visibility=p===0?'hidden':''
-  this.W.classList.toggle('back',p>.5);this.L.classList.toggle('back',p<=.5)
-  if(this.wd)for(const w of this.wd){const k=local(w.s||0),x=smooth(k),y=smooth(Math.pow(k,1.5));w.n.style.transform=rest||!w.to?'':`translate(${w.to[0]*x}px,${w.to[1]*y}px)`;w.n.style.opacity=w.to?1-smooth(k/.62):1-smooth(p/.35)}
-  if(this.tk)for(const t of this.tk){const k=local(t.s||0),x=1-smooth(k),y=1-smooth(Math.pow(k,1.5));t.n.style.transform=rest||!t.to?'':`translate(${t.to[0]*x}px,${t.to[1]*y}px)`;t.n.style.opacity=t.to?smooth((k-.38)/.62):smooth((p-.6)/.4)}
-  this.W.firstChild.style.opacity=1-smooth(p/.25);this.L.firstChild.style.opacity=smooth((p-.75)/.25);this.L.lastChild.style.opacity=smooth((p-.8)/.2)
-  this.range.value=p*1000;this.dial.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===Math.round(p)))
- }
- flip(to,instant){
-  cancelAnimationFrame(this.raf);if(!this.W)return
-  if(instant||this.reduce){this.morph(to);return}
-  const from=this.p,t0=performance.now(),T=1250*Math.abs(to-from);if(!T)return
-  const step=now=>{const k=clamp((now-t0)/T);this.morph(mix(from,to,k));if(k<1)this.raf=requestAnimationFrame(step)}
-  this.raf=requestAnimationFrame(step)
+  const h=this.L.offsetHeight,max=Math.max(130,$('#stage').clientHeight*.42)
+  this.slab.style.height=Math.min(h,max)+'px';this.slab.classList.toggle('scrolls',h>max+4)
+  this.mark();if(this.settle)requestAnimationFrame(this.settle)
  }
  mark(){
   const b=this.d.beats[this.i];if(!this.d.code)return
   const on=b.ranges.length?this.toks(b.ranges):[]
   this.L.classList.toggle('focus',on.length>0);this.L.querySelectorAll('.tk').forEach(t=>t.classList.toggle('lit',on.includes(t)))
   const R=lineRects(on);glide(this.L.firstChild,this.marksL,R,'hi')
-  if(this.W){const ws=b.id?[...this.W.querySelectorAll(`.wd[data-id="${b.id}"]`)]:[];glide(this.W.firstChild,this.marksW,lineRects(ws,[2,0]),'hi')}
   if(this.slab.classList.contains('scrolls')&&R.length){const mid=(R[0][1]+R.at(-1)[3])/2;this.slab.scrollTo({top:mid-this.slab.clientHeight/2,behavior:this.reduce?'auto':'smooth'})}
  }
  // ✓ or ✗ beside each clause, for definitions that are tested on the figure.
@@ -213,48 +162,79 @@ class View{
   i=clamp(i,0,this.d.beats.length-1);const same=i===this.i&&!fromScene;if(same)return
   this.stop();this.i=i;const b=this.d.beats[i]
   closeUnfold();clearTip();this.paintNote()
-  if(this.W)this.flip(b.words?0:1,instant)
   this.mark();if(this.ctl)this.ctl.innerHTML=''
   if(this.show)this.show(b.fig,b,i)
-  paperMark(instant,fromScene&&free);tickFill()
-  history.replaceState(null,'','#'+(idx+1)+(i?'.'+(i+1):''))
+  if(!fromScene){paperMark();Mode.address()}
+  tickFill()
  }
  // The reader's hooks
- activate(forward){const i=Math.min(wanted??(forward===false?this.d.beats.length-1:0),this.d.beats.length-1);wanted=null;this.p=this.d.beats[i].words&&this.W?0:1;this.measure();this.go(i,{instant:true,fromScene:true});this.measure()}
+ activate(_,last){const i=Math.min(wanted??(last?this.d.beats.length-1:0),this.d.beats.length-1);wanted=null;this.measure();this.go(i,{instant:true,fromScene:true});this.measure()}
  resize(){this.measure()}
- leave(){this.stop();cancelAnimationFrame(this.raf)}
+ leave(){this.stop();closeUnfold()}
  step(dir){const j=this.i+dir;if(j<0||j>=this.d.beats.length)return false;this.go(j);return true}
  paint(){}
- // Room a clause may sit from the left edge and still be reached without crossing code.
- indent(){return this.p<.5&&this.W?4:this.L.offsetWidth?parseFloat(getComputedStyle(this.L).fontSize)*.6*4+6:0}
+ // Where the thread ends: at the line of code in question, or at the title. Measured against the
+ // section, so that the answer is the same while the scene is still arriving.
  anchor(){
-  if(this.d.code){const m=(this.p<.5&&this.W?this.marksW:this.marksL).find(m=>m.classList.contains('on'));if(m){const r=m.getBoundingClientRect(),s=this.slab.getBoundingClientRect();if(r.bottom>s.top&&r.top<s.bottom){const inset=r.left-s.left-8>this.indent();return inset?{x:s.left+1,y:r.bottom-1,tail:r.left}:{x:r.left-7,y:r.top+Math.min(r.height,24)/2}}}}
-  const r=this.section.querySelector('h2').getBoundingClientRect();return {x:r.left-14,y:r.top+r.height/2}
+  const o=this.section.getBoundingClientRect(),at=(x,y)=>[this.section.offsetLeft+x-o.left,this.section.offsetTop+y-o.top]
+  if(this.d.code){const m=this.marksL.find(m=>m.classList.contains('on'));if(m){
+   const s=this.slab.getBoundingClientRect(),top=s.top-this.slab.scrollTop+m.offsetParent.offsetTop+this.L.offsetTop+parseFloat(m.style.top)+Math.min(parseFloat(m.style.height),24)/2
+   if(top>s.top&&top<s.bottom)return at(s.left-6,top)}}
+  const h=this.section.querySelector('h2').getBoundingClientRect();return at(h.left-18,h.top+Math.min(h.height,40)/2)
  }
 }
 let wanted=null
-const view=()=>views[chapters[idx]?.[0]]
+const view=()=>Mode.name==='formal'?views[chapters[idx]?.[0]]:null
 
 // ── the printed page
 const paperPool=[]
 const sheetRect=r=>{const s=$(`.sheet[data-page="${r[0]}"]`);return [s.offsetLeft+(r[1]-1.5)*pageScale,pageTop[r[0]]+(r[2]-.5)*pageScale,s.offsetLeft+(r[3]+1.5)*pageScale,pageTop[r[0]]+(r[4]+.5)*pageScale]}
-function paperMark(instant,keepPosition=false){
- const vw=view(),rs=vw?vw.d.beats[vw.i].rects.filter(Boolean):[];if(!pageTop.length)return
+// The thread leaves from the phrase rather than from the whole passage.
+const lead={a:{x:0,v:0,to:0,tau:.15},b:{x:0,v:0,to:0,tau:.15}};let leading=false
+function phrases(instant){
+ const vw=view(),rs=vw?vw.d.beats[vw.i].rects.filter(Boolean):[];if(!pageTop.length)return null
+ if(instant)paperPool.forEach(p=>p.style.transition='none')
  const R=rs.map(sheetRect);glide($('#sheets'),paperPool,R,'ph')
- if(keepPosition||!R.length||document.body.classList.contains('xray'))return
- const H=$('#lens').clientHeight,top=R[0][1],bot=R.at(-1)[3],base=cam.to
- $$('.sheet').forEach(s=>s.classList.toggle('here',+s.dataset.page===rs[0][0]))
- if(instant||top<base+H*.14||bot>base+H*.86){
-  // Keep the whole passage in view when it fits, otherwise follow the phrase.
-  let y=(top+bot)/2-H*.44;const f=rectOn(+chapters[idx][1],...span(chapters[idx][2]))
-  if(instant&&f&&+chapters[idx][1]===rs[0][0]){const c=f.y+f.h/2-H*.44;if(top>c+H*.1&&bot<c+H*.9)y=c}
-  flyTo(y)
- }
+ if(instant){$('#sheets').getBoundingClientRect();paperPool.forEach(p=>p.style.transition='')}
+ const was=leading;leading=R.length>0;if(!leading)return null
+ const top=Math.min(...R.map(r=>r[1])),bot=Math.max(...R.map(r=>r[3]))
+ const far=!was||Math.abs(top-lead.a.x)>lensH;lead.a.to=top;lead.b.to=bot;if(instant||far){snap(lead.a);snap(lead.b)}
+ return [top,bot]
 }
-function relayPaper(){paperPool.forEach(p=>p.style.transition='none');const vw=view();if(vw&&pageTop.length)glide($('#sheets'),paperPool,vw.d.beats[vw.i].rects.map(sheetRect),'ph');$('#sheets').getBoundingClientRect();paperPool.forEach(p=>p.style.transition='')}
+// Mark the phrase on the page and bring it into view, moving the paper only when it has to.
+function paperMark(instant=false){
+ const passage=markPassage(instant),p=phrases(instant);if(!passage)return
+ const H=lensH,centre=passage.y+passage.h/2-H*.44
+ if(!p){flyTo(centre,instant);return}
+ const [top,bot]=p,pad=2.5*pageScale
+ if(top<passage.y-4||bot>passage.y+passage.h+4){band.a.to=top-pad;band.b.to=bot+pad;if(instant||Math.abs(top-band.a.x)>H*1.5){snap(band.a);snap(band.b)}placeBand()}
+ const fits=y=>top>y+H*.1&&bot<y+H*.88
+ if(!instant&&fits(cam.to)){free=false;return}
+ flyTo(fits(centre)?centre:(top+bot)/2-H*.44,instant)
+}
+function tick(dt){advance(lead.a,dt);advance(lead.b,dt)}
+const source=()=>leading&&view()?lead:band
 
 // ── progress inside the current scene
 function tickFill(){const vw=view();$$('.tick').forEach(t=>t.style.removeProperty('--p'));const t=$('.tick.current');if(vw&&t)t.style.setProperty('--p',(vw.i+1)/vw.d.beats.length*100+'%')}
+
+// One flick of the wheel over the code is one step. Momentum from the same flick is ignored.
+let last=0,peak=0,sum=0,quietUntil=0
+function wheel(e){
+ const st=$('#stage');if(!idx||!view()||!st.contains(e.target)||e.ctrlKey)return false
+ if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return true
+ const sl=e.target.closest('.slab.scrolls,.hyps'),down=e.deltaY>0,room=b=>b.scrollHeight>b.clientHeight+4&&(down?b.scrollTop+b.clientHeight<b.scrollHeight-2:b.scrollTop>1)
+ const now=performance.now()
+ if(now>quietUntil&&(sl&&room(sl)||room(st)))return true
+ e.preventDefault()
+ const d=Math.abs(e.deltaY),fresh=now-last>140;last=now
+ if(fresh){sum=0;peak=0}
+ const push=d>peak*1.35+6;peak=Math.max(d,peak*.94)
+ if(now<quietUntil&&!(fresh||push&&now>quietUntil-250))return true
+ if(!fresh&&!push&&sum===Infinity)return true
+ sum+=e.deltaY;if(Math.abs(sum)<34)return true
+ const on=sum>0;sum=Infinity;quietUntil=now+480;on?next():prev();return true
+}
 
 // ── unfolding definitions in place
 let trail=[]
@@ -288,27 +268,9 @@ function install(){
  document.addEventListener('keydown',e=>{
   const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.dataset?.unfold){e.preventDefault();e.stopImmediatePropagation();open(t)}
   if(e.key==='Escape'&&closeUnfold()){e.stopImmediatePropagation()}
-  if((e.key==='l'||e.key==='L')&&!e.metaKey&&!e.ctrlKey&&$('#overlay').hidden&&view()?.W)view().flip(view().p<.5?1:0)
  },true)
- // One flick of the wheel is one step. Momentum from the same flick is ignored.
- let last=0,peak=0,sum=0,quietUntil=0
- $('#stage').addEventListener('wheel',e=>{
-  if(!idx||!view()||e.ctrlKey)return
-  const st=$('#stage'),sl=e.target.closest('.slab.scrolls,.hyps');
-  if(sl&&sl.scrollHeight>sl.clientHeight+2&&!(e.deltaY>0?sl.scrollTop+sl.clientHeight>=sl.scrollHeight-2:sl.scrollTop<=1))return
-  if(st.scrollHeight>st.clientHeight+4&&!(e.deltaY>0?st.scrollTop+st.clientHeight>=st.scrollHeight-2:st.scrollTop<=1))return
-  e.preventDefault()
-  const now=performance.now(),d=Math.abs(e.deltaY),fresh=now-last>140;last=now
-  if(fresh){sum=0;peak=0}
-  const push=d>peak*1.35+6;peak=Math.max(d,peak*.94)
-  if(now<quietUntil&&!(fresh||push&&now>quietUntil-250))return
-  if(!fresh&&!push&&sum===Infinity)return
-  sum+=e.deltaY;if(Math.abs(sum)<34)return
-  const dir=sum>0;sum=Infinity;quietUntil=now+480;dir?next():prev()
- },{passive:false})
  let tx=null;$('#stage').addEventListener('touchstart',e=>{tx=e.target.closest('input,.slab')?null:[e.touches[0].clientX,e.touches[0].clientY]},{passive:true})
  $('#stage').addEventListener('touchend',e=>{if(!tx||!idx)return;const t=e.changedTouches[0],dx=t.clientX-tx[0],dy=t.clientY-tx[1];if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))dx<0?next():prev()},{passive:true})
- const h=/^#\d+\.(\d+)/.exec(location.hash);if(h)wanted=+h[1]-1
 }
 // The cover runs the sampler itself: each step is a legal swap, written as Lean would state it.
 figuresByKey.cover=(section,reduce)=>{
@@ -316,12 +278,12 @@ figuresByKey.cover=(section,reduce)=>{
  const b=FIGS.F.cover(box.querySelector('.rb')),out=box.querySelector('.term'),G=FIGS.G;let S=FIGS.start,t=0,n=0,back=null
  b.set(S);const put=s=>out.innerHTML=s;put('Γ₀ : State G 1')
  return {paint(now){
-  if(reduce)return;if(!t){t=now+1500;return}if(now<t)return;t=now+1150
+  if(reduce||Mode.name!=='formal')return;if(!t){t=now+1500;return}if(now<t)return;t=now+1150
   let ms=Samc.swaps(G,S);const f=ms.filter(m=>!back||!(m[0]===back[2]&&m[2]===back[0]));if(f.length)ms=f
   const m=ms[Math.floor(Math.random()*ms.length)];S=Samc.apply(S,m);back=m;n++;b.set(S,{move:m})
   const c=v=>'('+G.pos[v].join(', ')+')',sub=k=>String(k).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])
   put(`SwapAt G 1 Γ${sub(n-1)} Γ${sub(n)} ${m.map(c).join(' ')}`)
  }}
 }
-return {has:k=>!!D[k],build(el,k,reduce){return views[k]=new View(el,k,reduce)},view,relayPaper,paperMark,tickFill,install}
+return {build:(el,k,reduce)=>views[k]=new View(el,k,reduce),view,phrases,paperMark,tickFill,install,wheel,tick,source,anchor:()=>view()?.anchor(),open:i=>wanted=i}
 })()

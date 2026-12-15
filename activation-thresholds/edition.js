@@ -469,11 +469,22 @@ const edition = {
     {
       "id": "4",
       "label": "Lemma 4",
+      "name": "Multi-homogeneity",
       "page": 6,
       "from": 456,
       "to": 611,
       "formal": "Permute hidden units and scale each incoming row by a nonzero factor $c$. Apply the matching permutation to outgoing columns and multiply the corresponding column by $c^{-r}$. The function stays fixed.",
       "plain": "Each hidden unit contributes a continuous scaling freedom. Reordering units contributes no dimension."
+    },
+    {
+      "id": "5",
+      "label": "Definition 5",
+      "name": "Expected dimension",
+      "page": 7,
+      "from": 306,
+      "to": 388,
+      "formal": "The expected dimension of the neurovariety is\n@\\mathrm{edim}\\,\\mathcal V_{\\mathbf d,r}:=\\min\\left\\{d_L+\\sum_{i=0}^{L-1}(d_id_{i+1}-d_{i+1}),\\ d_L\\binom{r^{L-1}+d_0-1}{d_0-1}\\right\\}.",
+      "plain": "Count the weights and subtract one scaling freedom for each hidden unit. Compare this with the number of coefficients the output has. The smaller number is an upper bound on the dimension."
     },
     {
       "id": "6",
@@ -482,7 +493,23 @@ const edition = {
       "from": 430,
       "to": 473,
       "formal": "For one layer the parameter map identifies the weights with all linear maps, so the dimension is $d_0d_1$.",
-      "plain": "Each entry of the only matrix is already a coefficient."
+      "plain": "Each entry of the only matrix is already a coefficient.",
+      "terms": [
+        "5"
+      ]
+    },
+    {
+      "id": "10",
+      "label": "Definition 10",
+      "name": "Activation degree threshold",
+      "page": 8,
+      "from": 394,
+      "to": 470,
+      "formal": "For an architecture $\\mathbf d$ with $L>1$,\n@\\mathrm{ActThr}(\\mathbf d):=\\min\\{\\tilde r\\in\\mathbb N_{\\ge0}:\\dim\\mathcal V_{\\mathbf d,r}=\\mathrm{edim}\\,\\mathcal V_{\\mathbf d,r}\\text{ for all }r>\\tilde r\\}.",
+      "plain": "The smallest degree beyond which a network with these widths always has the expected dimension.",
+      "terms": [
+        "5"
+      ]
     },
     {
       "id": "11",
@@ -491,11 +518,15 @@ const edition = {
       "from": 96,
       "to": 167,
       "formal": "For architecture $(3,2,1)$ the activation degree threshold is two.",
-      "plain": "Six evaluations detect six independent directions for every integer degree above two. At two the quadratic form has rank at most two."
+      "plain": "Six evaluations detect six independent directions for every integer degree above two. At two the quadratic form has rank at most two.",
+      "terms": [
+        "10"
+      ]
     },
     {
       "id": "13",
       "label": "Theorem 13",
+      "name": "Powers summing to one",
       "page": 11,
       "from": 155,
       "to": 235,
@@ -505,60 +536,93 @@ const edition = {
     {
       "id": "14",
       "label": "Corollary 14",
+      "name": "From fractions to polynomials",
       "page": 13,
       "from": 192,
       "to": 235,
       "formal": "Suppose $P_1,\\ldots,P_k,R$ are univariate polynomials, $R\\ne0$, and no $P_i$ is proportional to $R$. If $\\sum_i P_i^n=R^n$ for a positive integer $n$, then $n\\le 6k^2-6k+1$.",
-      "plain": "Divide by the power on the right. Each ratio is nonconstant."
+      "plain": "Divide by the power on the right. Each ratio is nonconstant.",
+      "uses": [
+        "13"
+      ]
     },
     {
       "id": "15",
       "label": "Lemma 15",
+      "name": "Several variables",
       "page": 13,
       "from": 452,
       "to": 532,
       "formal": "For pairwise non-proportional complex multivariate polynomials $p_1,\\ldots,p_k$, a relation $\\sum_i p_i^r=0$ forces $r\\le 6(k-1)^2-6(k-1)+1$.",
-      "plain": "Move one term across and restrict to a line that keeps all ratios nonconstant."
+      "plain": "Move one term across and restrict to a line that keeps all ratios nonconstant.",
+      "uses": [
+        "14"
+      ]
     },
     {
       "id": "16",
       "label": "Proposition 16",
+      "name": "Independence of powers",
       "page": 14,
       "from": 345,
       "to": 405,
       "formal": "Over any subfield of $\\mathbb C$, the $r$th powers of $k$ pairwise non-proportional polynomials are linearly independent whenever\n@r>6(k-1)^2-6(k-1)+1.",
-      "plain": "The bound depends only on how many polynomials occur. Neither their degree nor the number of variables enters."
+      "plain": "The bound depends only on how many polynomials occur. Neither their degree nor the number of variables enters.",
+      "uses": [
+        "15"
+      ]
     },
     {
       "id": "17",
       "label": "Corollary 17",
+      "name": "The homogeneous case",
       "page": 15,
       "from": 96,
       "to": 155,
       "formal": "For $k$ real homogeneous polynomials of the same degree in $d$ variables, each pair linearly independent, all $k$ powers are independent for $r>6(k-1)^2-6(k-1)+1$.",
-      "plain": "This resolves the homogeneous case posed by Kileel, Trager and Bruna."
+      "plain": "This resolves the homogeneous case posed by Kileel, Trager and Bruna.",
+      "uses": [
+        "16"
+      ]
     },
     {
       "id": "18",
       "label": "Theorem 18",
+      "name": "Threshold at every depth",
       "page": 15,
       "from": 281,
       "to": 429,
       "formal": "Let $L>1$ and $d_0,\\ldots,d_{L-1}>1$. Set $m:=2\\max_{1\\le i<L}d_i-1$. Then\n@\\mathrm{ActThr}(\\mathbf d)\\le 6m^2-6m+1.\nAbove this bound the dimension equals the number of weights minus the total hidden width.",
-      "plain": "A quadratic bound in the largest hidden width suffices at every depth. The output may be scalar."
+      "plain": "A quadratic bound in the largest hidden width suffices at every depth. The output may be scalar.",
+      "uses": [
+        "4",
+        "16"
+      ],
+      "terms": [
+        "5",
+        "10"
+      ]
     },
     {
       "id": "19",
       "label": "Corollary 19",
+      "name": "High degrees suffice",
       "page": 17,
       "from": 222,
       "to": 267,
       "formal": "For fixed widths with $d_i>1$ for $1\\le i<L$, the dimension equals the expected dimension for every sufficiently large activation degree.",
-      "plain": "This is the eventual equality conjectured by Kubjas, Li and Wiesmann. With one input the ambient coefficient count already settles it."
+      "plain": "This is the eventual equality conjectured by Kubjas, Li and Wiesmann. With one input the ambient coefficient count already settles it.",
+      "uses": [
+        "18"
+      ],
+      "terms": [
+        "5"
+      ]
     },
     {
       "id": "21",
       "label": "Proposition 21",
+      "name": "Only the trivial zero",
       "page": 18,
       "from": 96,
       "to": 177,
@@ -568,11 +632,19 @@ const edition = {
     {
       "id": "22",
       "label": "Theorem 22",
+      "name": "Equal widths: threshold one",
       "page": 18,
       "from": 400,
       "to": 488,
       "formal": "For $L>1$ and all widths equal to $d>1$, the authors report $\\mathrm{ActThr}(\\mathbf d)=1$. For every integer $r>1$,\n@\\dim\\mathcal V_{\\mathbf d,r}=Ld^2-(L-1)d.",
-      "plain": "Every nonlinear power attains the weight count after scaling. The reported threshold uses that count at degree one too. Definition 5 caps it at the ambient dimension, which changes the minimum in Definition 10."
+      "plain": "Every nonlinear power attains the weight count after scaling. The reported threshold uses that count at degree one too. Definition 5 caps it at the ambient dimension, which changes the minimum in Definition 10.",
+      "uses": [
+        "21"
+      ],
+      "terms": [
+        "5",
+        "10"
+      ]
     }
   ],
   "references": [

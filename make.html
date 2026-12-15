@@ -71,6 +71,18 @@ cp -R folio-skills/skills/* ~/.claude/skills/</pre></div>
 mkdir -p ~/.agents/skills
 cp -R folio-skills/skills/create-folio ~/.agents/skills/</pre></div>
 </div>
+<div class="for-app">
+<p>To get the latest version later, paste this, then start a new chat:</p>
+<div class="copy prompt for-claude"><pre>Update my create-folio and improve-folio skills to the latest version from https://github.com/isabeldahlgren/folio-skills.</pre></div>
+<div class="copy prompt for-codex"><pre>Update my create-folio skill to the latest version from https://github.com/isabeldahlgren/folio-skills.</pre></div>
+</div>
+<div class="for-cli">
+<p>To get the latest version later, run this in the folder where you ran the install commands, then restart <code class="for-claude">claude</code><code class="for-codex">codex</code>. It overwrites any changes you have made to the skills.</p>
+<div class="copy for-claude"><pre>git -C folio-skills pull
+cp -R folio-skills/skills/* ~/.claude/skills/</pre></div>
+<div class="copy for-codex"><pre>git -C folio-skills pull
+cp -R folio-skills/skills/create-folio ~/.agents/skills/</pre></div>
+</div>
 
 <h2>2. Create a folio</h2>
 <p><span class="for-app">Start a new chat and type this</span><span class="for-cli">Start <code class="for-claude">claude</code><code class="for-codex">codex</code> and type this</span>, followed by your paper. It can be a PDF file or an arXiv link.</p>

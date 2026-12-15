@@ -57,6 +57,8 @@ code,pre{font:13px/1.6 ui-monospace,Menlo,Consolas,monospace}
 </ul>
 <p>Paste this in, and approve the steps if it asks:</p>
 <div class="copy prompt"><pre>Install the skills paper-to-folio and folio-polish from https://github.com/isabeldahlgren/folio-skills as personal skills. Copy each folder in full. Install uv too if it is missing. Tell me if I need to restart.</pre></div>
+<p>To get the latest version later, paste this:</p>
+<div class="copy prompt"><pre>Update my paper-to-folio and folio-polish skills to the latest version from https://github.com/isabeldahlgren/folio-skills. Tell me first if I have changed my copies.</pre></div>
 </div>
 <div class="for-cli">
 <p>You need <a href="https://code.claude.com/docs/en/quickstart">Claude Code</a> or <a href="https://developers.openai.com/codex/cli">Codex</a>, and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. These commands are for macOS and Linux.</p>
@@ -68,6 +70,8 @@ cp -R folio-skills/skills/* ~/.claude/skills/</pre></div>
 <div class="copy"><pre>git clone https://github.com/isabeldahlgren/folio-skills.git
 mkdir -p ~/.agents/skills
 cp -R folio-skills/skills/* ~/.agents/skills/</pre></div>
+<p>To get the latest version later, run this in the same place, then repeat the <code>cp</code> command above. It overwrites any changes you have made to the installed skills.</p>
+<div class="copy"><pre>git -C folio-skills pull</pre></div>
 </div>
 
 <h2>2. Make the folio</h2>

@@ -6,3 +6,6 @@
 
 # Paper is CC BY 4.0, so this one can be published when ready.
 /separating-subsets
+
+# Paper is under the arXiv non-exclusive licence; needs permission to redistribute. The Lean code is MIT.
+/samc-lean

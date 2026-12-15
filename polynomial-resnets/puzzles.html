@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The fourth coefficient · A playable proof</title>
+<style>
+@font-face{font-family:M;src:url(fonts/manrope-latin-wght-normal.woff2)}
+@font-face{font-family:P;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2)}
+*{box-sizing:border-box}
+:root{--mint:#89fbd0;--pink:#ffa780;--line:#ffffff22;--dim:#abb3ca}
+body{margin:0;background:#0c0e18;color:#f6f5ff;font:16px/1.55 M,Arial,sans-serif}
+header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{padding:0 4vw;height:68px;border-bottom:1px solid var(--line)}
+strong{letter-spacing:-.5px;font-size:19px}strong span{color:var(--mint);font-size:26px;vertical-align:-2px;margin-right:10px}
+a{color:inherit;text-underline-offset:4px}header a,footer a{text-decoration:none}
+small,button,a,output,.mono{font:13px/1.5 P,monospace}
+small{color:var(--dim);letter-spacing:1.3px;font-size:11px;text-transform:uppercase}
+button{cursor:pointer;color:inherit;background:#ffffff06;border:1px solid #ffffff30;border-radius:8px;padding:10px 15px}
+button:hover,a:hover,button[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+nav button{border:0;background:none;padding:9px;color:var(--dim)}
+nav button.active{color:var(--mint);background:#89fbd011}
+main{display:grid;grid-template-columns: minmax(0,1.55fr) minmax(395px,1fr);min-height:calc(100svh - 138px)}
+section{position:relative;overflow:hidden;background:radial-gradient(ellipse at 58% 45%,#1b1e3b,transparent 68%),#090b15;border-right:1px solid var(--line);min-height:570px}
+canvas{width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+aside{width:100%;max-width:600px;padding:clamp(24px,3vw,60px);align-self:center}
+h1{font:normal clamp(39px,4vw,68px)/1.04 Georgia,serif;letter-spacing:-.045em;margin:16px 0 20px;text-wrap:balance}
+p{color:#c5cadd;margin:14px 0 20px}
+em,.mint,summary{color:var(--mint)}.pink{color:var(--pink)}
+.panel{margin:16px 0 12px;border-block:1px solid var(--line);padding:14px 0}
+.eq{font:21px/1.55 Georgia,serif;letter-spacing:.02em}
+input{width:100%;accent-color:var(--mint);margin:16px 0;cursor:pointer}
+.next{background:var(--mint);color:#101622;border:none;font-weight:bold;padding:14px 20px;width:100%;display:flex;justify-content:space-between}
+.next:hover{background:#befce6;color:#111}
+details{margin:20px 0;font-size:15px}
+summary{cursor:pointer;font:13px P,monospace}
+.top,.bottom{position:absolute;left:6%;width:88%;pointer-events:none}
+.top{top:5%}.bottom{bottom:5%}
+section button{pointer-events:auto;background:#101325c9}
+#readout{margin-top:12px;font:clamp(14px,1.35vw,22px)/1.6 P,monospace}
+footer{border-top:1px solid var(--line);height:70px;color:var(--dim);font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.actions button{flex:1;white-space:nowrap}
+#feedback{font-size:15px;min-height:48px}
+@media(max-width:950px){nav{gap:0}nav button{font-size:11px;padding:6px}aside{padding:26px}header{padding:0 2vw}strong{font-size:16px}}
+@media(max-width:800px){main{display:block}header{height:auto;flex-wrap:wrap;padding:10px 5%}nav{order:3;width:100%}section{height:46svh;min-height:340px}aside{margin:auto}footer{height:auto;padding:15px;flex-wrap:wrap}small{font-size:10px}.top,.bottom{left:5%;width:90%}button{padding:8px}#readout{font-size:12px}h1{margin-top:10px}}
+</style>
+<header><strong><span>∿</span>The fourth coefficient</strong><nav></nav><a href="https://arxiv.org/abs/2610.33738" target="_blank">Paper ↗</a></header>
+<main>
+<section><canvas aria-label="Interactive plot of the network's output coefficients"></canvas>
+<div class="top"><small id="label"></small><div id="readout"></div></div>
+<div class="bottom row"><small id="hint"></small><button id="view"></button></div></section>
+<aside></aside>
+</main>
+<footer><span>Polynomial Residual Networks are Generically Identifiable</span><span>Isabel Dahlgren · Giovanni Luca Marchetti · Kathlén Kohn</span></footer>
+<script>
+const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d'),mint='#89fbd0',pink='#ffa780'
+let chapter=0,s=.8,sa=1,sb=1,seen=new Set(),turned=false,angle=.66,tilt=.78,flat=false,skip=true,abc=[0,0,0],power=4,odd=false,linear=false
+const fmt=x=>String(+x.toFixed(4)).replace('-','−'),html=(id,v)=>$(id).innerHTML=v
+const pages=['Swap','Signs','Seam','Peel','Generalise']
+function go(i){
+ chapter=i;flat=false;angle=.66;tilt=.78
+ if(i===0){s=.8;turned=false;skip=true}
+ if(i===1||i===2){s=.8;sa=sb=1;seen=new Set(['1,1'])}
+ if(i===3){abc=[0,0,0];skip=true}
+ if(i===4){power=4;odd=linear=false}
+ html('nav',pages.map((p,j)=>'<button class="'+(i===j?'active':'')+'" onclick="go('+j+')">'+p+'</button>').join(''))
+ const [title,intro,controls,more,why,page,next]=[
+ ['Can you get away with a swap?', 'Two machines apply the same rule twice. One uses weight <b class="mint">a</b> then <b class="pink">b</b>. The other reverses them. Can you tell which is which from the output?',
+ '<div class="eq"><span id="step"></span></div><div class="row mono" id="weights"></div><input aria-label="First squared weight" type="range" min="0" max="100" value="80" oninput="s=this.value/100;update()"><div class="actions"><button onclick="s=Math.round(100*(1-s))/100;turned=true;$(\'input\').value=Math.round(100*s);update()">⇄ &nbsp; Swap layers</button><button id="toggle" onclick="skip=!skip;update()"></button></div>',
+ 'Where did the surface come from?', 'Write s := a² and t := b². The first step gives u := x + sx². Expand u + tu² to get<br><br><span class="eq">x + (s+t)x² + 2st x³ + s²t x⁴.</span><br><br>With skips on, each point records the last three coefficients. The mesh sweeps through s+t from 0 to 1.3. The bright loop holds s+t at 1. Its two sides correspond to the two possible orders. Try the end view.',16,'Find a perfect double'],
+ ['How many copies can you make?', 'Keep the entire polynomial fixed. Change the signs of the weights and collect every pair that gives this output. Together these pairs form its <em>fiber</em>.',
+ '<div class="row mono" id="weights"></div><div class="actions"><button onclick="sa*=-1;update()">Flip a</button><button onclick="sb*=-1;update()">Flip b</button></div>',
+ 'How do we know we found them all?', 'Call the coefficients of x², x³ and x⁴ respectively c₂, c₃ and c₄. When c₃ ≠ 0, division recovers the ordered squares directly.<br><br><span class="eq">a² = 2c₄ / c₃<br>b² = c₂ − a²</span><br><br>Each nonzero square has two real roots. That leaves exactly four pairs. What happens when the denominator vanishes?',16,'Break the reconstruction'],
+ ['Where does the loop close?', 'Slide to either end. At one end the first layer does nothing. At the other the second does nothing. Look for the point where their outputs meet.',
+ '<div class="row mono" id="weights"></div><input type="range" aria-label="First squared weight" min="0" max="100" value="80" oninput="s=this.value/100;update()"><div class="actions"><button onclick="end(0)">a = 0</button><button onclick="end(1)">b = 0</button></div>',
+ 'Why is this point singular?', 'In the slice c₂ = 1 the loop is (2s(1−s), s²(1−s)) with s := a². Near zero it leaves with slope 0. Near one it returns with slope ½. Two tangent lines meet. Vary c₂ and this joint traces the singular ray of the real image.<br><br>At either endpoint a zero weight also makes the derivative with respect to that weight vanish. This is a critical parameter. Singularity concerns the image, criticality concerns the map into it.',16,'Try the proof'],
+ ['Peel off a layer.', 'Now each step cubes its input after weighting it. You know only the final polynomial F. Find the last preactivation p by subtracting your guess cubed. The skip can only explain degrees 0 through 3. Clear the peach bars.',
+ '<div class="eq" id="guess"></div>'+['x³','x²','x'].map((k,j)=>'<div class="row"><label for="r'+j+'" class="eq">'+k+'</label><input id="r'+j+'" type="range" min="-3" max="3" value="0" oninput="abc['+j+']=+this.value;update()"></div>').join(''),
+ 'Why does the highest error win?', 'The hidden p and your guess q have degree at most 3. If the leading terms agree and p−q has degree m, then<br><br><span class="eq">p³−q³ = (p−q)(p²+pq+q²).</span><br><br>The second factor has degree 6. So any error appears at degree m+6, beyond the skip’s reach. Over the reals even the leading coefficient is forced by its cube. This puzzle uses zero biases. The paper centres general activations to remove the next-to-leading power before making the same comparison.',7,'Scale up the proof'],
+ ['Which flips survive?', 'Choose an activation σ. A sign flip survives if σ(z) and σ(−z) agree everywhere. Try mixing even and odd powers. Then see how the paper rules out more elaborate disguises.',
+ '<div class="eq" id="activation"></div><div class="actions">'+[3,4,5,6].map(n=>'<button id="p'+n+'" onclick="power='+n+';update()">z'+['³','⁴','⁵','⁶'][n-3]+'</button>').join('')+'</div><div class="actions"><button id="odd" onclick="odd=!odd;update()">Add z³</button><button id="linear" onclick="linear=!linear;update()">Add z</button></div>',
+ 'From one neuron to every layer', 'Fix depth L, constant width d and a known polynomial activation. Each coordinate adds its previous output u to σ(p), where p is a weighted sum of previous outputs plus a bias. Generically p has the full degree R of the previous layer.<br><br>Centre σ by shifting its input to kill the power just below its top degree r. Absorb the shift into the biases. Matching degree rR fixes the leading part of p up to an rth root of unity. After aligning it, an error of degree m forces a difference at (r−1)R+m, above R for r ≥ 3. The lower powers cannot cancel it.<br><br>Every remaining power k ≥ 2 must also respect that root, since kR exceeds R. Under the theorem’s invariance hypothesis the whole activation agrees. Subtract it to recover u. Independence of the previous coordinates together with 1 then fixes each weight row and shifted bias up to that root. Repeat back to the input.<br><br>For generic coefficients at degree ≥ 5, the centred quadratic and cubic coefficients are both nonzero. Only 1 preserves both powers. Thus even the complex fiber is a singleton for generic parameters, with or without biases. Generic means outside a proper algebraic exceptional set.',6,'Play again']
+ ][i]
+ html('aside','<small class="mint">0'+(i+1)+' / 05 &nbsp; '+pages[i]+'</small><h1>'+title+'</h1><p>'+intro+'</p><div class="panel">'+controls+'</div><div id="feedback" aria-live="polite"></div><details><summary>'+more+'</summary><p>'+why+'</p><a target="_blank" href="https://arxiv.org/pdf/2610.33738#page='+page+'">Read the argument ↗</a></details><button class="next" onclick="go('+(i+1)%5+')">'+next+' <span>→</span></button>')
+ html('#label',['Example 4.15 / Output space','Parameter space → Output space','Example 4.15 / Section at c₂ = 1','Lemma 3.10 / Coefficients of F − q³','Theorems 3.1–3.3 / Activation'][i])
+ $('#view').hidden=(i!==0||!skip)&&i!==3
+ $('#view').onclick=()=>{if(i===0)flat=!flat;else abc=[2,0,2];if(i===3)abc.forEach((v,j)=>$('#r'+j).value=v);update()}
+ update()
+ window.scrollTo(0,0)
+}
+let residual
+function end(v){s=v;$('input').value=v*100;update()}
+function update(){
+ let i=chapter,t=1-s,feed='',read='',hint=''
+ if(i<3){
+ html('#weights',i===1?'<span>a = '+(sa<0?'−':'+')+'√0.8</span><span>b = '+(sb<0?'−':'+')+'√0.2</span>':'<span class="mint">a² = '+fmt(s)+'</span><span class="pink">b² = '+fmt(t)+'</span>')
+ const poly=v=>'x + x² + '+fmt(2*s*t)+'x³ + '+fmt(s*t*v)+'x⁴'
+ read='<div class="mint">'+poly(s)+'</div>'+(i===0?'<div class="pink">'+poly(t)+'</div>':'')
+ if(i===0){
+ html('#toggle',skip?'Turn skip off':'Turn skip on')
+ html('#step','Weight w &nbsp; x ↦ '+(skip?'x + ':'')+'(wx)²')
+ feed=s===0||s===1?'A perfect match with different weights. One layer is the identity. Remember this point.':s===.5?'Both weights have the same square. Swapping them leaves every coefficient alone.':turned?'The x² and x³ terms match. Only x⁴ tells you which layer came first. Can you make that clue disappear?':'Mint uses a first. Peach uses b first. The skip adds x at each step. Try switching it off.'
+ if(!skip){
+ read='<div class="mint">'+fmt(s*s*t)+'x⁴</div><div class="pink">'+fmt(s*t*t)+'x⁴</div>'
+ feed='Without the extra x at each step only a⁴b² remains. Double a and divide b by four. The output stays fixed. Infinitely many pairs work once you leave the unit slice.'
+ }
+ hint=!skip?'Only c₄ remains':flat?'c₃ horizontal · c₄ vertical':'↔ Drag to rotate'
+ html('#view',flat?'3D view':'End view')
+ }else if(i===1){
+ seen.add(sa+','+sb)
+ feed='<span class="mint">'+seen.size+' / 4 pairs</span> &nbsp; '+(seen.size===4?'All four land on one polynomial. Could a fifth pair be hiding somewhere?':'Squaring erases each sign before it reaches the output.')
+ hint='Four weight pairs · one polynomial'
+ }else{
+ hint='c₃ horizontal · c₄ vertical'
+ feed=s*t===0?'Both ends give x + x². The fiber still has four pairs, (±1, 0) and (0, ±1). Sign flips alone can’t move the zero.':'The ratio 2c₄ / c₃ gives '+fmt(s)+', exactly a². Follow the point left until both coefficients vanish.'
+ }
+ }else if(i===3){
+ residual=[0,1,0,9,0,24,0,24,0,8]
+ abc.forEach((a,j)=>abc.forEach((b,k)=>abc.forEach((c,l)=>residual[9-j-k-l]-=a*b*c)))
+ read='F = x + 9x³ + 24x⁵ + 24x⁷ + 8x⁹'
+ html('#guess','q := '+abc.map((v,j)=>(j&&v>=0?' + ':' ')+fmt(v)+['x³','x²','x'][j]).join(''))
+ let m=residual.findLastIndex(v=>v!==0)
+ feed=m===9?'Start at degree 9. Which number cubes to 8?':m===8?'Degree 9 matches. The x² term in q creates an unwanted x⁸ term.':m>3?'Only the x term is left to tune. Watch degree 7 as you move it.':'<span class="mint">Layer recovered.</span> The remainder is u = x + x³. Since q = 2u, the last weight is 2. The first is 1 because u − x = x³.'
+ hint='Mint · within reach of the skip'
+ html('#view','Solve')
+ }else{
+ let sup=['³','⁴','⁵','⁶'][power-3]
+ html('#activation','σ(z) := z'+sup+(odd?' + z³':'')+(linear?' + z':''))
+ for(let n=3;n<=6;n++)$('#p'+n).setAttribute('aria-pressed',n===power)
+ for(let [k,v] of [['odd',odd],['linear',linear]])$('#'+k).setAttribute('aria-pressed',v)
+ let even=power%2===0&&!odd&&!linear
+ read='<span class="mint">σ(z)</span> &nbsp; <span class="pink">σ(−z)</span>'
+ hint=even?'The two curves coincide':'The two curves separate'
+ feed=even?'Every row can flip independently in this even monomial network. At generic real weights that gives 2<sup>Ld</sup> choices for L layers of width d.':linear?'The raw flip fails. With a linear term, testing parity alone cannot classify the fiber. Open the proof below for the generic result.':'An odd power exposes the flip. With zero biases and no constant or linear term, Theorem 3.3 now gives a single generic real solution.'
+ }
+ html('#feedback',feed);html('#readout',read);html('#hint',hint);draw()
+}
+let W,H,U
+function line(points,color,width=1,dash=[]){
+ ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([])
+}
+function dot([x,y],color,r=6){
+ ctx.shadowBlur=19;ctx.shadowColor=color;ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke()
+}
+function txt([x,y],str,c='#c8d0e7',size=13){
+ ctx.font=size+'px P, monospace';ctx.textAlign='center';ctx.fillStyle=c;ctx.fillText(str,x,y)
+}
+const seq=(n,f)=>Array.from({length:n+1},(_,j)=>f(j/n))
+function draw(){
+ W=canvas.clientWidth;H=canvas.clientHeight;U=Math.min(W,H);let dpi=Math.min(2,devicePixelRatio)
+ canvas.width=W*dpi;canvas.height=H*dpi;ctx.scale(dpi,dpi)
+ for(let x=12;x<W;x+=24)for(let y=12;y<H;y+=24){ctx.fillStyle='#c3d0ff1a';ctx.fillRect(x,y,1.2,1.2)}
+ let X=W*.5,Y=H*.54
+ $('#view').hidden=(chapter!==0||!skip)&&chapter!==3
+ canvas.style.touchAction=chapter===0&&skip&&!flat?'none':'pan-y'
+ if(chapter===0&&!skip){
+ const pos=v=>[X+U*(5*v-.37),Y]
+ line([pos(0),pos(.15)],'#fff9')
+ for(let n=0;n<=3;n++)txt([pos(.05*n)[0],Y+32],fmt(.05*n))
+ dot(pos(s*s*(1-s)),mint,8);dot(pos(s*(1-s)**2),pink)
+ txt([X,Y-50],'c₄')
+ }else if(chapter===0||chapter===2){
+ let P
+ if(flat||chapter===2){
+ P=(r,v)=>[X+U*1.32*(2*v*(1-v)-.25),Y+U*3.35*(.075-v*v*(1-v))]
+ 
+ for(let j=0;j<=5;j++){
+ let x=X+U*1.32*(.1*j-.25)
+ line([[x,Y-U*.27],[x,Y+U*.25125]],'#ffffff20')
+ txt([x,Y+U*.25125+18],fmt(j/10))
+ }
+ for(let j=0;j<=3;j++){
+ let y=Y+U*3.35*(.075-.05*j)
+ line([[X-U*.33,y],[X+U*.33,y]],'#ffffff23')
+ txt([X-U*.33-22,y+4],fmt(j*.05))
+ }
+ txt([X+U*.33+22,Y+U*.25],'c₃');txt([X-U*.33,Y-U*.29],'c₄')
+ }else{
+ const proj=(x,y,z)=>{
+ let a=x*Math.cos(angle)+z*Math.sin(angle),b=z*Math.cos(angle)-x*Math.sin(angle)
+ return [a,b*Math.cos(tilt)-y*Math.sin(tilt)]}
+ const raw=(r,v)=>proj(r*1.15,2*v*(1-v)*r*r,v*v*(1-v)*r*r*r*3.8)
+ let coords=seq(25,r=>seq(80,v=>raw(1.3*r,v))).flat(),xs=coords.map(p=>p[0]),ys=coords.map(p=>p[1])
+ let scale=Math.min(W*.77/(Math.max(...xs)-Math.min(...xs)),H*.56/(Math.max(...ys)-Math.min(...ys)))
+ let map=([x,y])=>[X+scale*(x-(Math.max(...xs)+Math.min(...xs))/2),Y-scale*(y-(Math.max(...ys)+Math.min(...ys))/2)]
+ P=(r,v)=>map(raw(r,v))
+ for(let j=1;j<=95;j++){
+ let r=1.3*j/95
+ line(seq(132,v=>P(r,v)),'hsla('+(254-88*j/95)+',91%,72%,.42)',.85)
+ }
+ for(let j=0;j<68;j++)line(seq(70,r=>P(1.3*r,j/68)),'hsla('+(235+86*j/68)+',100%,76%,.46)',.8)
+ line([P(0,0),P(1.3,0)],'#efceff',1.4)
+ txt(P(0,0).map((v,i)=>v+(i?20:0)),'0')
+ txt(P(1.3,0).map((v,i)=>v+(i?20:0)),'c₂')
+ }
+ ctx.shadowColor=mint;ctx.shadowBlur=10
+ line(seq(200,v=>P(1,v)),'#d0fff3',2);ctx.shadowBlur=0
+ if(chapter===0){line([P(1,s),P(1,1-s)],'#fff9',1,[3,4]);dot(P(1,1-s),pink,8)}
+ else dot(P(1,0),pink,8)
+ dot(P(1,s),mint)
+ }else if(chapter===1){
+ for(let a of [-1,1])for(let b of [-1,1]){
+ let p=[X-U*.32,Y+b*U*.115+(a===1?-.046:.046)*U],c=seen.has(a+','+b)?mint:'#646882'
+ line([p,[X+U*.28,Y]],c+'77',1.4)
+ dot(p,c,a===sa&&b===sb?8:3);txt([p[0]+36,p[1]-7],'('+(a>0?'+':'−')+', '+(b>0?'+':'−')+')',c)
+ }
+ dot([X+U*.28,Y],mint,10);txt([X+U*.28,Y+35],'F(x)')
+ }else if(chapter===3){
+ let dx=W*.088
+ ctx.fillStyle='#89fbd00d';ctx.fillRect(X-4.5*dx,Y-U*.24,3*dx,U*.48)
+ line([[X-4.5*dx,Y],[X+4.5*dx,Y]],'#ffffff40')
+ residual.slice(1).forEach((v,j)=>{
+ let x=X+(j-4)*dx,c=j<3?mint:pink,h=Math.sign(v)*Math.log(1+Math.abs(v))*U*.043
+ ctx.fillStyle=c;ctx.fillRect(x-dx*.3,Y-h,dx*.6,h||1)
+ txt([x,Y-h+(v<0?18:-10)],fmt(v),c);txt([x,Y+U*.29],'x'+['','²','³','⁴','⁵','⁶','⁷','⁸','⁹'][j])
+ })
+ }else{
+ line([[X-U*.4,Y],[X+U*.4,Y]],'#ffffff60');line([[X,Y-U*.3],[X,Y+U*.3]],'#ffffff60')
+ for(let sign of [1,-1])line(seq(200,v=>{let z=sign*(2*v-1);return [X+(2*v-1)*U*.37,Y-U*.26*(z**power+odd*z**3+linear*z)/(1+odd+linear)]}),sign===1?mint:pink,sign===1?4:2,sign===1?[]:[6,5])
+ txt([X+U*.39,Y+20],'1');txt([X-U*.39,Y+20],'−1')
+ }
+}
+let drag
+canvas.onpointerdown=e=>{if(!chapter&&skip&&!flat){canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}}
+canvas.onpointermove=e=>{if(drag){angle+=(e.clientX-drag[0])*.008;tilt+=(e.clientY-drag[1])*.008;drag=[e.clientX,e.clientY];draw()}}
+canvas.onlostpointercapture=()=>drag=null
+window.onresize=draw
+go(0);document.fonts.ready.then(draw)
+</script></html>

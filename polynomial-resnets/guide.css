@@ -1,0 +1,123 @@
+section.lesson{scroll-margin-top:calc(var(--head,60px) + 8px)}
+header{position:sticky;top:0;background:var(--sheet);height:auto;min-height:3.4em;gap:.6em;z-index:4}
+#nav{display:flex;gap:clamp(.5em,1.05vw,1.5em);align-items:center;justify-content:center;flex-wrap:wrap;font-size:.94em}
+#nav a{color:var(--ink);padding:.4em 0}
+#nav a.here{color:var(--rubric);text-decoration:underline;text-underline-offset:.36em}
+#reading{min-width:0}
+section.lesson{position:relative;padding:2.3em 0 1.45em;display:block;border-bottom:1px solid var(--hair);max-width:46em;margin:auto}
+.lesson h2{font-size:clamp(26px,2.35vw,42px);line-height:1.1;text-align:center;letter-spacing:-.02em;margin:.32em 0 .62em;text-wrap:balance}
+.loc{font-size:.94em;color:#5c564e}
+section.start{padding-top:1.75em}
+.start h1{margin:.55em auto .6em;font-size:clamp(23px,2.42vw,42px)}
+.start .text{max-width:100%}
+.start .text p:first-child{text-indent:0}
+.start .abstract{max-width:40em;margin:1.5em auto}
+.start canvas{height:clamp(130px,19svh,228px)}
+.start .figure{cursor:default}
+.digest h2{text-align:left;font-size:1.17em;border-bottom:1px solid var(--ink);margin:1.05em 0 .6em;padding-bottom:.34em;letter-spacing:0}
+.digest dl{display:grid;grid-template-columns:max-content 1fr;gap:.57em 1.45em;margin:0}
+.digest dd{margin:0}
+.digest dt{font-weight:bold}
+.digest p{border-top:1px solid var(--hair);padding-top:.64em;font-size:.95em}
+.lesson a{color:var(--rubric);text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:.65px}
+.lesson a:hover{text-decoration-thickness:1.5px}
+.lesson .reference{border:0;padding:0;margin-top:1.45em;display:flex;align-items:baseline;gap:1em;color:#6e655b;font-size:.83em;flex-wrap:wrap}
+.lesson .reference .actions{display:flex;gap:1em;margin-left:auto}
+.reference .replay,.reference .notation{font-size:1em;text-decoration:none;color:var(--rubric)}
+.replay[hidden]{display:none}
+.reference .notation:hover,.reference .replay:hover{text-decoration:underline}
+.lesson .turn{inset:0;z-index:1}
+.lesson .figure.direct canvas{touch-action:pan-y}
+.lesson .controls:empty{display:none}
+.colophon{padding:2em 0;text-align:center;font-size:.9em}
+#inside h3{font-size:1em;margin:1.4em 0 .45em}
+#inside .list{font-size:.93em;padding:.56em 0}
+#inside .list small{flex:0 0 8em}
+#inside .list em{white-space:nowrap}
+#inside .list.here{background:#f7efde}
+#inside .list:hover{color:var(--rubric)}
+.wide header{flex-wrap:wrap;padding:.7em 0}
+.wide #nav{order:3;flex-basis:100%}
+@media(max-width:1150px){header{flex-wrap:wrap;padding:.52em 0}#nav{order:5;flex-basis:100%;gap:.7em 1.6em}}
+@media(max-width:670px){
+#nav{font-size:.86em;gap:.2em .8em}
+#nav a{padding:.1em 0}
+section.lesson{padding:1.7em 0 1.25em}
+.lesson .reference{font-size:.82em;gap:.65em}
+.lesson .reference .actions{margin:0}
+.lesson .digest dl{display:block}
+.digest dt{margin-top:.72em}
+.start .abstract{margin:1.15em 0}
+#inside .list{display:block}
+#inside .list small{display:block}
+.start h1{font-size:clamp(20px,5.5vw,32px)}
+}
+#compare{font-size:.95em;margin:.65em 0 0}
+#compare summary{cursor:pointer;color:var(--rubric)}
+#compare table{font-size:.95em;text-align:left;border-collapse:collapse}
+#compare :is(td,th){padding:.5em .6em .5em 0;vertical-align:top;border-top:1px solid var(--hair)}
+#compare th{border-top-color:var(--ink)}#compare tr td:first-child{width:12%}
+#inside .list{text-decoration:none}#inside .list:hover span{text-decoration:underline}
+#nav a:not(.here){text-decoration:none}#nav a:hover{color:var(--rubric)}
+@media(max-width:550px){#nav{justify-content:center;gap:.3em .75em}#nav a{font-size:.95em}#compare table{font-size:.88em}}
+html, #pages{overflow-anchor:none}
+#nav{font-variant:small-caps;text-transform:none;letter-spacing:.045em;color:#625e54;font-size:.99em;line-height:1.2;text-align:center}
+header{min-height:3.2em}
+header button{color:#312e28}
+section.start{padding:0;max-width:none;height:calc(226svh - var(--head) + 12em);border:0}
+.binding{position:sticky;top:var(--head);height:calc(100svh - var(--head));display:grid;grid-template-rows:auto 1fr auto;align-items:center;isolation:isolate;padding:4svh 0 3.8svh}
+.start .masthead h1{font-size:clamp(22px,min(2.53vw,4.6svh),50px);letter-spacing:-.013em;margin:0 0 .5em;line-height:1.04}
+.start .authors{font-size:.8em}
+.engraving{height:100%;min-height:0;position:relative}
+.start .engraving canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+.engraving canvas:active{cursor:grabbing}
+.engraving canvas:focus-visible{outline:1px dotted var(--rubric);outline-offset:-3px}
+.verse{display:grid;align-items:center;text-align:center;min-height:6.8em}
+.verse>div{grid-area:1/1;margin:auto;max-width:34em;text-wrap:balance;pointer-events:none}
+.start .verse h2{font-weight:normal;font-style:italic;letter-spacing:-.025em;font-size:clamp(25px,2.25vw,40px);margin:.26em 0 .55em}
+.changing,.resolution{opacity:0}
+.changing{font-size:clamp(20px,1.8vw,32px)}
+.changing .numbers{font-size:.8em;white-space:pre;line-height:2;color:var(--rubric);font-variant-numeric:tabular-nums}
+.resolution>div{font-size:1.38em;margin-bottom:.3em;color:var(--rubric)}
+.instruction{font-size:.9em;letter-spacing:.075em;font-variant:small-caps;color:var(--rubric)}
+.still{position:absolute;right:0;bottom:2.3svh;color:#70695c;font-size:.75em;font-style:italic}
+.bridge{position:absolute;bottom:0;padding:1.4em 0 2.5em;max-width:35em;left:0;right:0;margin:auto;font-size:1.08em;text-align:center;text-wrap:balance}
+.bridge p{margin:.4em auto}
+.bridge:after{content:'∗   ∗   ∗';letter-spacing:.35em;display:block;margin-top:1.2em;color:var(--rubric)}
+section.start{height:calc(224svh - var(--head) + 15em);padding-bottom:15em}
+.passage{color:inherit;font-variant:small-caps;letter-spacing:.045em}
+.lesson .reference{justify-content:center;font-size:.78em;margin:.9em 0 .1em}
+.lesson .reference .actions{margin:0;gap:1.6em}
+.lesson .reference .actions button{font-style:italic;color:#736b5e}
+.term{text-decoration-color:#aaa397aa}
+.pageno{color:#706b60;font-size:.87em}
+.pageno button,.pageno button:first-child{color:inherit}
+#railfoot button,#railfoot a,#railhead button{color:#575043}
+#compare{margin:1em 0;font-size:.88em}
+@media(max-width:1150px){header,.wide header{flex-wrap:nowrap}#nav,.wide #nav{order:0;flex:1}}
+@media(max-width:740px){
+ #nav{display:none}
+ .binding{padding-top:5svh;padding-bottom:5svh}
+ .start .masthead h1{font-size:clamp(19px,4.87vw,30px)}
+ .start .authors{font-size:.75em;text-wrap:balance}
+ .start .verse h2{font-size:1.36em}
+ .verse{min-height:8.6em}
+ .bridge{font-size:1em}
+}
+@media(max-height:580px){.binding{padding-block:1svh}.verse{min-height:4em;font-size:14px}.start .verse h2{font-size:20px}.start .masthead h1{font-size:18px}.start .authors{font-size:12px}}
+.binding{background:var(--sheet);margin-inline:calc(-1 * clamp(38px,5.65vw,100px));padding-inline:clamp(38px,5.65vw,100px)}
+.start .still{right:5.65vw}
+.start .verse{min-height:7.6em}
+.start .verse .changing{line-height:1.65}
+.start .verse .numbers{letter-spacing:.025em}
+.wide .binding{margin-inline:-3vw;padding-inline:3vw}
+@media(max-width:1100px){.binding{margin-inline:-4vw;padding-inline:4vw}}
+@media(max-width:1000px){.binding{margin-inline:-5vw;padding-inline:5vw}}
+@media(max-width:740px){.start .masthead h1{font-size:clamp(17px,4.65vw,30px)}.start .still{bottom:1.3svh}
+.start .verse{min-height:8.1em}.start .verse h2{font-size:1.4em}}
+.start .verse>div{transition:opacity .19s ease}
+.lesson[data-index="8"] canvas,.lesson[data-index="14"] canvas,.lesson[data-index="22"] canvas{height:clamp(180px,31svh,360px)}
+@media(max-width:720px){.lesson[data-index="8"] canvas,.lesson[data-index="14"] canvas,.lesson[data-index="22"] canvas{height:42vw}
+.start .bridge{padding-bottom:1.1em;font-size:.96em}
+}
+@media(prefers-reduced-motion:reduce){.start .verse>div{transition:none}}

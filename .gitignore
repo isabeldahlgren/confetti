@@ -1,0 +1,5 @@
+.DS_Store
+.claude/
+*.zip
+# Paper is under the arXiv non-exclusive licence; needs permission to redistribute.
+pixel-is-all-you-need/

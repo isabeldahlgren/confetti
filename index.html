@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Confetti!</title>
+<meta name="description" content="Interactive readings of mathematics and machine learning papers, set beside the printed page.">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Main;src:url(fonts/KaTeX_Main-Regular.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Main;font-style:italic;src:url(fonts/KaTeX_Main-Italic.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Main;font-weight:bold;src:url(fonts/KaTeX_Main-Bold.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Inter;font-weight:100 900;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box}
+:root{--paper:#faf7f0;--ink:#17160f;--rubric:#b32b16;--muted:#6d665a;--hair:#dcd5c6;--sans:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Main,'Latin Modern Roman',Georgia,serif;-webkit-font-smoothing:antialiased}
+main{max-width:42em;margin:auto;padding:clamp(48px,11vh,120px) 24px 64px}
+h1{font-size:2.1em;line-height:1.1;font-weight:normal;margin:0 0 .5em}
+header p{font:14px/1.55 var(--sans);color:var(--muted);margin:0 0 3em;max-width:36em}
+ul{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--hair)}
+li{border-top:1px solid var(--hair);padding:1.25em 0 1.35em}
+h2{font-size:1.18em;line-height:1.25;margin:0 0 .25em;text-wrap:balance}
+p{margin:0}
+.question{font-style:italic;margin:.6em 0 .5em}
+.authors,.source{color:var(--muted);font:13px/1.5 var(--sans)}
+a{color:var(--rubric);text-underline-offset:.18em}
+h2 a{color:inherit;text-decoration:none}
+h2 a:hover{color:var(--rubric);text-decoration:underline;text-decoration-thickness:1px}
+a:focus-visible{outline:2px dotted var(--rubric);outline-offset:4px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Confetti!</h1>
+<p>Each folio sets a paper beside a sequence of short scenes that explain it, with every scene tied to the passage it comes from.</p>
+</header>
+<ul>
+<li>
+<h2><a href="polynomial-resnets/folio.html">Polynomial Residual Networks are Generically Identifiable</a></h2>
+<p class="authors">Isabel Dahlgren, Giovanni Luca Marchetti, Kathlén Kohn</p>
+<p class="question">Does a network’s function determine its parameters?</p>
+<p class="source"><a href="https://arxiv.org/abs/2610.33738">arXiv:2610.33738</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</li>
+<li>
+<h2><a href="activation-thresholds/folio.html">Activation degree thresholds and expressiveness of polynomial neural networks</a></h2>
+<p class="authors">Bella Finkel, Jose Israel Rodriguez, Chenxi Wu, Thomas Yahl</p>
+<p class="question">How high a power lets a network use all its degrees of freedom?</p>
+<p class="source"><a href="https://arxiv.org/abs/2408.04569">arXiv:2408.04569</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</li>
+</ul>
+</main>
+</body>
+</html>

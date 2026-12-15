@@ -1,0 +1,34 @@
+.statement{margin:1.15em auto 1em;padding:.7em 0 .78em;border-block:1px solid #968c777e;position:relative}
+.topline,.peekfoot{display:flex;align-items:center;justify-content:space-between;gap:.52em;flex-wrap:wrap}
+.topline{margin-bottom:.43em}
+.topline strong{font-size:1.03em}
+.lens{position:relative;display:grid;grid-template-columns:1fr 1fr;background:#eeeae1;border-radius:2px;font-size:.81em;isolation:isolate}
+.lens:before{position:absolute;content:'';width:50%;height:100%;background:var(--rubric);z-index:-1;transition:transform .45s cubic-bezier(.35,.04,.2,1);border-radius:2px}
+.formal .lens:before{transform:translateX(100%)}
+.lens button{padding:.28em .68em;white-space:nowrap;color:var(--ink);transition:color .28s}
+.lens button[aria-pressed=true]{color:var(--sheet)}
+.lens button:focus-visible{outline-offset:2px}
+.typeset{position:relative;overflow:hidden}
+.typeset p{margin:0}
+.typeset p+p,.version+.version{margin-top:.44em}
+.version em{float:left;margin-right:.6em;color:var(--rubric)}
+.formal .version{font-size:.97em}
+.identity{font-size:1.05em;text-align:center;overflow:auto;padding:.48em .1em}
+.overprint,.nib{position:absolute;inset:0;pointer-events:none}
+.nib{background:var(--rubric);width:1.5px;box-shadow:0 0 9px #b32b1640}
+button.cite{color:inherit;font:inherit;letter-spacing:inherit;text-decoration:underline dotted #9d6d59aa;text-underline-offset:.2em;white-space:nowrap}
+.cite:hover,.cite[aria-expanded=true]{color:var(--rubric)}
+#resultPeek{position:fixed;inset:auto;margin:0;width:min(510px,calc(100vw - 20px));max-height:min(69svh,630px);padding:1em 1.17em .75em;background:#fffef8;color:var(--ink);box-shadow:0 8px 32px #2d210e26;border:1px solid #cfc5b1;border-top:2px solid var(--rubric);font:clamp(16px,1.24vw,19px)/1.4 KaTeX_Main,serif;overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
+#resultPeek .statement{margin:0;padding:0;border:0}
+#resultPeek .topline{margin-bottom:.75em}
+#resultPeek .peekfoot{margin-top:.85em;padding-top:.6em;border-top:1px solid var(--hair);font-size:.87em}
+#resultPeek .identity{font-size:.95em}
+#resultPeek .version{overflow-wrap:break-word}
+#inside .cite{font-size:1em}
+@media(max-width:550px){
+.statement .topline{font-size:.93em}
+.statement .lens{font-size:.84em}
+.statement .lens button{padding:.32em .55em}
+.identity{font-size:.9em}
+}
+@media(prefers-reduced-motion:reduce){.lens:before,.lens button{transition:none}}

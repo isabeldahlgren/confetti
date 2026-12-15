@@ -1,79 +1,134 @@
-// Cover figure: the fibre through one parameter, with and without the skip.
-// Scalar, unbiased, depth two, sigma(z)=z^3, parameter (w,v) in the plane.
-//   plain   h(x) = (v (w x)^3)^3 = v^3 w^9 x^9          fibre {v^3 w^9 = 1}: a curve
-//   ResNet  f(x) = u + (v u)^3,  u = x + (w x)^3        fibre {(1,1)}: a point
-// With a = w^3, b = v^3 the ResNet output is x + (a+b)x^3 + 3ab x^5 + 3a^2b x^7 + a^3b x^9.
+// The prelude: a map of all networks with two scalar layers and sigma(z)=z^3.
+// A point (w,v) is a network. With a skip of strength k in both layers it computes
+//   u = k x + a x^3,   f = k u + b u^3,   a = w^3, b = v^3,
+// and the contour lines show how far its coefficients are from those of the network (1,1).
+// k=0 is the plain network: f = a^3 b x^9, so the match is the curve v w^3 = 1.
+// For every k>0 the coefficients k a + k^3 b, 3k^2 ab and 3k a^2 b determine a and b,
+// so the match is the single point (1,1). Scrolling raises k from 0 to 1.
+const preludeStory=[
+ ['Does a network’s function determine its parameters?',String.raw`Each point $(w,v)$ is a plain network with two layers and activation $\sigma(z)=z^3$. It computes $v^3w^9x^9$, so all parameters on the red curve $vw^3=1$ give the same function. This curve is a fiber of the parametrization. Plain networks always have such symmetries: hidden neurons can be permuted and, for monomial activations, rescaled.`],
+ ['Now add a skip connection.',String.raw`Each layer becomes $f_l=\sigma(W_lf_{l-1}+b_l)+f_{l-1}$. The next layer can no longer undo a rescaling, because it also receives the unscaled skip $f_{l-1}$. The old fiber is dashed. Its parameters now give different functions.`],
+ ['The fiber shrinks to a point.',String.raw`Take a residual network of constant width whose activation is a polynomial of degree at least five with generic coefficients. Then the fiber over a generic parameter is a singleton, at every depth <span class="nw">(Theorem 3.1)</span>. From degree three, if the centered activation has no linear term, at most a sign change per neuron remains <span class="nw">(Theorem 3.2)</span>. The proof compares degrees to recover the last layer, removes it, and repeats. The same argument shows that generic parameters are not critical.`]]
+const preludeHTML=()=>`<div class="prelude">
+ <div class="words">
+  <div class="masthead"><div class="kicker">arXiv:2610.33738</div><h1>Polynomial Residual Networks are Generically Identifiable</h1>
+  <div class="authors">Isabel Dahlgren · Giovanni Luca Marchetti · Kathlén Kohn</div></div>
+  <div class="story">${preludeStory.map(([head,body])=>'<div><h2>'+head+'</h2><p>'+citeResults(prose(body))+'</p></div>').join('')}</div>
+  <figure class="output"><canvas></canvas><figcaption><b></b>Explore the map to try other weights</figcaption></figure>
+  <div class="instruction"></div>
+ </div>
+ <div class="map"><canvas class="relief"></canvas><canvas class="ink" role="img" aria-label="A map of networks with two weights. Without skips, a whole curve of weights computes the same function. With skips, only one point does."></canvas></div>
+</div>`
 function fiberCover(section){
- const canvas=section.querySelector('canvas'),ctx=canvas.getContext('2d')
- const ink='#171811',paper='#faf7f0',red='#b32b16',muted='#8d8677',font='KaTeX_Main,Times,serif'
- const {sin,cos,exp,abs,sign,PI}=Math
- let W,H,dpr,phase=.9,paused=false,last=0,drag=null,manual=null
- const opening=section.querySelector('.opening'),changing=section.querySelector('.changing'),resolution=section.querySelector('.resolution'),line=section.querySelector('.instruction')
- const smooth=(a,b,x)=>{let v=Math.max(0,Math.min(1,(x-a)/(b-a)));return v*v*(3-2*v)}
- const R=2.75 // half-width of the plotted window in each coordinate
- function resize(){W=canvas.clientWidth;H=canvas.clientHeight;dpr=Math.min(2,devicePixelRatio);canvas.width=W*dpr;canvas.height=H*dpr}
- // Position on the fibre {v^3 w^9 = 1}, positive branch.
- const along=s=>{const w=exp(.34*sin(s));return [w,w**-3]}
- // Two quiet plots: axes, the fibre through (1,1), and a caption underneath.
- function panel(cx,cy,S,caption,alpha,plain,wv,now){
-  const X=w=>cx+w/R*S/2,Y=v=>cy-v/R*S/2
-  ctx.save();ctx.globalAlpha=alpha
-  ctx.strokeStyle='#cfc7b6';ctx.lineWidth=1
-  ctx.beginPath();ctx.moveTo(X(-R),Y(0));ctx.lineTo(X(R),Y(0));ctx.moveTo(X(0),Y(-R));ctx.lineTo(X(0),Y(R));ctx.stroke()
-  ctx.fillStyle=muted;ctx.font='italic '+Math.max(13,S*.05)+'px '+font;ctx.textAlign='left'
-  ctx.fillText('w',X(R)+6,Y(0)+5);ctx.fillText('v',X(0)+7,Y(R)+4)
-  if(plain){
-   ctx.beginPath();ctx.rect(cx-S/2,cy-S/2,S,S);ctx.clip()
-   for(const sg of [-1,1]){
-    ctx.beginPath();let first=true
-    for(let i=0;i<=400;i++){
-     const w=sg*(.3+i/400*(R-.3)),v=w**-3
-     if(abs(v)>R*1.05){first=true;continue}
-     first?ctx.moveTo(X(w),Y(v)):ctx.lineTo(X(w),Y(v));first=false
-    }
-    ctx.strokeStyle=red;ctx.lineWidth=2;ctx.lineCap='round';ctx.stroke()
-   }
-   dot(X(wv[0]),Y(wv[1]),6.5,red)
-  }else{
-   const pulse=reduce?0:(now/1600)%1
-   ctx.beginPath();ctx.arc(X(1),Y(1),7+pulse*22,0,2*PI);ctx.strokeStyle=red;ctx.globalAlpha=alpha*(1-pulse)*.5;ctx.lineWidth=1.2;ctx.stroke()
-   ctx.globalAlpha=alpha;dot(X(1),Y(1),6.5,red)
-  }
-  ctx.restore()
-  ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#4d483f';ctx.textAlign='center'
-  ctx.font='italic '+Math.max(15,S*.062)+'px '+font
-  ctx.fillText(caption,cx,cy+S/2+S*.14)
-  ctx.restore()
+ const find=q=>section.querySelector(q)
+ const used=new Set();for(const p of section.querySelectorAll('.story p'))defineTerms(p,used)
+ const relief=find('.relief'),top=find('.ink'),plot=find('.output canvas'),ctx=top.getContext('2d'),pc=plot.getContext('2d')
+ const stories=[...section.querySelectorAll('.story>div')],note=find('.output b'),cue=find('.instruction')
+ const red='#b32b16',paper='#faf7f0',{exp,sin,abs,max,min,PI}=Math
+ const smooth=(a,b,x)=>{const v=max(0,min(1,(x-a)/(b-a)));return v*v*(3-2*v)}
+ let W=1,H=1,PW=1,PH=1,scale=100,ox=0,oy=0,phase=.6,last=0,held=null,stray=[0,0],at=[1,1],shown=''
+ const X=w=>ox+w*scale,Y=v=>oy-v*scale
+ const relieve=contours(relief)
+ const size=(c,g)=>{const d=min(2,devicePixelRatio),w=c.clientWidth,h=c.clientHeight;c.width=max(1,w*d);c.height=max(1,h*d);g?.setTransform(d,0,0,d,0,0);return [w,h]}
+ function resize(){
+  [W,H]=size(top,ctx);[PW,PH]=size(plot,pc);size(relief)
+  // The network (1,1) sits a little right of the middle, above centre.
+  scale=min(W/4.3,H/4.1);ox=W*.5;oy=H*.53
  }
- function dot(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r+3,0,2*PI);ctx.fillStyle=paper;ctx.fill();ctx.beginPath();ctx.arc(x,y,r,0,2*PI);ctx.fillStyle=c;ctx.fill()}
- function geometry(){const S=Math.min(H*.68,W*.3),gap=Math.max(S*.55,W*.08);return {S,gap,cy:H*.44}}
+ const f=(x,w,v,k)=>{const u=k*x+(w*x)**3;return k*u+(v*u)**3}
  function paint(now){
-  const dt=Math.min(.06,(now-last)/1000);last=now
-  if(!paused&&!reduce&&!drag)phase+=dt*.55
-  const p=coverP
-  opening.style.opacity=p<.2?1:0
-  changing.style.opacity=p>=.2&&p<.62?1:0
-  resolution.style.opacity=p>=.62?1:0
-  line.style.opacity=1-smooth(.02,.18,p)
-  const wv=manual??along(phase)
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H)
-  const {S,gap,cy}=geometry(),k=smooth(.5,.75,p)
-  panel(W/2-gap/2-S/2,cy,S,'plain network',1-.5*k,true,wv,now)
-  panel(W/2+gap/2+S/2,cy,S,'residual network',.35+.65*smooth(.15,.6,p),false,wv,now)
+  const dt=min(.05,(now-last)/1000);last=now
+  if(!reduce)phase+=dt*.62
+  const p=coverP,k=smooth(.12,.5,p),settle=smooth(.62,.85,p),stage=p<.2?0:p<.7?1:2
+  // Left alone, the network wanders along the curve, and comes to rest once only one is left.
+  // `stray` is what is left of the way back after a visit by the pointer; without it the
+  // network sits exactly on the curve.
+  const t=.36*sin(phase)*(1-settle),path=[exp(t),exp(-3*t)],ease=reduce?1:1-exp(-dt/(held?.05:.12))
+  if(held){const goal=snapped(held,k);at=at.map((c,i)=>c+(goal[i]-c)*ease);stray=at.map((c,i)=>c-path[i])}
+  else{stray=stray.map(c=>abs(c)<1e-3?0:c*(1-ease));at=path.map((c,i)=>c+stray[i])}
+  relieve(k,ox,oy,scale)
+  ctx.clearRect(0,0,W,H)
+  drawAxes();drawCurve(k,settle);drawDot(now,settle)
+  const same=drawOutput(k)
+  const words=same?'The same function':'A different function'
+  if(words!==shown){shown=words;note.textContent=words;note.classList.toggle('same',same)}
+  stories.forEach((s,i)=>s.classList.toggle('on',i===stage))
+  const say=['Scroll to add the skip','Keep scrolling','Scroll to see why'][stage];if(cue.textContent!==say)cue.textContent=say
  }
- function toParam(e){
-  const r=canvas.getBoundingClientRect(),{S,gap}=geometry()
-  const left=e.clientX-r.left<W/2,cx=left?W/2-gap/2-S/2:W/2+gap/2+S/2
-  const w=(e.clientX-r.left-cx)/(S/2)*R
-  // Dragging moves the point along the plain fibre; only the horizontal coordinate matters.
-  const ww=Math.max(.55,Math.min(1.9,abs(w)||1))
-  return [ww,ww**-3]
+ // A match has no width, so the pointer is drawn onto one that is a few pixels away.
+ function snapped([w,v],k){
+  if(k<.002){
+   let best=9/scale,hit=null
+   for(const sign of [1,-1])for(let i=0;i<=400;i++){const x=sign*.5*9**(i/400),y=x**-3,d=Math.hypot(w-x,v-y);if(d<best){best=d;hit=[x,y]}}
+   if(hit)return hit
+  }
+  else if(Math.hypot(w-1,v-1)*scale<12)return [1,1]
+  return [w,v]
  }
- canvas.onpointerdown=e=>{drag=true;canvas.setPointerCapture(e.pointerId);manual=toParam(e)}
- canvas.onpointermove=e=>{if(drag)manual=toParam(e)}
- canvas.onlostpointercapture=()=>{drag=false;if(manual){phase=Math.asin(Math.max(-1,Math.min(1,Math.log(manual[0])/.34)));manual=null}}
- section.querySelector('.still').onclick=()=>{paused=!paused;section.querySelector('.still').textContent=paused?'Play':'Pause'}
- if(reduce)section.querySelector('.still').hidden=true
- canvas.setAttribute('aria-label','Two parameter planes. In the plain network a whole curve of parameters gives the same function; in the residual network only the point (1, 1) does.')
+ function matches([w,v],k){const a=w**3,b=v**3;return max(abs(k*(a-1)+k**3*(b-1)),abs(3*k*k*(a*b-1)),abs(3*k*(a*a*b-1)),abs(a**3*b-1))<.02}
+ function drawAxes(){
+  ctx.strokeStyle='#17160f30';ctx.lineWidth=1
+  ctx.beginPath();ctx.moveTo(0,Y(0));ctx.lineTo(W,Y(0));ctx.moveTo(X(0),0);ctx.lineTo(X(0),H);ctx.stroke()
+  ctx.fillStyle='#6d665a';ctx.font='italic 17px KaTeX_Main,serif';ctx.strokeStyle=paper;ctx.lineWidth=6;ctx.lineJoin='round'
+  for(const [t,x,y] of [['w',W-26,Y(0)+20],['v',X(0)+10,26]]){ctx.strokeText(t,x,y);ctx.fillText(t,x,y)}
+ }
+ // The fiber of the plain network. With the skip it is only a memory of itself.
+ function drawCurve(k,settle){
+  ctx.save();ctx.lineCap='round';ctx.strokeStyle=red;ctx.lineWidth=2.6-1.2*k;ctx.globalAlpha=(1-.45*k)*(1-.75*settle)
+  if(k>.02)ctx.setLineDash([2+18*(1-k),7*k])
+  for(const s of [1,-1]){ctx.beginPath();for(let i=0;i<=240;i++){const w=.5*(9**(i/240)),x=X(s*w),y=Y(s*w**-3);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+  ctx.restore()
+ }
+ function disc(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,2*PI);ctx.fillStyle=c;ctx.fill()}
+ function drawDot(now,settle){
+  const x=X(at[0]),y=Y(at[1])
+  if(settle>.5&&!reduce)for(const o of [0,.5]){const q=(now/2600+o)%1;ctx.beginPath();ctx.arc(X(1),Y(1),9+q*46,0,2*PI);ctx.strokeStyle=red;ctx.globalAlpha=(1-q)*.55*settle;ctx.lineWidth=1.2;ctx.stroke()}
+  ctx.globalAlpha=1
+  if(held){ctx.beginPath();ctx.arc(X(1),Y(1),5,0,2*PI);ctx.strokeStyle=red;ctx.lineWidth=1.5;ctx.stroke()}
+  disc(x,y,11,paper);disc(x,y,7.5,red)
+ }
+ // The function of the moving network in red, over the one to match in grey.
+ function drawOutput(k){
+  pc.clearRect(0,0,PW,PH)
+  const r=1.04,unit=f(r,1,1,k),px=x=>PW/2+x/r*(PW/2-6),py=y=>PH/2-y/unit*(PH/2-12)
+  pc.strokeStyle='#17160f22';pc.lineWidth=1;pc.beginPath();pc.moveTo(0,PH/2);pc.lineTo(PW,PH/2);pc.moveTo(PW/2,0);pc.lineTo(PW/2,PH);pc.stroke()
+  const line=(w,v)=>{pc.beginPath();for(let i=0;i<=160;i++){const x=-r+2*r*i/160,y=max(-9,min(PH+9,py(f(x,w,v,k))));i?pc.lineTo(px(x),y):pc.moveTo(px(x),y)}pc.stroke()}
+  pc.lineJoin='round';pc.strokeStyle='#cbbfa9';pc.lineWidth=8;line(1,1)
+  pc.strokeStyle=red;pc.lineWidth=1.8;line(...at)
+  return matches(at,k)
+ }
+ const hold=e=>{const b=top.getBoundingClientRect();held=[(e.clientX-b.left-ox)/scale,(oy-e.clientY+b.top)/scale]}
+ top.onpointermove=e=>{if(e.pointerType!=='touch'||e.buttons)hold(e)}
+ top.onpointerdown=hold
+ top.onpointerleave=top.onpointerup=top.onpointercancel=e=>{if(e.type!=='pointerup'||e.pointerType==='touch')held=null}
  return {paint,resize,activate(){},state:()=>({key:'cover'}),angle:()=>.7}
+}
+// Contour lines of the distance between functions, drawn per pixel.
+function contours(canvas){
+ const gl=canvas.getContext('webgl2',{premultipliedAlpha:true,antialias:false});if(!gl)return ()=>{}
+ const shader=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\n'+src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));return s}
+ const prog=gl.createProgram()
+ gl.attachShader(prog,shader(gl.VERTEX_SHADER,`void main(){gl_Position=vec4(vec2(gl_VertexID==1?3:-1,gl_VertexID==2?3:-1),0,1);}`))
+ gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,`precision highp float;
+uniform vec3 view;uniform float k,dpr;out vec4 color;
+void main(){
+ vec2 c=(gl_FragCoord.xy-view.xy)/view.z;
+ float a=c.x*c.x*c.x,b=c.y*c.y*c.y;
+ vec4 g=vec4(k*(a-1.)+k*k*k*(b-1.),3.*k*k*(a*b-1.),3.*k*(a*a*b-1.),a*a*a*b-1.);
+ float t=.5*log(dot(g,g)+2e-3),L=t*2.3;
+ float d=fwidth(L),line=abs(fract(L)-.5)/max(d,1e-5);
+ float w=.55*dpr,ink=1.-smoothstep(w*.5,w*.5+1.,line);
+ ink=mix(ink,.34,smoothstep(.28,.6,d));
+ float near=exp(-max(t+2.6,0.)*.8);
+ vec3 tone=mix(vec3(.43,.38,.31),vec3(.70,.17,.09),clamp(near*1.25,0.,1.));
+ float alpha=ink*mix(.36,.85,near)*(1.-.45*smoothstep(1.5,9.,t))+near*near*.16;
+ color=vec4(tone*alpha,alpha);}`))
+ gl.linkProgram(prog);gl.useProgram(prog);gl.bindVertexArray(gl.createVertexArray())
+ const at=n=>gl.getUniformLocation(prog,n),view=at('view'),k=at('k'),dpr=at('dpr')
+ let key=''
+ return (skip,ox,oy,scale)=>{
+  const now=[skip.toFixed(4),ox,oy,scale,canvas.width,canvas.height].join();if(now===key)return;key=now
+  const d=canvas.width/canvas.clientWidth
+  gl.viewport(0,0,canvas.width,canvas.height);gl.uniform3f(view,ox*d,canvas.height-oy*d,scale*d);gl.uniform1f(k,skip);gl.uniform1f(dpr,d);gl.drawArrays(gl.TRIANGLES,0,3)
+ }
 }

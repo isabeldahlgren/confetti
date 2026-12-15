@@ -291,6 +291,7 @@ function toggleOriginal(force){
  const on=document.body.classList.toggle('xray',force)
  $('#expand').innerHTML=on?'Back to the reading':'Read the original'
  if(on&&!idx)hideSecond()
+ $('#leave').hidden=!on;if(on)$('#leave').focus({preventScroll:true})
  requestAnimationFrame(()=>{layoutPaper()})
 }
 
@@ -349,15 +350,7 @@ function moveDesk(now,dt){
 // ───────────────────────────── Scenes
 function buildCover(){
  const el=document.createElement('section');el.className='scene cover';el.dataset.i=0
- el.innerHTML=`<div class="binding">
-  <div class="masthead"><div class="kicker sc">arXiv:2610.33738</div><h1>Polynomial Residual Networks<br>are Generically Identifiable</h1>
-  <div class="authors sc">Isabel Dahlgren · Giovanni Luca Marchetti · Kathlén Kohn</div></div>
-  <div class="engraving"><canvas></canvas></div>
-  <div class="verse">
-   <div class="opening"><h2>Does a network’s function determine its parameters?</h2><div class="instruction mono">scroll to begin</div></div>
-   <div class="changing">Without skip connections, it does not. Rescaling one layer and compensating in the next, a whole curve of parameters computes ${math('h(x)=x^9')}.<br><span class="numbers mono"></span></div>
-   <div class="resolution">With skip connections, it does: the skip retains the lower-order terms, and the fiber shrinks to a point. For a generic activation of degree at least five this holds at every depth and width (${citeResults('Theorem 3.1')}).</div>
-  </div><button class="still mono">pause</button></div>`
+ el.innerHTML=preludeHTML()
  $('#stage').append(el);scenes.push(el)
  figures.push(fiberCover(el))
 }
@@ -377,11 +370,11 @@ function buildScene(i){
  el.innerHTML=`<div class="kicker"><span class="sc">${sec}</span>${what?'<span class="what">'+what+'</span>':''}<button class="pg mono" hidden>p. ${page}</button></div>
  <h2>${title}</h2>
  ${thm?statement(thm):''}
- <div class="text"><p>${prose(citeRefs(intro))}</p></div>
+ <div class="text"><p>${withAsides(k,intro)}</p></div>
  <div class="equation">${formula?math(formula,true):''}</div>
  <div class="figure"><canvas></canvas><div class="symcard" hidden></div></div>
  <div class="controls"></div>
- <div class="answer">${prose(citeRefs(rewrite[k]||answer))}</div>
+ <div class="answer">${withAsides(k,rewrite[k]||answer)}</div>
  <div class="reference"><button class="replay" hidden></button></div>
  <div class="turn"></div>`
  $('#stage').append(el);scenes.push(el)
@@ -581,6 +574,7 @@ function boot(){
  idx=start;scenes[start].hidden=false;document.body.classList.toggle('cover',!start);seen.add(start)
  requestAnimationFrame(()=>{layoutPaper();figures[start].resize();if(start)figures[start].activate();aim(true);holdThread(250);refreshSpine()})
  document.addEventListener('click',e=>{
+  const ask=e.target.closest('.ask');if(ask)return toggleAside(ask)
   const to=e.target.closest('[data-to]')
   if(to&&!e.metaKey&&!e.ctrlKey){
    e.preventDefault()
@@ -617,7 +611,7 @@ function boot(){
  let touchY=null
  $('#stage').addEventListener('touchstart',e=>{if(!idx)touchY=e.touches[0].clientY},{passive:true})
  $('#stage').addEventListener('touchmove',e=>{if(idx||touchY==null)return;const y=e.touches[0].clientY;setCover(coverGoal+(touchY-y)/500);touchY=y},{passive:true})
- $('#b-terms').onclick=glossary;$('#b-results').onclick=resultsOverlay;$('#b-refs').onclick=()=>bibliographyOverlay();$('#b-original').onclick=()=>toggleOriginal()
+ $('#b-terms').onclick=glossary;$('#b-results').onclick=resultsOverlay;$('#b-refs').onclick=()=>bibliographyOverlay();$('#b-original').onclick=()=>toggleOriginal();$('#leave').onclick=()=>toggleOriginal(false)
  addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,textarea'))return
   const k=e.key

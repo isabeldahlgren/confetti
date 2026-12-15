@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Make a folio · Confetti!</title>
-<meta name="description" content="Turn a paper into a folio with Claude Code or Codex. No programming needed.">
+<meta name="description" content="Turn a paper into a folio with Claude or ChatGPT. No programming needed.">
 <link rel="icon" href="data:,">
 <style>
 @font-face{font-family:Main;src:url(fonts/KaTeX_Main-Regular.woff2) format('woff2');font-display:swap}
@@ -44,11 +44,11 @@ var{color:var(--muted);font-style:italic}
 <main>
 <a class="home" href="index.html">← Confetti!</a>
 <h1>Make a folio</h1>
-<p class="lead">Turn a paper into a folio with Claude Code or Codex. You don’t need to write any code.</p>
+<p class="lead">Turn a paper into a folio with tools from Anthropic or OpenAI. You don’t need to write any code. In our experience, Anthropic’s models produce the best results.</p>
 <div class="toggles">
 <div class="toggle" role="group" aria-label="Which assistant you use">
-<button type="button" data-tool="claude" aria-pressed="true">Claude Code</button>
-<button type="button" data-tool="codex" aria-pressed="false">Codex</button>
+<button type="button" data-tool="claude" aria-pressed="true">Anthropic</button>
+<button type="button" data-tool="codex" aria-pressed="false">OpenAI</button>
 </div>
 <div class="toggle" role="group" aria-label="How you want to work">
 <button type="button" data-mode="app" aria-pressed="true">Desktop app</button>
@@ -58,7 +58,8 @@ var{color:var(--muted);font-style:italic}
 
 <h2>1. Install</h2>
 <div class="for-app">
-<p>You only do this once. Paste this into <a class="for-claude" href="https://code.claude.com/docs/en/overview">Claude Code</a><a class="for-codex" href="https://developers.openai.com/codex">Codex</a>:</p>
+<p class="for-claude">You only do this once. Install the <a href="https://claude.com/download">Claude desktop app</a>, sign in, start a new chat and paste this:</p>
+<p class="for-codex">You only do this once. Install the <a href="https://chatgpt.com/download/">ChatGPT desktop app</a>, sign in, start a new chat and paste this:</p>
 <div class="copy prompt for-claude"><pre>Install the skills create-folio and improve-folio from https://github.com/isabeldahlgren/folio-skills as personal skills. Copy each folder in full. Install uv too if it is missing. Tell me if I need to restart.</pre></div>
 <div class="copy prompt for-codex"><pre>Install the skill create-folio from https://github.com/isabeldahlgren/folio-skills as a personal skill. Copy its folder in full. Install uv too if it is missing. Tell me if I need to restart.</pre></div>
 </div>
@@ -72,7 +73,7 @@ mkdir -p ~/.agents/skills
 cp -R folio-skills/skills/create-folio ~/.agents/skills/</pre></div>
 </div>
 <div class="for-app">
-<p>To get the latest version later, paste this, then start a new chat:</p>
+<p>To get the latest version later, paste this into a chat in the app, then start a new one:</p>
 <div class="copy prompt for-claude"><pre>Update my create-folio and improve-folio skills to the latest version from https://github.com/isabeldahlgren/folio-skills.</pre></div>
 <div class="copy prompt for-codex"><pre>Update my create-folio skill to the latest version from https://github.com/isabeldahlgren/folio-skills.</pre></div>
 </div>
@@ -85,9 +86,10 @@ cp -R folio-skills/skills/create-folio ~/.agents/skills/</pre></div>
 </div>
 
 <h2>2. Create a folio</h2>
-<p><span class="for-app">Start a new chat and type this</span><span class="for-cli">Start <code class="for-claude">claude</code><code class="for-codex">codex</code> and type this</span>, followed by your paper. It can be a PDF file or an arXiv link.</p>
+<p><span class="for-app">Start a new chat in the desktop app and type this</span><span class="for-cli">Start <code class="for-claude">claude</code><code class="for-codex">codex</code> and type this</span>, followed by your paper. It can be a PDF file or an arXiv link.</p>
 <div class="copy for-claude"><pre>/create-folio <var>your paper</var></pre></div>
 <div class="copy for-codex"><pre>$create-folio <var>your paper</var></pre></div>
+<p>This takes roughly 5 to 30 minutes.<span class="for-claude"> On a Claude Pro subscription, it uses about a quarter of your session limit.</span></p>
 <p>You get a new folder. Open <code>folio.html</code> inside it in your browser, and keep the folder’s files together.</p>
 
 <h2>3. Improve it</h2>
@@ -99,7 +101,7 @@ cp -R folio-skills/skills/create-folio ~/.agents/skills/</pre></div>
 <p>Stay in the same chat. To check the explanations against the paper, paste this:</p>
 <div class="copy prompt"><pre>Check every scene of this folio against the PDF, and fix any mistakes.</pre></div>
 </div>
-<p>Read the result against the paper yourself too, since mistakes can remain. To fix one, say what is wrong in the same chat, for example “Lemma 3.4 needs d ≥ 2”.</p>
+<p>Read the result against the paper yourself too, since mistakes can remain. To fix one, reply with what is wrong, for example “Lemma 3.4 needs d ≥ 2”.</p>
 </main>
 <script>
 const state={tool:'claude',mode:'app'}

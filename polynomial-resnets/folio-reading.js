@@ -64,7 +64,7 @@ result('4.11','Proposition',14,157,188,'',tx`Let $\sigma(z)=\sum_{k=2}^ra_kz^k$ 
 // Plain-language explanations, shown in the list of results and below each printed statement.
 const explanations={
 '3.1':'Take a polynomial activation of degree at least five with typical coefficients, and typical weights and biases. Then no other choice of parameters, not even one with complex entries, computes the same function. The function determines the network completely, with or without biases.',
-'3.2':'Suppose the activation, viewed from its centre $-\tau$, has no linear term. Then the only freedom in a typical biased network is to reflect individual neurons: flip the sign of a neuron’s input measured from the centre. A reflection is available exactly when the activation is symmetric about its centre; otherwise the network is identifiable.',
+'3.2':'Suppose the activation, viewed from its centre $-\\tau$, has no linear term. Then the only freedom in a typical biased network is to reflect individual neurons: flip the sign of a neuron’s input measured from the centre. A reflection is available exactly when the activation is symmetric about its centre; otherwise the network is identifiable.',
 '3.3':'Fix all biases at zero and take an activation with no constant or linear term. For a typical network the only freedom is to flip the sign of individual weight rows, and only when every power in the activation is even. A single odd power makes the network identifiable.',
 '3.4':'For a single power $z^r$ everything comes down to parity. If $r$ is even, each neuron can flip its sign independently, giving $2^{Ld}$ equivalent parameters. If $r$ is odd, the parameters are unique.',
 '3.5':'Since a typical function has only finitely many parameter descriptions, no parameter direction is wasted. The space of functions the architecture can express has as many dimensions as there are parameters: $L(d^2+d)$ with biases and $Ld^2$ without.',
@@ -85,6 +85,15 @@ const explanations={
 '4.11':'Without biases, with at least two layers and two neurons per layer, the set of functions the architecture expresses is not smooth everywhere. It has a singular point at the function of the network whose weights are identities except for a last layer of zeros: too many independent directions meet there.',
 '4.12':'A curve may leave a point with zero velocity. Its first nonvanishing Taylor coefficient still points in a tangent direction, and this is how the singular point of Proposition 4.11 is detected.'}
 for(const [id,text] of Object.entries(explanations))if(results.has(id))results.get(id).plain=text
+
+// The lemmas behind Propositions 4.6 and 4.11.
+result('4.8','Lemma',12,305,397,'These are the infinitesimal changes of $(A,B)$ that leave the function unchanged to first order. Such a change cannot move row $i$ of either matrix unless the $i$th second-layer preactivation $u_i$ of the monomial plain network vanishes and the linear forms $v_i$ and $w_i$ are proportional.',tx`Suppose all rows of $A$ and $B$ are nonzero and $(\dot A,\dot B)\in\ker J_\psi(A,B)$. If $u_i\ne0$, then $\dot a_i=\dot b_i=0$. If $u_i=0$, then $\dot u_i=0$ and
+@v_i^{r-1}\dot v_i+w_i^{r-1}\dot w_i=0.
+In the latter case, if $v_i,w_i$ are not proportional, then $\dot a_i=\dot b_i=0$.`)
+result('4.9','Lemma',12,525,552,'Suppose no weight row is zero and the two rows of $A$ are proportional. If only one of the preactivations $u_1,u_2$ vanishes, every infinitesimal change of the parameters changes the function, so the parameter is not critical.',tx`Suppose all weight rows are nonzero and $w_2=\lambda w_1$ for some $\lambda\ne0$. If exactly one of $u_1,u_2$ vanishes, then $J_\psi(A,B)$ is injective.`)
+result('4.10','Lemma',13,162,188,'If both preactivations $u_1,u_2$ vanish and the parameter is critical, the direction of the rows of $A$ is forced. This produces the exceptional family in Proposition 4.6.',tx`Suppose all weight rows are nonzero, $w_2=\lambda w_1$ with $\lambda\ne0$, and $u_1=u_2=0$. If $J_\psi(A,B)$ has a nonzero kernel, then $w_1$ is proportional to $x_1-\lambda^{-r}x_2$.`)
+result('4.13','Lemma',14,373,444,'Add a last layer with zero weights and then vary them. The function moves off in every direction obtained by applying a homogeneous form of degree $s$ to the outputs, where $s$ is the lowest power in the activation. There are many such directions, and Proposition 4.11 counts them.',tx`Let $f=(F_1,\ldots,F_d)$ be the output of an unbiased ResNet of depth $L-1$ and width $d$, viewed as a point of the depth-$L$ unbiased neurovariety $\overline{\mathcal M}$. Let $W_f$ consist of all $H(f)$ with $H:\mathbb R^d\to\mathbb R^d$ homogeneous of degree $s$. Then $W_f\subset T_f\overline{\mathcal M}$ and
+@\dim W_f=d\binom{s+d-1}{d-1}.`)
 
 // A glossary at the level of the paper. The first name is the headword.
 const definitions={

@@ -186,6 +186,8 @@ function flyTo(y,instant=false){
 // Point the lens at the current passage.
 function aim(instant=false){
  $('#return').hidden=true
+ // The prelude has no passage of its own; the paper opens at the top of page 1.
+ if(!idx){$$('.mark.current').forEach(m=>m.classList.remove('current'));return flyTo(-36,instant)}
  const r=markPassage(instant);if(!r)return
  flyTo(r.y+r.h/2-lensH*.44,instant)
  band.a.tau=band.b.tau=cam.tau // Highlight and paper travel as one.
@@ -234,7 +236,7 @@ function onWheel(e){
  if(gesture.owner==='scene'&&onStage&&room)return
  e.preventDefault()
  if(gesture.owner!=='paper')return
- if(!idx)return scrollCover(dy)
+ if(!idx&&!document.body.classList.contains('xray'))return scrollCover(dy)
  if(slight&&over>0)stage.scrollTop+=dy
  // A mouse wheel arrives in steps and needs rounding off; a trackpad is already smooth.
  scrub(dy,size>=80&&gap>28?.13:free&&cam.tau>.1&&gap<90?cam.tau*.9:.05)
@@ -245,14 +247,15 @@ function scrollCover(dy){
  coverOver=0;setCover(coverGoal+dy/900)
 }
 function scrub(dy,tau=.05){
- if(!idx||!pageTop.length)return
+ if(!idx&&!document.body.classList.contains('xray')||!pageTop.length)return
+ if(secondOn&&!idx){hideSecond();$('#return').hidden=true}
  if(secondOn){aim();swallowGesture();hideSecond();return}
  if(!free){free=true;cam.to=cam.x}
  const to=cam.to+dy;cam.to=clampCam(to);cam.tau=tau||.05
  if(!tau||reduce){snap(cam);setCam()}
  // Leaving for the cover takes a deliberate pull past the top of page 1.
  overTop=to<cam.to?overTop+cam.to-to:0
- if(overTop>240){overTop=0;swallowGesture();go(0);setCover(1)}
+ if(idx&&overTop>240){overTop=0;swallowGesture();go(0);setCover(1)}
 }
 // Change scene while the paper is still moving, but not while it is flying past.
 function followPaper(now){
@@ -274,6 +277,8 @@ function updateFolio(){
 // Show a cited statement on the paper without leaving the scene.
 function showSecond(id){
  const r=results.get(id);if(!r)return
+ // The prelude hides the paper: open it, and point once it has been laid out.
+ if(!idx&&!document.body.classList.contains('xray')){toggleOriginal(true);requestAnimationFrame(()=>requestAnimationFrame(()=>showSecond(id)));return}
  const hl2=$('.hl2');hl2.dataset.a=r.from;hl2.dataset.b=r.to;hl2.hidden=false
  hl2.innerHTML='<span class="mono">'+r.label+'</span>'
  $(`.sheet[data-page="${r.page}"]`).append(hl2);placeHighlights()
@@ -285,6 +290,7 @@ function hideSecond(){$('.hl2').hidden=true;secondOn=false;document.body.classLi
 function toggleOriginal(force){
  const on=document.body.classList.toggle('xray',force)
  $('#expand').innerHTML=on?'Back to the reading':'Read the original'
+ if(on&&!idx)hideSecond()
  requestAnimationFrame(()=>{layoutPaper()})
 }
 
@@ -418,10 +424,13 @@ function refreshSpine(){
 function returnToSlide(mark){
  const paper=$('#paper'),lens=$('#lens')
  const full=paper.getBoundingClientRect(),start=mark.getBoundingClientRect()
+ // Coming from the prelude the pane would still be opening; measure it at its final width.
+ document.body.style.transition='none'
  go(+mark.dataset.to,{fromPaper:true})
- if(reduce)return
  layoutPaper()
  const pane=paper.getBoundingClientRect(),end=mark.getBoundingClientRect()
+ document.body.style.transition=''
+ if(reduce)return
  const timing={duration:420,easing:'cubic-bezier(.22,.75,.25,1)'}
  // Hold the lens at its final size so resizing the frame doesn't relayout the PDF.
  const fixed={alignSelf:'flex-start',width:lens.clientWidth+'px',height:lens.clientHeight+'px',flex:'none',overflow:'visible',transformOrigin:'0 0'}
@@ -477,7 +486,7 @@ function go(j,{push=true,follow=true,fromPaper=false}={}){
  if(j){if(follow)aim(wasCover);else markPassage()}
  refreshSpine()
 }
-const next=()=>{if(idx===0&&coverGoal<1){setCover(coverGoal<.3?.45:1);return}go(idx+1)}
+const next=()=>{if(idx===0&&coverGoal<1&&!document.body.classList.contains('xray')){setCover(coverGoal<.3?.45:1);return}go(idx+1)}
 const prev=()=>{if(idx===0){setCover(coverGoal>.6?.45:0);return}if(idx===1){go(0);setCover(1);return}go(idx-1)}
 
 // ───────────────────────────── Tips, peeks, overlays
@@ -526,9 +535,34 @@ function glossary(){
  overlay('<h1>Definitions</h1><dl class="terms">'+Object.keys(definitions).sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'})).map(k=>'<div><dt>'+k.split('|')[0]+'</dt><dd>'+citeResults(prose(definitions[k]))+'</dd></div>').join('')+'</dl>')
 }
 
+// The results as a list or as a graph; the choice lasts until the page is closed.
+let resultsMode='list'
 function resultsOverlay(){
- overlay('<h1>Results</h1><p class="bintro">In the order of the paper, each followed by an explanation in plain language. Hover over a label for the printed statement; click it to find the statement on the paper.</p><ol class="reslist">'+[...results.values()].sort((a,b)=>{const[x,y]=a.id.split('.').map(Number),[u,v]=b.id.split('.').map(Number);return x-u||y-v}).map(r=>'<li><div class="rhead">'+resultReference(r.id)+'<span class="mono">p.&nbsp;'+r.page+'</span></div>'+resultText(r.plain)+'</li>').join('')+'</ol>')
+ overlay('<div class="reshead"><h1>Results</h1><div class="views" role="group" aria-label="View"><button type="button" data-view="list">List</button><button type="button" data-view="graph">Graph</button></div></div><div class="resbody"></div>')
+ const body=$('#sheet .resbody'),tabs=$$('#sheet [data-view]')
+ const fill=mode=>{
+  body.onclick=null
+  body.innerHTML=mode==='graph'?graphView():resultsList()
+  if(mode==='graph')wireGraph(body)
+ }
+ const mark=()=>tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===resultsMode)))
+ // One view fades out before the other fades in; a quick second click just changes what comes next.
+ let shown=resultsMode,leaving=null
+ const show=mode=>{
+  resultsMode=mode;mark();hidePeek()
+  if(leaving||mode===shown)return
+  if(reduce)return fill(shown=mode)
+  leaving=body.animate({opacity:0},{duration:160,easing:'ease-in',fill:'forwards'})
+  leaving.onfinish=()=>{
+   if(resultsMode!==shown){fill(shown=resultsMode);$('#overlay').scrollTop=0}
+   leaving.cancel();leaving=null
+   body.animate({opacity:[0,1]},{duration:340,easing:'ease-out'})
+  }
+ }
+ tabs.forEach(b=>b.onclick=()=>show(b.dataset.view))
+ mark();fill(shown)
 }
+const resultsList=()=>'<p class="bintro">In the order of the paper, each followed by an explanation in plain language. Hover over a label for the printed statement; click it to find the statement on the paper.</p><ol class="reslist">'+[...results.values()].sort((a,b)=>byNumber(a.id,b.id)).map(r=>'<li><div class="rhead">'+resultReference(r.id)+'<span class="mono">p.&nbsp;'+r.page+'</span></div>'+resultText(r.plain)+'</li>').join('')+'</ol>'
 
 function bibliographyOverlay(id){
  overlay('<h1>References</h1><p class="bintro">Numbered as in the paper. Each entry notes the role the work plays in the argument.</p><ol class="biblist">'+bibliography.slice(1).map((b,i)=>'<li id="bib-'+(i+1)+'" class="'+(i+1===+id?'here':'')+'">'+bibCard(i+1)+'<div class="blinks mono">'+bibLinks(i+1)+'</div></li>').join('')+'</ol>')
@@ -583,7 +617,7 @@ function boot(){
  let touchY=null
  $('#stage').addEventListener('touchstart',e=>{if(!idx)touchY=e.touches[0].clientY},{passive:true})
  $('#stage').addEventListener('touchmove',e=>{if(idx||touchY==null)return;const y=e.touches[0].clientY;setCover(coverGoal+(touchY-y)/500);touchY=y},{passive:true})
- $('#b-outline').onclick=outline;$('#b-terms').onclick=glossary;$('#b-results').onclick=resultsOverlay;$('#b-refs').onclick=()=>bibliographyOverlay();$('#b-original').onclick=()=>{if(idx)toggleOriginal()}
+ $('#b-terms').onclick=glossary;$('#b-results').onclick=resultsOverlay;$('#b-refs').onclick=()=>bibliographyOverlay();$('#b-original').onclick=()=>toggleOriginal()
  addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,textarea'))return
   const k=e.key
@@ -591,7 +625,7 @@ function boot(){
   if(k==='Escape'){if(document.body.classList.contains('xray'))toggleOriginal(false);else{hidePeek();clearTip();hideSecond();aim()}return}
   if(['ArrowRight','ArrowDown','PageDown',' '].includes(k)){if(k===' '&&e.target.matches('button'))return;e.preventDefault();next()}
   else if(['ArrowLeft','ArrowUp','PageUp'].includes(k)){e.preventDefault();prev()}
-  else if(k==='o'||k==='O'){if(idx)toggleOriginal()}
+  else if(k==='o'||k==='O')toggleOriginal()
   else if(k==='g'||k==='m')outline()
   else if(k==='d')glossary()
   else if(k==='t')resultsOverlay()

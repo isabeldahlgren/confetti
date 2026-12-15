@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Make a folio · Confetti!</title>
-<meta name="description" content="Turn a paper into a folio with Claude or Codex. No programming needed.">
+<meta name="description" content="Turn a paper into a folio with Claude Code or Codex. No programming needed.">
 <link rel="icon" href="data:,">
 <style>
 @font-face{font-family:Main;src:url(fonts/KaTeX_Main-Regular.woff2) format('woff2');font-display:swap}
@@ -20,8 +20,8 @@ main{max-width:640px;margin:auto;padding:clamp(28px,7vh,72px) 24px 96px}
 .toggle button{font:14px/1 var(--sans);color:var(--muted);background:none;border:0;border-radius:4px;padding:9px 15px;cursor:pointer}
 .toggle button:hover{color:var(--rubric)}
 .toggle button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.toggles{display:flex;flex-wrap:wrap;gap:10px}
 body:not(.cli) .for-cli,body.cli .for-app,body:not(.codex) .for-codex,body.codex .for-claude{display:none}
+.toggles{display:flex;flex-wrap:wrap;gap:10px}
 h1,h2{font-family:var(--serif);font-weight:normal;line-height:1.15;margin:0}
 h1{font-size:34px;margin-bottom:14px}
 h2{font-size:23px;margin:36px 0 12px;padding-top:24px;border-top:1px solid var(--hair)}
@@ -31,6 +31,7 @@ ul,ol{padding-left:1.3em}li{margin:5px 0}
 a{color:var(--rubric);text-underline-offset:.18em}
 a:focus-visible,button:focus-visible{outline:2px dotted var(--rubric);outline-offset:3px}
 code,pre{font:13px/1.6 ui-monospace,Menlo,Consolas,monospace}
+var{color:var(--muted);font-style:italic}
 .copy{position:relative;margin:14px 0 18px;background:var(--sheet);border:1px solid var(--hair);border-radius:6px}
 .copy pre{margin:0;padding:14px 76px 14px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .copy.prompt pre{font:15px/1.6 var(--sans)}
@@ -43,10 +44,10 @@ code,pre{font:13px/1.6 ui-monospace,Menlo,Consolas,monospace}
 <main>
 <a class="home" href="index.html">← Confetti!</a>
 <h1>Make a folio</h1>
-<p class="lead">Turn a paper into a folio with Claude or Codex. You don’t need to write any code.</p>
+<p class="lead">Turn a paper into a folio with Claude Code or Codex. You don’t need to write any code.</p>
 <div class="toggles">
 <div class="toggle" role="group" aria-label="Which assistant you use">
-<button type="button" data-tool="claude" aria-pressed="true">Claude</button>
+<button type="button" data-tool="claude" aria-pressed="true">Claude Code</button>
 <button type="button" data-tool="codex" aria-pressed="false">Codex</button>
 </div>
 <div class="toggle" role="group" aria-label="How you want to work">
@@ -55,56 +56,38 @@ code,pre{font:13px/1.6 ui-monospace,Menlo,Consolas,monospace}
 </div>
 </div>
 
-<h2>1. Install the <span class="for-claude">skills</span><span class="for-codex">skill</span></h2>
-<p class="for-claude">There are two skills: paper-to-folio makes a folio, and folio-polish improves one.</p>
+<h2>1. Install</h2>
 <div class="for-app">
-<p class="for-claude">Make a folder for your folios. In the <a href="https://code.claude.com/docs/en/desktop-quickstart">Claude desktop app</a>, click <strong>Code</strong>, choose <strong>Local</strong>, then open the folder. You need a paid plan.</p>
-<p class="for-codex">Make a folder for your folios. In the <a href="https://developers.openai.com/codex/app">ChatGPT desktop app</a>, choose <strong>Codex</strong> in the sidebar, then open the folder.</p>
-<p>Paste this in, and approve the steps if it asks:</p>
-<div class="copy prompt for-claude"><pre>Install the skills paper-to-folio and folio-polish from https://github.com/isabeldahlgren/folio-skills as personal skills. Copy each folder in full. Install uv too if it is missing. Tell me if I need to restart.</pre></div>
-<div class="copy prompt for-codex"><pre>Install the skill paper-to-folio from https://github.com/isabeldahlgren/folio-skills as a personal skill. Copy its folder in full. Install uv too if it is missing. Tell me if I need to restart.</pre></div>
-<p>To get the latest version later, paste this:</p>
-<div class="copy prompt for-claude"><pre>Update my paper-to-folio and folio-polish skills to the latest version from https://github.com/isabeldahlgren/folio-skills. Tell me first if I have changed my copies.</pre></div>
-<div class="copy prompt for-codex"><pre>Update my paper-to-folio skill to the latest version from https://github.com/isabeldahlgren/folio-skills. Tell me first if I have changed my copy.</pre></div>
+<p>You only do this once. Paste this into <a class="for-claude" href="https://code.claude.com/docs/en/overview">Claude Code</a><a class="for-codex" href="https://developers.openai.com/codex">Codex</a>:</p>
+<div class="copy prompt for-claude"><pre>Install the skills create-folio and improve-folio from https://github.com/isabeldahlgren/folio-skills as personal skills. Copy each folder in full. Install uv too if it is missing. Tell me if I need to restart.</pre></div>
+<div class="copy prompt for-codex"><pre>Install the skill create-folio from https://github.com/isabeldahlgren/folio-skills as a personal skill. Copy its folder in full. Install uv too if it is missing. Tell me if I need to restart.</pre></div>
 </div>
 <div class="for-cli">
-<p>You need <a class="for-claude" href="https://code.claude.com/docs/en/quickstart">Claude Code</a><a class="for-codex" href="https://developers.openai.com/codex/cli">Codex</a> and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. These commands are for macOS and Linux.</p>
+<p>You only do this once. With <a class="for-claude" href="https://code.claude.com/docs/en/quickstart">Claude Code</a><a class="for-codex" href="https://developers.openai.com/codex/cli">Codex</a> and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> installed, run this in a terminal on macOS or Linux:</p>
 <div class="copy for-claude"><pre>git clone https://github.com/isabeldahlgren/folio-skills.git
 mkdir -p ~/.claude/skills
 cp -R folio-skills/skills/* ~/.claude/skills/</pre></div>
 <div class="copy for-codex"><pre>git clone https://github.com/isabeldahlgren/folio-skills.git
 mkdir -p ~/.agents/skills
-cp -R folio-skills/skills/paper-to-folio ~/.agents/skills/</pre></div>
-<p>To get the latest version later, run this in the same place. It overwrites any changes you have made to the installed copy.</p>
-<div class="copy for-claude"><pre>git -C folio-skills pull
-cp -R folio-skills/skills/* ~/.claude/skills/</pre></div>
-<div class="copy for-codex"><pre>git -C folio-skills pull
-cp -R folio-skills/skills/paper-to-folio ~/.agents/skills/</pre></div>
+cp -R folio-skills/skills/create-folio ~/.agents/skills/</pre></div>
 </div>
 
-<h2>2. Make the folio</h2>
-<div class="for-app">
-<p>Put your paper in the folder and paste this, with your own file name. An arXiv link works too.</p>
-<div class="copy prompt"><pre>Use the paper-to-folio skill to turn paper.pdf into a folio.</pre></div>
-</div>
-<div class="for-cli">
-<p>Go to the folder with your paper, start <code class="for-claude">claude</code><code class="for-codex">codex</code> and enter this. An arXiv link works in place of the file name.</p>
-<div class="copy for-claude"><pre>/paper-to-folio paper.pdf</pre></div>
-<div class="copy for-codex"><pre>$paper-to-folio paper.pdf</pre></div>
-</div>
+<h2>2. Create a folio</h2>
+<p><span class="for-app">Start a new chat and type this</span><span class="for-cli">Start <code class="for-claude">claude</code><code class="for-codex">codex</code> and type this</span>, followed by your paper. It can be a PDF file or an arXiv link.</p>
+<div class="copy for-claude"><pre>/create-folio <var>your paper</var></pre></div>
+<div class="copy for-codex"><pre>$create-folio <var>your paper</var></pre></div>
 <p>You get a new folder. Open <code>folio.html</code> inside it in your browser, and keep the folder’s files together.</p>
 
 <h2>3. Improve it</h2>
-<p>Read the scenes against your paper, since there may be mistakes in the mathematics. Say what to fix in your own words, for example “Lemma 3.4 needs d ≥ 2”.</p>
 <div class="for-claude">
-<p>To make the explanations clearer throughout, use the second skill:</p>
-<div class="copy prompt for-app"><pre>Use the folio-polish skill on this folio, and check the equations against the PDF.</pre></div>
-<div class="copy for-cli"><pre>/folio-polish check the equations against the PDF</pre></div>
+<p>Stay in the same chat. To make the explanations clearer and check them against the paper, type this:</p>
+<div class="copy"><pre>/improve-folio</pre></div>
 </div>
 <div class="for-codex">
-<p>You can also ask for a full check:</p>
-<div class="copy prompt"><pre>Check every scene of this folio against the PDF, and fix any mistakes in the equations.</pre></div>
+<p>Stay in the same chat. To check the explanations against the paper, paste this:</p>
+<div class="copy prompt"><pre>Check every scene of this folio against the PDF, and fix any mistakes.</pre></div>
 </div>
+<p>Read the result against the paper yourself too, since mistakes can remain. To fix one, say what is wrong in the same chat, for example “Lemma 3.4 needs d ≥ 2”.</p>
 </main>
 <script>
 const state={tool:'claude',mode:'app'}
@@ -128,7 +111,7 @@ for(const box of document.querySelectorAll('.copy')){
  const b=document.createElement('button');b.type='button';b.textContent='Copy';b.setAttribute('aria-live','polite')
  b.onclick=async()=>{
   const pre=box.querySelector('pre')
-  try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Copied'}
+  try{await navigator.clipboard.writeText(pre.querySelector('var')?pre.firstChild.data:pre.textContent);b.textContent='Copied'}
   catch{getSelection().selectAllChildren(pre);b.textContent='Selected'}
   setTimeout(()=>b.textContent='Copy',1600)
  }

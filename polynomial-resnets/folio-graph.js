@@ -1,7 +1,7 @@
 // The results as a graph. An arrow runs from a result to each result whose proof
 // cites it; `uses` records those citations as printed. `speaks` lists the
 // definitions a statement is phrased in, drawn only for the selected result.
-// Example 3.14 is a direct computation, cites nothing and is left to the list.
+// Example 3.14 is a direct computation, cites nothing and is left out.
 // Each node is [row, horizontal position from 0 to 104, short name].
 const graphNodes={
 '3.6':[0,28,'Nondegeneracy'],'3.8':[0,69,'Layer independence'],

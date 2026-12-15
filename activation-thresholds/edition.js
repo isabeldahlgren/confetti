@@ -13,12 +13,28 @@ const edition = {
     "question": "How high a power lets a network use all its degrees of freedom?",
     "context": "Different weights can give the same polynomial, so some of that freedom is lost. How much survives?",
     "answer": "When the input and hidden widths exceed one, every sufficiently high power loses only the unavoidable part. At equal widths, squaring already does.",
-    "display": "\\dim\\mathcal V_{\\mathbf d,r}=\\mathrm{edim}\\,\\mathcal V_{\\mathbf d,r}"
+    "display": "\\dim\\mathcal V_{\\mathbf d,r}=\\mathrm{edim}\\,\\mathcal V_{\\mathbf d,r}",
+    "story": [
+      {
+        "title": "Which degrees waste no freedom?",
+        "text": "The functions of a network with activation $\\sigma(z)=z^r$ trace out a variety whose dimension counts the degrees of freedom. With widths $(3,2,1)$ and output weights one, the function is $F=\\ell_1^r+\\ell_2^r$ for two linear forms in three inputs. The bowl is its graph over the values of the forms. At $r=2$ the pair can turn and $F$ stays the same. This freedom is wasted: the dimension is five instead of six.",
+        "cue": "Scroll to raise the degree"
+      },
+      {
+        "title": "Now raise the degree.",
+        "text": "At $r=4$ the bowl bulges toward four corners, and they turn with the weights, away from the grey outline of the original. The function changes, so the dimension reaches six. What remains are the symmetries of every such network: hidden units can be reordered and rescaled <span class=\"nw\">(Lemma 4)</span>. A quarter turn is one of these. The last degree that falls short is the activation degree threshold, which is two for these widths <span class=\"nw\">(Example 11)</span>.",
+        "cue": "Keep scrolling"
+      },
+      {
+        "title": "Every high degree is enough.",
+        "text": "If the input and hidden widths exceed one, the dimension is the expected one for all $r>6m^2-6m+1$, where $m:=2\\max_{1\\le i<L}d_i-1$ <span class=\"nw\">(Theorem 18)</span>. Here the bound is $37$, and the figure shows $r=38$. If all widths equal $d>1$ and $L>1$, the dimension is $Ld^2-(L-1)d$ already from $r=2$ <span class=\"nw\">(Theorem 22)</span>. The proof of the first result rests on one fact: high powers of pairwise non-proportional polynomials are linearly independent <span class=\"nw\">(Proposition 16)</span>."
+      }
+    ]
   },
   "groups": [
     [
       0,
-      "Question"
+      "Prelude"
     ],
     [
       1,
@@ -58,7 +74,12 @@ const edition = {
       "intro": "Take the smallest example, $(ax_1+bx_2)^2=a^2x_1^2+2ab\\,x_1x_2+b^2x_2^2$. Two weights determine three coefficients. As the weights vary, the coefficient vector moves, but it never leaves a cone.",
       "answer": "The arrows show the effect of changing $a$ or $b$ alone. Both stay on the cone, so the surface has dimension two inside a space of dimension three. The polynomial $x_1^2+x_2^2$ lies off it, and no choice of weights reaches it. For any network, the number of independent directions at a typical point is the <span class=\"key\">dimension</span>. It measures the freedom of one architecture at one degree [24, 27]. Universal approximation asks how close one can come to arbitrary targets [20].",
       "formula": "",
-      "layout": "stack"
+      "layout": "stack",
+      "aside": {
+        "after": "no choice of weights reaches it.",
+        "ask": "Why is it out of reach?",
+        "body": "The coefficients of $x_1^2$ and $x_2^2$ would have to be $a^2=b^2=1$. Then the mixed coefficient is $2ab=\\pm2$, and never zero. In general the three coefficients $(A,B,C)=(a^2,2ab,b^2)$ satisfy $$B^2=4AC,$$ which is the equation of the cone."
+      }
     },
     {
       "key": "powers",
@@ -129,7 +150,12 @@ const edition = {
       "intro": "Fix the widths and compare expected with actual dimension at each degree. The threshold $\\mathrm{ActThr}(\\mathbf d)$ is the least integer $t\\ge0$ such that the two agree for <span class=\"key\">every</span> integer $r>t$.",
       "answer": "Here are the dimensions for three inputs and one output, with failures in red and the expected value in brackets. $$\\begin{array}{c|cccccc|c}r&1&2&3&4&5&6&\\mathrm{ActThr}\\\\\\hline(3,2,1)&3&{\\color{#b32b16}5\\,[6]}&6&6&6&6&2\\\\(3,3,1)&3&6&9&9&9&9&0\\\\(3,5,1)&3&6&10&{\\color{#b32b16}14\\,[15]}&15&15&4\\end{array}$$ The last row succeeds three times and then fails, a classical exception for sums of fourth powers [2]. So the threshold is the last failure, or zero if there is none. Theorem 18 shows that the failures always stop when the input and hidden widths exceed one.",
       "formula": "",
-      "layout": "stack"
+      "layout": "stack",
+      "aside": {
+        "after": "a classical exception for sums of fourth powers [2].",
+        "ask": "Why do five fourth powers fail?",
+        "body": "The coefficient vectors of $\\ell_1,\\ldots,\\ell_5$ are five points in the projective plane, and some conic $q=0$ passes through all five. Changing the weights moves $F$ in the directions $\\ell_i^3m$, with $m$ any linear form. Read $q^2$ as a differential operator. It sends every $\\ell_i^3m$ to zero, because $q^2$ vanishes to second order at each point. This is one linear condition on $15$ coefficients, so at most $14$ directions remain."
+      }
     },
     {
       "key": "forms",
@@ -172,7 +198,13 @@ const edition = {
       "answer": "It costs one dimension, so six drops to five. The paper counts it differently. A sum of two squares in three variables is a degenerate quadratic form, and these have five freedoms. At higher degree no rotation survives. In Figure 1 the determinant vanishes at the integers one and two only, so the last failure is $r=2$. Degree one is no failure, since only three coefficients exist there and all are reached.",
       "formula": "",
       "layout": "theorem",
-      "result": "11"
+      "result": "11",
+      "aside": {
+        "after": "At higher degree no rotation survives.",
+        "ask": "What happens to fourth powers?",
+        "toy": true,
+        "body": "Turn $5x_1$ and $5x_2$ into $3x_1-4x_2$ and $4x_1+3x_2$. The squares still add up to $25x_1^2+25x_2^2$. The fourth powers give $$337x_1^4+336x_1^3x_2+1728x_1^2x_2^2-336x_1x_2^3+337x_2^4$$ instead of $625x_1^4+625x_2^4$. Only quarter turns still work, and they just swap the two forms and change a sign."
+      }
     },
     {
       "key": "pivot",
@@ -231,6 +263,12 @@ const edition = {
         "A": "Largest degree of a reduced numerator or denominator.",
         "D": "Diagonal column scaling.",
         "B": "Matrix with the first column replaced."
+      },
+      "aside": {
+        "after": "What stays inside has a degree that does not grow with $n$.",
+        "ask": "What does this look like for two terms?",
+        "toy": true,
+        "body": "For $k=2$ there is one derivative, and each column gives up $R_j^{n-1}$. $$\\begin{pmatrix}R_1^n&R_2^n\\\\(R_1^n)'&(R_2^n)'\\end{pmatrix}=\\begin{pmatrix}R_1&R_2\\\\nR_1'&nR_2'\\end{pmatrix}\\begin{pmatrix}R_1^{n-1}&0\\\\0&R_2^{n-1}\\end{pmatrix}$$ In the first matrix on the right, $n$ is only a coefficient. It no longer appears as an exponent."
       }
     },
     {
@@ -305,7 +343,13 @@ const edition = {
       "answer": "Suppose $\\sum_i\\alpha_ip_i^r=0$. Drop the zero coefficients and absorb the others through complex roots $\\beta_i^r=\\alpha_i$. Then $\\sum_i(\\beta_ip_i)^r=0$, which Lemma 15 forbids above the bound. Corollary 17 is the homogeneous case, conjectured in [24]. See [38] for related questions.",
       "formula": "",
       "layout": "theorem",
-      "result": "16"
+      "result": "16",
+      "aside": {
+        "after": "Proposition 16 says that high powers always separate.",
+        "ask": "What if we add a fourth form?",
+        "toy": true,
+        "body": "Add $x-y$. At $r=2$ there are four squares and only three coefficients, so a relation must exist: $$(x+y)^2+(x-y)^2=2x^2+2y^2.$$ At $r=3$ the four cubes are already independent. Proposition 16 guarantees this for four polynomials only when $r>37$, but then it holds whatever the polynomials are."
+      }
     },
     {
       "key": "width",
@@ -348,7 +392,13 @@ const edition = {
       "intro": "Suppose two sets of weights give the same output, with the first set general. Its hidden inputs $Q_1,\\ldots,Q_h$ are pairwise non-proportional and all of them contribute. Above the bound, Proposition 16 leaves no way for an unmatched power to cancel.",
       "answer": "So every $Q_j$ is proportional to some $\\widetilde Q_i$, and there are just enough units for one partner each. Reorder and rescale, and the last hidden layers agree. Independence then equates the output weights. Remove the last matrix and repeat on the shorter network. A single matrix is determined by its function, by Example 6.",
       "formula": "",
-      "layout": "stack"
+      "layout": "stack",
+      "aside": {
+        "after": "are pairwise non-proportional and all of them contribute.",
+        "ask": "What if two units coincide?",
+        "toy": true,
+        "body": "If $Q_1=Q_2=Q$, the output only sees the sum of their weights: $$1\\cdot Q^r+3\\cdot Q^r=2\\cdot Q^r+2\\cdot Q^r=4Q^r.$$ Weight can be shifted from one unit to the other at any degree. General weights avoid this, and the dimension is measured at general weights."
+      }
     },
     {
       "key": "fiber",
@@ -377,7 +427,13 @@ const edition = {
       "answer": "The proof needs no bound on powers. It studies a single network, the one whose matrices are all the identity. Its output is $(x_1^q,\\ldots,x_d^q)$. General fibers are never larger than special ones [39], so it is enough to find <span class=\"key\">one</span> fiber of dimension $(L-1)d$. The next three steps compute this one.",
       "formula": "",
       "layout": "theorem",
-      "result": "22"
+      "result": "22",
+      "aside": {
+        "after": "fiber of dimension $(L-1)d$.",
+        "ask": "Why can one fiber speak for all?",
+        "toy": true,
+        "body": "Take the map $(a,b)\\mapsto(a,ab)$. Over a point $(s,t)$ with $s\\ne0$ the fiber is the single point $(s,t/s)$. Over $(0,0)$ it is the whole line $a=0$. At special points a fiber can become larger, but never smaller. So a special fiber that is small bounds the general one."
+      }
     },
     {
       "key": "kernel",
@@ -420,7 +476,13 @@ const edition = {
       "intro": "The last matrix only reorders and scales. Undo it and take roots. The shorter network must again produce pure powers, with the exponent divided by $r$. For $L=4$ and $r=2$, $$x_j^8\\;\\xrightarrow{\\;W_4\\;}\\;x_j^4\\;\\xrightarrow{\\;W_3\\;}\\;x_j^2\\;\\xrightarrow{\\;W_2\\;}\\;x_j.$$ Each peeled layer releases $d$ scales. The first matrix has none left.",
       "answer": "So this fiber has dimension $(L-1)d$. A general fiber has at most this dimension, by [39], and at least this dimension, by Lemma 4. The bounds meet, and subtracting from the $Ld^2$ weights gives the formula for every $r\\ge2$.",
       "formula": "\\dim Y=Ld^2-(L-1)d",
-      "layout": "stack"
+      "layout": "stack",
+      "aside": {
+        "after": "gives the formula for every $r\\ge2$.",
+        "ask": "What is the fiber for two layers?",
+        "toy": true,
+        "body": "Take widths $(2,2,2)$ and $r=2$, with target $(x_1^2,x_2^2)$. Up to swapping the two hidden units, the only choices are $$W_1=\\begin{pmatrix}c_1&0\\\\0&c_2\\end{pmatrix},\\qquad W_2=\\begin{pmatrix}c_1^{-2}&0\\\\0&c_2^{-2}\\end{pmatrix}.$$ Two numbers are free, so the fiber has dimension two. There are eight weights, and $8-2=6$."
+      }
     },
     {
       "key": "linear",

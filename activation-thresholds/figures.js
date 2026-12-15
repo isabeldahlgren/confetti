@@ -1,6 +1,6 @@
 const figuresByKey = Object.create(null)
 ;(()=>{
-  // Four drawings. Three play once on arrival and then rest. Everything else is set as mathematics.
+  // The prelude and three drawings, which play once on arrival and then rest. Everything else is set as mathematics.
   const red='#b32b16', ink='#17160f', muted='#6d665a', paper='#faf7f0', blue='#36495f', hair='#c7bead', edge='#b3ab9c'
   const line=(x,y,X,Y,color=muted,w=1)=>`<path d="M${x} ${y}L${X} ${Y}" stroke="${color}" stroke-width="${w}" fill="none"/>`
   const curve=(pts,color,w)=>`<path d="M${pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}" stroke="${color}" stroke-width="${w}" fill="none"/>`
@@ -43,15 +43,70 @@ const figuresByKey = Object.create(null)
   const column=(n,mid,gap)=>[...Array(n)].map((_,i)=>mid+gap*(i-(n-1)/2))
   const connect=(xs,ys)=>xs.slice(1).map((X,i)=>ys[i].map(y=>ys[i+1].map(Y=>line(xs[i],y,X,Y,edge,1.1)).join('')).join('')).join('')
 
-  // ───────────── Cover: widths (3,3,2,1) with squares in the hidden layers
-  figuresByKey.cover=section=>{
-    const xs=[52,197,342,487],ys=[3,3,2,1].map(n=>column(n,120,65))
-    let s=connect(xs,ys)
-    xs.forEach((x,i)=>{
-      s+=label(x,16,['Input','Hidden I','Hidden II','Output'][i],16,muted)+label(x,234,'degree '+[1,2,4,4][i],15,muted)
-      ys[i].forEach((y,j)=>s+=node(x,y,i===0?'x_'+(j+1):i===3?'Σ':'z^2',i&&i<3?red:ink,21))
-    })
-    section.querySelector('.engraving').innerHTML=`<svg role="img" aria-label="Three inputs, two hidden layers of squares and one linear output. The degrees are one, two, four and four." viewBox="0 0 540 248" style="position:absolute;width:100%;height:95%;max-width:715px">${s}</svg>`
+  // ───────────── Prelude: the graph of F = |ℓ₁|^r + |ℓ₂|^r over the plane of the two forms, cut off at F = 1
+  // For even r this is the network of widths (3,2,1) with output weights one. Turning the pair (ℓ₁,ℓ₂)
+  // preserves F for every angle at r = 2, and for every other r > 2 only by quarter turns, which reorder the
+  // units and change a sign. Scrolling takes r from 2 to 4 and then to 38, the first degree covered by Theorem 18.
+  figuresByKey.cover=(section,reduce)=>{
+    const pane=section.querySelector('.engraving'),side=section.querySelector('.output')
+    pane.classList.add('bleed')
+    pane.innerHTML='<canvas role="img" aria-label="The graph of a sum of two powers, drawn as a bowl. At degree two it stays the same when the two linear forms turn. At higher degrees it has four corners that turn with them." style="width:100%;height:100%;min-height:0;cursor:grab;touch-action:pan-y"></canvas>'
+    side.innerHTML='<figcaption style="max-width:none"><b></b><span></span></figcaption>'
+    const canvas=pane.querySelector('canvas'),g=canvas.getContext('2d'),note=side.querySelector('b'),detail=side.querySelector('span')
+    const {PI,sin,cos,abs,max,min,pow,round}=Math,quarter=PI/2,tilt=.66,view=.42,tall=1.02
+    const smooth=(a,b,x)=>{const v=max(0,min(1,(x-a)/(b-a)));return v*v*(3-2*v)}
+    let W=1,H=1,S=100,ox=0,oy=0,r=2,angle=reduce?.42:0,last=0,drag=null,settled=false,move=null,shown=''
+    function resize(){
+      const d=min(2,devicePixelRatio);W=canvas.clientWidth;H=canvas.clientHeight
+      canvas.width=max(1,W*d);canvas.height=max(1,H*d);g.setTransform(d,0,0,d,0,0)
+      const wide=innerWidth>900
+      S=min(W/(wide?3.7:3.1),H/2.75);ox=W*(wide?.615:.5);oy=H*.5+S*tall*cos(tilt)/2
+    }
+    // A point with values (p,q) of the turned forms, at height h.
+    const place=(p,q,h,a=angle)=>{const t=a+view,x=p*cos(t)-q*sin(t),y=p*sin(t)+q*cos(t);return [ox+S*x,oy-S*(y*sin(tilt)+tall*h*cos(tilt))]}
+    const trace=(points,color,width)=>{g.beginPath();points.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.strokeStyle=color;g.lineWidth=width;g.stroke()}
+    const level=(h,a)=>[...Array(481)].map((_,i)=>{const f=i/240*PI,c=cos(f),s=sin(f),R=pow(h/(pow(abs(c),r)+pow(abs(s),r)),1/r);return place(R*c,R*s,h,a)})
+    // The curve on the bowl where one form has the constant value c. Points gather at the steep ends.
+    const slice=(c,first)=>{const end=pow(max(0,1-pow(abs(c),r)),1/r);return [...Array(81)].map((_,i)=>{const v=i/40-1,t=end*Math.sign(v)*(1-(1-abs(v))**3),h=pow(abs(c),r)+pow(abs(t),r);return first?place(c,t,h):place(t,c,h)})}
+    function draw(){
+      g.clearRect(0,0,W,H);g.lineJoin=g.lineCap='round'
+      for(const h of [.04,.12,.24,.4,.6,.8])trace(level(h),'#6d665a59',.8)
+      for(let i=-11;i<=11;i++)if(i)for(const first of [true,false])trace(slice(i/12,first),'#6d665a73',.8)
+      trace(level(1,0),'#cbbfa9',max(5,min(9,S/28)))
+      trace(slice(0,true),red,1.8);trace(slice(0,false),red,1.8);trace(level(1),red,2.2)
+      for(const [p,q,n] of [[1,0,'1'],[0,1,'2']]){
+        const [x,y]=place(p,q,1),out=1+max(.15,24/S),[X,Y]=place(p*out,q*out,1)
+        g.beginPath();g.arc(x,y,max(4.5,min(6.5,S/38)),0,2*PI);g.fillStyle=red;g.fill();g.strokeStyle=paper;g.lineWidth=2;g.stroke()
+        g.textAlign='center';g.textBaseline='middle';g.strokeStyle=paper;g.lineWidth=6;g.fillStyle=ink
+        g.font='22px KaTeX_Main,serif';g.strokeText('ℓ',X-3,Y);g.fillText('ℓ',X-3,Y)
+        g.font='14px KaTeX_Main,serif';g.strokeText(n,X+6,Y+6);g.fillText(n,X+6,Y+6)
+      }
+    }
+    const nearest=a=>round(a/quarter)*quarter
+    function paint(now,p){
+      const dt=min(.05,(now-last)/1000);last=now
+      r=p<=.5?2+2*smooth(.12,.42,p):4*pow(9.5,smooth(.62,.9,p))
+      const settle=p>.66
+      if(drag===null){
+        if(reduce)angle=settle?0:.42
+        else{
+          if(settle!==settled){settled=settle;move=settle?{from:angle,to:nearest(angle),t:0,ms:1.2}:null}
+          // Left alone, the pair makes a quarter turn, rests, and goes on. At the end it comes to rest.
+          if(!move&&!settle)move={from:angle,to:(Math.floor(angle/quarter+1e-6)+1)*quarter,t:0,ms:6}
+          if(move){move.t+=dt;angle=move.t>=move.ms?move.to:move.from+(move.to-move.from)*ease(move.t/move.ms);if(move.t>=move.ms+(settle?0:1.2))move=null}
+        }
+      }
+      draw()
+      const same=r===2||abs(angle-nearest(angle))<1e-9
+      const degree=Number.isInteger(r)?`Degree ${r}: dimension ${r===2?5:6} of 6`:`Degree ${r.toFixed(1)}`
+      const words=(same?'The same function':'A different function')+'|'+degree+'. Drag the bowl to turn the weights.'
+      if(words!==shown){shown=words;[note.textContent,detail.textContent]=words.split('|');note.classList.toggle('same',same)}
+    }
+    // Quarter turns have no width, so a drag that ends up close to one is drawn onto it.
+    canvas.onpointerdown=e=>{drag={x:e.clientX,angle};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'}
+    canvas.onpointermove=e=>{if(!drag)return;const a=drag.angle+(e.clientX-drag.x)/S;angle=abs(a-nearest(a))<.035?nearest(a):a}
+    canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;canvas.style.cursor='grab';move=settled?{from:angle,to:nearest(angle),t:0,ms:1.2}:null}
+    return {paint,resize}
   }
 
   // ───────────── The classic picture, annotated with widths, matrices and degrees

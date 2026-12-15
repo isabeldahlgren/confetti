@@ -1,0 +1,8 @@
+# Folders listed here are kept in the private repository but never deployed.
+# To publish a folio, delete its line. To show it on the main page, also add it to index.html.
+
+# Paper is under the arXiv non-exclusive licence; needs permission to redistribute.
+/pixel-is-all-you-need
+
+# Paper is CC BY 4.0, so this one can be published when ready.
+/separating-subsets

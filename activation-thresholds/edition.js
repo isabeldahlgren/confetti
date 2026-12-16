@@ -10,25 +10,25 @@ const edition = {
     "page": 1,
     "from": 305,
     "to": 465,
-    "question": "How high a power lets a network use all its degrees of freedom?",
-    "context": "Different weights can give the same polynomial, so some of that freedom is lost. How much survives?",
-    "answer": "When the input and hidden widths exceed one, every sufficiently high power loses only the unavoidable part. At equal widths, squaring already does.",
+    "question": "At what activation degree does the family of network polynomials reach its expected dimension?",
+    "context": "For two hidden units and three inputs, six coefficients can vary. Squaring hides one degree of freedom because rotating the two linear forms preserves their sum of squares.",
+    "answer": "For these widths the dimension reaches six at every degree above two. More generally, a threshold exists whenever the input and hidden widths all exceed one.",
     "display": "\\dim\\mathcal V_{\\mathbf d,r}=\\mathrm{edim}\\,\\mathcal V_{\\mathbf d,r}",
     "abstract": "We study the expressive power of deep polynomial neural networks through the geometry of their neurovariety. We introduce the notion of the activation degree threshold of a network architecture to express when the dimension of the neurovariety achieves its theoretical maximum. We prove the existence of the activation degree threshold for all polynomial neural networks without width-one bottlenecks and demonstrate a universal upper bound that is quadratic in the width of largest size. In doing so, we prove the high activation degree conjecture of Kileel, Trager, and Bruna. Certain structured architectures have exceptional activation degree thresholds, making them especially expressive in the sense of their neurovariety dimension. In this direction, we prove that polynomial neural networks with equi-width architectures are maximally expressive by showing their activation degree threshold is one.",
     "story": [
       {
-        "title": "Which degrees waste no freedom?",
-        "text": "A network with activation $\\sigma(z)=z^r$, widths $(3,2,1)$ and output weights one computes $F=\\ell_1^r+\\ell_2^r$ for two linear forms in three inputs. The bowl is the graph of $F$ over their values. At $r=2$ the pair can turn and $F$ stays the same, so the functions fill only five of six possible dimensions.",
-        "cue": "Scroll to raise the degree, or move over the bowl to turn the weights"
+        "title": "How expressive is a sum of two squares?",
+        "text": "The dimension of the neurovariety counts how many independent ways the output polynomial can change. Two linear forms $a,b$ in three inputs have six coefficients. Rotating the pair leaves $a^2+b^2$ unchanged, as the flat graph shows. That leaves just five degrees of freedom.",
+        "cue": "Scroll to try fourth powers"
       },
       {
-        "title": "Now raise the degree.",
-        "text": "At $r=4$ the bowl has four corners. They turn with the weights, away from the grey outline, so the function changes and the dimension reaches six. Only the symmetries of every such network remain: reordering and rescaling hidden units <span class=\"nw\">(Lemma 4)</span>. The last degree that falls short, here two, is the activation degree threshold <span class=\"nw\">(Example 11)</span>.",
-        "cue": "Scroll to raise it further"
+        "title": "Fourth powers recover the sixth dimension.",
+        "text": "Rotate $(1,0)$ by $45^\\circ$ and the output $a^4+b^4$ drops from $1$ to $1/2$. The dip shows that rotation now changes the polynomial. To check all six dimensions, the authors choose six inputs and show that small weight changes can vary the six outputs independently <span class=\"nw\">(Example 11)</span>.",
+        "cue": "Scroll to find the threshold"
       },
       {
-        "title": "Every high degree is enough.",
-        "text": "If the input and hidden widths exceed one, no dimension is wasted for any $r>6m^2-6m+1$, where $m:=2\\max_{1\\le i<L}d_i-1$ <span class=\"nw\">(Theorem 18)</span>. For the widths $(3,2,1)$ this bound is $37$, and the figure shows $r=38$.",
+        "title": "The activation degree threshold is two.",
+        "text": "For widths $(3,2,1)$, the same test gives the expected dimension of six at every degree above two. The last degree that falls short is the threshold. <span class=\"nw\">Theorem 18</span> bounds it by a quadratic in the largest hidden width when input and hidden widths exceed one. Here the bound is $37$, so it guarantees full dimension from degree $38$.",
         "cue": "Scroll to begin reading"
       }
     ]

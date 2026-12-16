@@ -43,89 +43,125 @@ const figuresByKey = Object.create(null)
   const column=(n,mid,gap)=>[...Array(n)].map((_,i)=>mid+gap*(i-(n-1)/2))
   const connect=(xs,ys)=>xs.slice(1).map((X,i)=>ys[i].map(y=>ys[i+1].map(Y=>line(xs[i],y,X,Y,edge,1.1)).join('')).join('')).join('')
 
-  // ───────────── Prelude: the graph of F = |ℓ₁|^r + |ℓ₂|^r over the plane of the two forms, cut off at F = 1
-  // For even r this is the network of widths (3,2,1) with output weights one. Turning the pair (ℓ₁,ℓ₂)
-  // preserves F for every angle at r = 2, and for every other r > 2 only by quarter turns, which reorder the
-  // units and change a sign. Scrolling turns the pair, takes r from 2 to 4, turns the pair back, and takes r to 38, the
-  // first degree covered by Theorem 18. One thing moves at a time, and nothing moves by itself.
+  // A rotation of the two hidden forms takes (1,0) to (cos θ,sin θ).
+  // Read the output along that circle, against the same angle on the right.
+  // A new degree first bends the level curves, then the point makes one trip along the circle.
   figuresByKey.cover=(section,reduce)=>{
-    const pane=section.querySelector('.engraving'),side=section.querySelector('.output')
-    pane.innerHTML='<canvas role="img" aria-label="The graph of a sum of two powers, drawn as a bowl. At degree two it stays the same when the two linear forms turn. At higher degrees it has four corners that turn with them." style="cursor:crosshair;touch-action:pan-y"></canvas>'
-    side.innerHTML='<canvas></canvas><span></span>'
-    const canvas=pane.querySelector('canvas'),g=canvas.getContext('2d'),plot=side.querySelector('canvas'),pc=plot.getContext('2d'),note=side.querySelector('span')
-    const {PI,sin,cos,abs,max,min,pow,round}=Math,quarter=PI/2,turned=.42,tilt=.66,view=.42,tall=1.02
-    const smooth=(a,b,x)=>{const v=max(0,min(1,(x-a)/(b-a)));return v*v*(3-2*v)}
-    let W=1,H=1,PW=1,PH=1,S=100,ox=0,oy=0,r=2,angle=0,last=0,held=null,arm=null,shown=''
+    const get=q=>section.querySelector(q),pane=get('.engraving'),story=get('.story')
+    get('.output').remove()
+    const abstract=get('.abstract p')
     function resize(){
-      const d=min(2,devicePixelRatio),fit=(c,x)=>{const w=c.clientWidth,h=c.clientHeight;c.width=max(1,w*d);c.height=max(1,h*d);x.setTransform(d,0,0,d,0,0);return [w,h]}
-      ;[W,H]=fit(canvas,g);[PW,PH]=fit(plot,pc)
-      const narrow=W<500 // Leaves room for the degree beside the bowl.
-      S=min(W/(narrow?4.2:3.1),H/(narrow?2.9:2.7));ox=W*(narrow?.64:.5);oy=H*(narrow?.56:.515)+S*tall*cos(tilt)/2
+      abstract.classList.toggle('more-below',abstract.scrollTop+abstract.clientHeight<abstract.scrollHeight-1)
     }
-    // A point with values (p,q) of the turned forms, at height h.
-    const place=(p,q,h,a=angle)=>{const t=a+view,x=p*cos(t)-q*sin(t),y=p*sin(t)+q*cos(t);return [ox+S*x,oy-S*(y*sin(tilt)+tall*h*cos(tilt))]}
-    const trace=(points,color,width)=>{g.beginPath();points.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.strokeStyle=color;g.lineWidth=width;g.stroke()}
-    const level=(h,a)=>[...Array(481)].map((_,i)=>{const f=i/240*PI,c=cos(f),s=sin(f),R=pow(h/(pow(abs(c),r)+pow(abs(s),r)),1/r);return place(R*c,R*s,h,a)})
-    // The curve on the bowl where one form has the constant value c. Points gather at the steep ends.
-    const slice=(c,first)=>{const end=pow(max(0,1-pow(abs(c),r)),1/r);return [...Array(81)].map((_,i)=>{const v=i/40-1,t=end*Math.sign(v)*(1-(1-abs(v))**3),h=pow(abs(c),r)+pow(abs(t),r);return first?place(c,t,h):place(t,c,h)})}
-    function draw(){
-      g.clearRect(0,0,W,H);g.lineJoin=g.lineCap='round'
-      for(const h of [.04,.12,.24,.4,.6,.8])trace(level(h),'#6d665a59',.8)
-      for(let i=-11;i<=11;i++)if(i)for(const first of [true,false])trace(slice(i/12,first),'#6d665a73',.8)
-      trace(level(1,0),'#cbbfa9',max(5,min(9,S/28)))
-      trace(slice(0,true),red,1.8);trace(slice(0,false),red,1.8);trace(level(1),red,2.2)
-      for(const [p,q,n] of [[1,0,'1'],[0,1,'2']]){
-        const [x,y]=place(p,q,1),out=1+max(.15,24/S),[X,Y]=place(p*out,q*out,1)
-        g.beginPath();g.arc(x,y,max(4.5,min(6.5,S/38)),0,2*PI);g.fillStyle=red;g.fill();g.strokeStyle=paper;g.lineWidth=2;g.stroke()
-        g.textAlign='center';g.textBaseline='middle';g.strokeStyle=paper;g.lineWidth=6;g.fillStyle=ink
-        g.font='22px KaTeX_Main,serif';g.strokeText('ℓ',X-3,Y);g.fillText('ℓ',X-3,Y)
-        g.font='14px KaTeX_Main,serif';g.strokeText(n,X+6,Y+6);g.fillText(n,X+6,Y+6)
-      }
+    abstract.addEventListener('scroll',resize)
+    new ResizeObserver(resize).observe(abstract)
+    pane.className='rotation'
+    const heads=document.createElement('div'),nav=document.createElement('div')
+    heads.className='heads';nav.className='steps-nav'
+    pane.before(heads);story.after(nav)
+    nav.innerHTML='<div class="dots"></div>'
+    nav.append(get('.instruction'))
+    const dots=get('.dots')
+    const panes=[...story.children]
+    panes.forEach((p,i)=>{
+      const title=document.createElement('h2'),em=p.querySelector('em')
+      title.append(...em.childNodes);heads.append(title)
+      em.remove();p.querySelector('b').remove()
+      const button=document.createElement('button')
+      button.setAttribute('aria-label','Part '+(i+1)+' of 3')
+      button.onclick=()=>{if(i===current)replay();setCover([0,.45,1][i])}
+      dots.append(button)
+    })
+    const {PI,cos,sin,abs,min,max}=Math,rad=PI/180
+    const X=t=>370+t*2,Y=f=>212-150*f
+    const angles=Array.from({length:361},(_,i)=>i*rad)
+    const ticks=[0,45,90].map(t=>line(X(t),Y(0),X(t),Y(1),hair,.7)+label(X(t),235,t+'°',16,muted)).join('')
+    pane.innerHTML=`<svg viewBox="0 0 600 272" role="img">
+      <defs>
+        <radialGradient id="wash"><stop offset="55%" stop-color="white"/><stop offset="100%" stop-color="white" stop-opacity="0"/></radialGradient>
+        <linearGradient id="ends"><stop stop-color="white" stop-opacity="0"/><stop offset=".18" stop-color="white"/><stop offset=".82" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+        <mask id="field"><ellipse cx="135" cy="137" rx="143" ry="135" fill="url(#wash)"/></mask>
+        <mask id="fade"><rect x="338" y="35" width="244" height="190" fill="url(#ends)"/></mask>
+      </defs>
+      <g mask="url(#field)">
+        <g class="levels"></g>
+        ${line(-5,137,280,137,muted,.85)+line(135,0,135,270,muted,.85)}
+      </g>
+      <path class="unit" fill="none" stroke="${blue}" stroke-width="4.5" stroke-opacity=".55" stroke-linejoin="round"/>
+      <circle cx="135" cy="137" r="90" stroke="${ink}" stroke-width="1.45" fill="none"/>
+      ${tex(258,156,'a',18,muted)+tex(120,26,'b',18,muted)}
+      <g mask="url(#fade)">
+        ${[0,.5,1].map(y=>line(310,Y(y),610,Y(y),hair,.8)).join('')}
+        <path class="squares" d="M310 ${Y(1)}H610" stroke="${blue}" stroke-width="1.3" stroke-dasharray="5 4" fill="none"/>
+        <path class="wave" fill="none" stroke="${red}" stroke-width="2.2"/>
+      </g>
+      <g class="ticks">${ticks}</g>
+      ${[0,.5,1].map(y=>label(324,Y(y)+5,String(y),16,muted,'end')).join('')}
+      <g class="formula"></g><g class="level-name" font-family="var(--sans)" font-size="13" fill="${blue}"><text text-anchor="start">output 1</text></g><g class="selection"></g>
+    </svg>`
+    const svg=get('.rotation svg'),levels=get('.levels'),wave=get('.wave'),selection=get('.selection')
+    const unit=get('.unit'),name=get('.level-name text'),squares=get('.squares')
+    let current=-1,theta=45,target=45,last=0,drawn='',degree=2,morph=null,sweep=null
+    // Between whole degrees the absolute values keep the powers real.
+    const output=(t,r)=>abs(cos(t*rad))**r+abs(sin(t*rad))**r
+    const reach=(t,r)=>output(t/rad,r)**(-1/r)
+    const around=radius=>curve(angles.map(t=>{const q=radius(t);return [135+q*cos(t),137-q*sin(t)]}),hair,.8)
+    function shape(r){
+      // Each contour has the same output everywhere along it. The blue one has output 1.
+      levels.innerHTML=Array.from({length:19},(_,j)=>around(t=>(j+1)*7.5*reach(t,r))).join('')
+      unit.setAttribute('d',angles.map((t,i)=>{const q=90*reach(t,r);return (i?'L':'M')+(135+q*cos(t)).toFixed(1)+' '+(137-q*sin(t)).toFixed(1)}).join('')+'Z')
+      wave.setAttribute('d',Array.from({length:601},(_,i)=>{
+        const t=i/4-30
+        return (i?'L':'M')+X(t)+' '+Y(output(t,r)).toFixed(3)
+      }).join(''))
+      const q=90*reach(28*rad,r)+9
+      name.setAttribute('x',135+q*cos(28*rad));name.setAttribute('y',137-q*sin(28*rad))
+      squares.style.opacity=min(1,(r-2)/1.5)
     }
-    // Seen from above: the curve F = 1 of the turned network in red, over the one to match in grey.
-    function drawPlot(){
-      pc.clearRect(0,0,PW,PH);pc.lineJoin='round'
-      const R=min(PW/2,PH/2)/1.3
-      pc.strokeStyle='#17160f22';pc.lineWidth=1;pc.beginPath();pc.moveTo(PW/2-R*1.3,PH/2);pc.lineTo(PW/2+R*1.3,PH/2);pc.moveTo(PW/2,0);pc.lineTo(PW/2,PH);pc.stroke()
-      for(const [a,color,width] of [[0,'#cbbfa9',6],[angle,red,1.6]]){
-        pc.beginPath()
-        for(let i=0;i<=360;i++){const f=i/180*PI,c=cos(f),s=sin(f),q=R*pow(pow(abs(c),r)+pow(abs(s),r),-1/r);pc.lineTo(PW/2+q*cos(f+a),PH/2-q*sin(f+a))}
-        pc.closePath();pc.strokeStyle=color;pc.lineWidth=width;pc.stroke()
-      }
-    }
-    function drawDegree(){
-      const whole=Number.isInteger(r);g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=ink
-      g.font='italic 19px KaTeX_Math,serif';g.fillText('r',16,30);g.font='19px KaTeX_Main,serif';g.fillText('= '+(whole?r:r.toFixed(1)),30,30)
-      if(whole){g.font='13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif';g.fillStyle=muted;g.fillText(`Dimension ${r===2?5:6} of 6`,16,51)}
-    }
-    const nearest=a=>round(a/quarter)*quarter,closest=(a,to)=>a+round((to-a)/(2*PI))*2*PI
+    // From 45° back to 0°, across to 90°, and home again.
+    const trip=[[0,45],[.24,0],[.74,90],[1,45]]
+    const along=t=>{const i=trip.findIndex(k=>k[0]>=t),[a,x]=trip[i-1]||trip[0],[b,y]=trip[i||1];return x+(y-x)*ease((t-a)/(b-a))}
+    function replay(){if(!reduce)sweep={start:null}}
     function paint(now,p){
-      const dt=min(.05,(now-last)/1000);last=now
-      r=p<=.5?2+2*smooth(.16,.42,p):4*pow(9.5,smooth(.68,.9,p))
-      const rest=turned*(smooth(0,.14,p)-smooth(.52,.66,p))
-      if(held===null&&arm===null)angle=rest
-      else{
-        // On the way to the cursor, or back from it.
-        if(held===null)angle=closest(angle,rest)
-        const goal=held===null?rest:held
-        angle+=(goal-angle)*(reduce?1:1-Math.exp(-dt/(held===null?.14:.06)))
-        if(abs(goal-angle)<1e-3){angle=goal;if(held===null)arm=null}
+      const index=p<.2?0:p<.62?1:2,r=[2,4,38][index]
+      const dt=min(.06,(now-last)/1000);last=now
+      if(index!==current){
+        // Nothing moves until the reader has chosen a part.
+        if(current>=0&&!reduce){morph={from:degree,start:now};replay();target=45}else{degree=r;shape(r)}
+        current=index;drawn=''
+        panes.forEach((el,i)=>{
+          heads.children[i].classList.toggle('on',i===index)
+          dots.children[i].setAttribute('aria-current',String(i===index))
+        })
+        get('.formula').innerHTML=tex(460,36,'a^{'+r+'} + b^{'+r+'}',21)
       }
-      draw();drawDegree();drawPlot()
-      const same=r===2||abs(angle-nearest(angle))<1e-9,words=same?'Same function':'Different function'
-      if(words!==shown){shown=words;note.textContent=words;note.classList.toggle('same',same)}
+      if(morph){
+        const t=(now-morph.start)/(index===2?2400:1600)
+        degree=t<1?morph.from*(r/morph.from)**ease(t):r
+        shape(degree);if(t>=1)morph=null
+      }
+      if(sweep&&!morph){
+        sweep.start??=now+250
+        const t=(now-sweep.start)/3600
+        theta=target=t<=0?45+(theta-45)*.8:along(min(1,t))
+        if(t>=1)sweep=null
+      }else theta=reduce||abs(target-theta)<.01?target:target+(theta-target)*Math.exp(-dt/.075)
+      const state=degree+' '+theta
+      if(drawn===state)return
+      drawn=state
+      const x=135+90*cos(theta*rad),y=137-90*sin(theta*rad),value=output(theta,degree)
+      selection.innerHTML=`<g stroke-dasharray="3 4">${line(x,137,x,y,muted,1)+line(135,y,x,y,muted,1)+line(X(theta),212,X(theta),Y(value),red,1)}</g>`+
+        line(135,137,x,y,red,1.8)+dot(x,y)+dot(X(theta),Y(value))
+      if(!morph&&!sweep)svg.setAttribute('aria-label',`Degree ${r}. At ${theta.toFixed(1)} degrees on the unit circle the output is ${Number(value.toPrecision(4))}. ${index?'The curve with output one lies outside the circle, and the output dips between zero and ninety degrees.':'The curve with output one is the circle itself, so the output stays at one throughout the rotation.'}`)
     }
-    // The red arm nearest to the cursor follows it around the bowl. Quarter turns have no width, so an
-    // arm that ends up close to one is drawn onto it.
-    const follow=e=>{
-      const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left-ox)/S,y=((oy-e.clientY+b.top)/S-tall*cos(tilt))/sin(tilt)
-      if(Math.hypot(x,y)<.2)return
-      const a=Math.atan2(y,x)-view
-      if(held===null)arm=round((angle-a)/quarter)*quarter
-      const to=closest(a+arm,angle);held=abs(to-nearest(to))<.035?nearest(to):to
+    function follow(e){
+      const {x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+      const t=x<295?Math.atan2(max(0,137-y),max(0,x-135))/rad:(x-370)/2
+      sweep=null;target=max(0,min(90,t))
     }
-    canvas.onpointerdown=canvas.onpointermove=follow
-    canvas.onpointerleave=canvas.onpointercancel=()=>{held=null}
+    svg.onpointermove=svg.onpointerdown=follow
+    svg.onpointercancel=svg.onpointerleave=()=>{target=45}
+    svg.onpointerup=e=>{if(e.pointerType!=='mouse')target=45}
     return {paint,resize}
   }
 

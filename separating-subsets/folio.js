@@ -31,6 +31,12 @@ function linkPrintedCitations(){
 // on the right is tethered to its source passage by a vermilion thread.
 const $=q=>document.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)]
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// ───────────────────────────── Pace of the scrolling, in milliseconds (1000 = 1 second)
+const HOLD=reduce?160:1000  // how long each passage holds the paper before you can scroll on
+const DRAW=1000             // how long a new red line takes to reach its title
+const FADE=1000             // how long the previous line, pointing up or down, takes to fade away; the new one is drawn after that
+
 const math=(v,display=false)=>katex.renderToString(v,{throwOnError:false,displayMode:display})
 const prose=s=>s.replace(/\$\$([^$]+)\$\$/g,(_,v)=>'<span class="calc">'+math(v,true)+'</span>').replace(/\$([^$]+)\$([,.?!]?)/g,(_,v,end)=>'<span class="nw">'+math(v)+end+'</span>')
 const fmt=v=>String(+v.toFixed(3)).replace('-','−')
@@ -148,7 +154,31 @@ function layoutPaper(){
   el.style.width=612*pageScale+'px';el.style.height=heights[i+1]*pageScale+'px'
   el.style.left=left+'px';el.style.top=y+'px';pageTop[i+1]=y;y+=heights[i+1]*pageScale+gap
  })
- placeHighlights();aim(true)
+ placeHighlights();planScenes();aim(true)
+}
+// Every scene has a home: the position of the paper at which the first line of its passage
+// is level with its title, so that the thread between them runs straight. Scenes are kept in
+// the order of the paper, with the positions at which the passage starts and stops being level.
+let plan=[]
+function planScenes(){
+ const beside=innerWidth>900&&!document.body.classList.contains('xray'),lines=beside?titleLines():[]
+ plan=chapters.map((c,i)=>{
+  if(!i)return null
+  const r=rectOn(+c[1],...span(c[2])),line=beside?lines[i]:lensH*.44,lead=beside?Math.min(r.h/2,9*pageScale):r.h/2
+  return {i,y:r.y,home:r.y+lead-line,end:r.y+r.h-lead-line}
+ }).filter(Boolean).sort((a,b)=>a.y-b.y)
+ // A title much lower than the one before must not let its scene overtake.
+ plan.forEach((p,k)=>{if(k)p.home=Math.max(p.home,plan[k-1].home+40);p.end=Math.max(p.end,p.home)})
+}
+// Height of each title in its scene, measured at the width the stage has beside the paper.
+function titleLines(){
+ const full=innerWidth-$('#lens').offsetWidth,stage=$('#stage'),top=stage.scrollTop
+ const was=scenes.map(s=>[s.hidden,s.style.cssText])
+ scenes.forEach((s,i)=>{if(i){s.hidden=false;s.style.cssText='position:absolute;top:0;left:0;margin:0;visibility:hidden;width:'+Math.min(full,parseFloat(getComputedStyle(s).maxWidth)||full)+'px'}})
+ const lines=scenes.map((s,i)=>{if(!i)return 0;const h=s.querySelector('h2');return h.offsetTop+parseFloat(getComputedStyle(h).lineHeight)/2})
+ scenes.forEach((s,i)=>{s.hidden=was[i][0];s.style.cssText=was[i][1]})
+ stage.scrollTop=top
+ return lines
 }
 function rectOn(page,a,b){return {page,a,b,y:pageTop[page]+a*pageScale,h:(b-a)*pageScale}}
 function placeHighlights(){
@@ -217,14 +247,17 @@ function flyTo(y,instant=false){
  if(instant||reduce){snap(cam);setCam()}
 }
 // Point the lens at the current passage.
-function aim(instant=false){
+function aim(instant=false,at,fresh=false){
  $('#return').hidden=true
- const r=markPassage(instant);if(!r)return
- flyTo(r.y+r.h/2-lensH*.44,instant)
- band.a.tau=band.b.tau=cam.tau // Highlight and paper travel as one.
+ // The cover has no passage of its own; the paper opens at the top of page 1.
+ if(!idx){$$('.mark.current').forEach(m=>m.classList.remove('current'));return flyTo(-36,instant)}
+ const r=markPassage(instant,fresh);if(!r)return
+ flyTo(at??plan.find(p=>p.i===idx).home,instant)
+ band.a.tau=band.b.tau=tie.x.tau=tie.y.tau=cam.tau // Highlight, paper and thread travel as one.
+ if(!band.glow)tie.landing=true // A distant passage is tied to its title once it has arrived.
 }
 // Highlight the current passage without moving the paper.
-function markPassage(instant=false){
+function markPassage(instant=false,fresh=false){
  const c=chapters[idx];if(!idx||!c||!pageTop.length)return null
  const r=rectOn(+c[1],...span(c[2])),pad=2.5*pageScale
  // Use the whole pane for a full-width passage and just the marked column otherwise.
@@ -235,7 +268,7 @@ function markPassage(instant=false){
   wash.style.width=(right-left+8)*pageScale+'px'
  }else{wash.style.left='0';wash.style.width='100%'}
  // A near passage is reached by sliding; a distant one by fading in there.
- const far=Math.abs(r.y-band.a.x)>lensH*1.5
+ const far=fresh||Math.abs(r.y-band.a.x)>lensH*1.5
  band.a.to=r.y-pad;band.b.to=r.y+r.h+pad;band.a.tau=band.b.tau=.15
  if(instant||far||reduce){snap(band.a);snap(band.b);band.glow=instant||reduce?1:0}
  $$('.mark').forEach(m=>m.classList.toggle('current',+m.dataset.to===idx))
@@ -251,19 +284,55 @@ function placeBand(){
 }
 
 // ───────────────────────────── Scrolling
-// Scrolling moves through the paper, wherever the pointer is. Whichever passage
-// sits on the reading line (44% down the lens) becomes the scene on the right.
+// Scrolling moves through the paper, wherever the pointer is. Every passage is a
+// stop: the paper is caught there, its scene arrives, and only then can it move on.
 let secondOn=false,free=false,switched=0,overTop=0
 // One uninterrupted run of wheel events, momentum included, has one owner: the
 // paper, a scene too long for the stage, or nobody once it has done its work.
 const gesture={owner:null,at:-1e9,size:0,since:0}
 function swallowGesture(){gesture.owner='nobody';gesture.at=gesture.since=performance.now()}
+// A stop holds for as long as its scene takes to arrive, and then until the reader
+// scrolls anew: what is left of a flick's momentum, which only ever fades, is absorbed.
+const stop={on:false,until:0,low:0,last:0,rises:[]}
+// A line still being drawn to the title keeps the stop closed until it gets there.
+const arriving=now=>now<stop.until||now<stop.until+DRAW&&tie.drawn>0&&tie.drawn<1
+function stopped(now,size,gap){
+ if(!stop.on)return false
+ if(size>stop.last)stop.rises=[...stop.rises.slice(-1),now]
+ stop.last=size;stop.low=Math.min(stop.low,size)
+ if(arriving(now))return true
+ const notch=size>=80&&gap>28,push=size>stop.low*1.5+6
+ const finger=stop.rises.length>1&&now-stop.rises[0]<250 // Fingers waver; momentum does not.
+ stop.on=!(gap>120||notch||push||finger||now>stop.until+DRAW+400)
+ return stop.on
+}
+function stopAt(p,at){
+ const v=cam.v
+ go(p.i,{at})
+ const now=performance.now(),until=Math.max(now+HOLD,tie.hold>now?tie.hold+DRAW:0) // Fade, then draw, then move on.
+ Object.assign(stop,{on:true,until,low:1e9,last:1e9,rises:[]})
+ if(reduce)return
+ // Brake harder the faster the paper comes in, and never run past the stop.
+ const d=cam.to-cam.x
+ if(v*d>0)cam.tau=Math.max(.09,Math.min(cam.tau,2*d/v))
+ const most=2*d/cam.tau
+ cam.v=v*d>0?Math.sign(d)*Math.min(Math.abs(v),Math.abs(most)):0
+}
+// The stop that a move to this position would reach, if any.
+function catchPaper(to,dy){
+ const k=plan.findIndex(p=>p.i===idx),here=plan[k],after=plan[k+1],before=plan[k-1]
+ if(dy>0&&after&&to>=after.home-Math.min(40,(after.home-here.home)/2))return [after,after.home]
+ // On the way back up, the scene before returns once its last line is level.
+ if(dy<0&&before&&to<=Math.min(here.home-24,before.end))return [before,Math.max(before.home,Math.min(before.end,here.home-90))]
+}
 function onWheel(e){
  if(e.ctrlKey)return
  const stage=$('#stage'),onStage=stage.contains(e.target),now=performance.now()
  const dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?lensH:1),size=Math.abs(dy)
  if(onStage&&Math.abs(e.deltaX)>size)return // Long equations scroll sideways.
- const gap=now-gesture.at,fresh=gap>160||gesture.owner==='nobody'&&now-gesture.since>1200
+ const gap=now-gesture.at,was=stop.on
+ if(stopped(now,size,gap)){gesture.at=now;gesture.size=size;e.preventDefault();return}
+ const fresh=was||gap>160||gesture.owner==='nobody'&&now-gesture.since>1200
  const pushed=size>gesture.size*1.6+10 // A second flick on top of the first one's momentum.
  gesture.at=now;gesture.size=size
  // A few pixels of overflow are not worth a gesture of their own; they move along with the paper.
@@ -274,7 +343,7 @@ function onWheel(e){
  if(gesture.owner==='scene'&&onStage&&room)return
  e.preventDefault()
  if(gesture.owner!=='paper')return
- if(!idx)return scrollCover(dy)
+ if(!idx&&!document.body.classList.contains('xray'))return scrollCover(dy)
  if(slight&&over>0)stage.scrollTop+=dy
  // A mouse wheel arrives in steps and needs rounding off; a trackpad is already smooth.
  scrub(dy,size>=80&&gap>28?.13:free&&cam.tau>.1&&gap<90?cam.tau*.9:.05)
@@ -285,26 +354,31 @@ function scrollCover(dy){
  coverOver=0;setCover(coverGoal+dy/900)
 }
 function scrub(dy,tau=.05){
- if(!idx||!pageTop.length)return
+ if(!idx&&!document.body.classList.contains('xray')||!pageTop.length)return
  if(secondOn){aim();swallowGesture();hideSecond();return}
+ const xray=document.body.classList.contains('xray')
+ if(!xray&&arriving(performance.now()))return
  if(!free){free=true;cam.to=cam.x}
- const to=cam.to+dy;cam.to=clampCam(to);cam.tau=tau||.05
+ const to=cam.to+dy,caught=!xray&&catchPaper(to,dy)
+ if(caught){overTop=0;return stopAt(...caught)}
+ cam.to=clampCam(to);cam.tau=tau||.05
  if(!tau||reduce){snap(cam);setCam()}
  // Leaving for the cover takes a deliberate pull past the top of page 1.
  overTop=to<cam.to?overTop+cam.to-to:0
- if(overTop>240){overTop=0;swallowGesture();go(0);setCover(1)}
+ if(idx&&overTop>240){overTop=0;swallowGesture();go(0);setCover(1)}
 }
-// Change scene while the paper is still moving, but not while it is flying past.
+// The original has no stops: there the scene only keeps track of the page, though not
+// while the paper is flying past.
 function followPaper(now){
- if(!free||!idx||Math.abs(cam.v)>1900||now-switched<170)return
+ if(!free||!idx||!document.body.classList.contains('xray')||Math.abs(cam.v)>1900||now-switched<170)return
  const j=sceneAt();if(j!==idx)go(j,{follow:false})
 }
 function sceneAt(){
- const line=cam.x+lensH*.44
- const away=i=>{const r=rectOn(+chapters[i][1],...span(chapters[i][2]));return Math.max(r.y-line,line-r.y-r.h,0)}
- let best=idx,bd=away(idx)-18 // The present scene holds on a little, so the boundary never flickers.
- for(let i=1;i<chapters.length;i++){const d=away(i);if(d<bd){bd=d;best=i}}
- return best
+ const now=plan.findIndex(p=>p.i===idx);let k=now
+ while(plan[k+1]&&cam.x>=plan[k+1].home)k++
+ // On the way back up, the scene before returns once its last line is level; the margin stops flicker.
+ if(k===now)while(k>0&&cam.x<Math.min(plan[k].home-24,plan[k-1].end))k--
+ return plan[k]?.i??idx
 }
 function updateFolio(){
  const mid=cam.x+lensH/2
@@ -322,9 +396,15 @@ function showSecond(id){
  $('#return').hidden=false;$('#return').textContent='↩ Back to p. '+chapters[idx][1]
 }
 function hideSecond(){$('.hl2').hidden=true;secondOn=false;document.body.classList.remove('citing')}
-function toggleOriginal(force){
+function toggleOriginal(force,fade=true){
+ // Closing the original fades back to the reading, where the browser can do it.
+ if(fade&&!reduce&&!force&&document.body.classList.contains('xray')&&document.startViewTransition){
+  document.startViewTransition(()=>{toggleOriginal(false,false);layoutPaper()});return
+ }
  const on=document.body.classList.toggle('xray',force)
  $('#expand').innerHTML=on?'Back to the reading':'Read the original'
+ if(on&&!idx)hideSecond()
+ $('#leave').hidden=!on;if(on)$('#leave').focus({preventScroll:true})
  requestAnimationFrame(()=>{layoutPaper()})
 }
 
@@ -333,8 +413,20 @@ function toggleOriginal(force){
 // leaves the rule at the height of the title whenever the passage reaches that far,
 // so it is usually straight; otherwise it turns two round corners in the gutter.
 // Once the passage has left the lens, the line stays and points up or down to it.
-const tie={x:spring(.15),y:spring(.15),drawn:0,away:0,hold:0}
+const tie={x:spring(.15),y:spring(.15),landing:false,drawn:0,away:0,hold:0}
 const holdThread=ms=>{tie.hold=performance.now()+(reduce?0:ms);tie.drawn=0}
+// Between neighbours the line glides along. A line that points away to its passage, or whose
+// next passage is far off, stays behind and fades; only then is a new one drawn.
+function passThread(move){
+ const svg=$('#thread'),old=!reduce&&idx&&+svg.style.opacity>.05&&svg.cloneNode(true)
+ move()
+ if(!tie.landing)return
+ tie.drawn=0;svg.style.opacity=0
+ if(!old)return
+ old.querySelector('#threadrule').remove() // The edge of the passage leaves with the paper.
+ svg.after(old);tie.hold=performance.now()+FADE
+ old.animate({opacity:[old.style.opacity,0]},{duration:FADE,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>old.remove()
+}
 function titleAt(){
  const h=scenes[idx].querySelector('h2'),s=scenes[idx]
  // Offsets ignore the transforms of a scene that is still arriving.
@@ -342,7 +434,8 @@ function titleAt(){
 }
 function drawThread(now,dt){
  const svg=$('#thread'),body=document.body.classList
- if(!idx||body.contains('xray')||innerWidth<=900||!pageTop.length||now<tie.hold){svg.style.opacity=0;tie.drawn=0;return}
+ if(free||Math.abs(cam.x-cam.to)<24)tie.landing=false
+ if(!idx||body.contains('xray')||innerWidth<=900||!pageTop.length||now<tie.hold||tie.landing){svg.style.opacity=0;tie.drawn=0;return}
  const lens=$('#lens').getBoundingClientRect(),stage=$('#stage'),box=stage.getBoundingClientRect()
  const [tx,ty]=titleAt();tie.x.to=tx;tie.y.to=ty
  if(tie.drawn<.02){snap(tie.x);snap(tie.y)}else{advance(tie.x,dt);advance(tie.y,dt)}
@@ -352,7 +445,9 @@ function drawThread(now,dt){
  const gone=bottom-top<10,up=band.b.x-cam.x<lensH/2
  tie.away=reduce||tie.drawn<.02?+gone:tie.away+(+gone-tie.away)*(1-Math.exp(-dt/.08))
  if(Math.abs(tie.away-gone)<.002)tie.away=+gone
- tie.drawn=reduce?+shown:tie.drawn+((shown?1:0)-tie.drawn)*(1-Math.exp(-dt/(shown?.13:.07)))
+ // A new line is drawn at the pace of a pen, easing in and out; an old one leaves quickly.
+ const pen=Math.min(1,Math.acos(1-2*tie.drawn)/Math.PI+dt*1000/DRAW)
+ tie.drawn=reduce?+shown:shown?(1-Math.cos(Math.PI*pen))/2:tie.drawn*Math.exp(-dt/.07)
  if(tie.drawn>.998)tie.drawn=1
  svg.style.opacity=Math.min(1,tie.drawn*2.5)
  if(tie.drawn<.004)return
@@ -381,26 +476,61 @@ function moveDesk(now,dt){
 }
 
 // ───────────────────────────── Scenes
+// With a story, the prelude sets the abstract beside Figure 1, whose caption has three
+// stages that change as the reader scrolls. Without one, it keeps the older centred layout.
+const cues=['Scroll to continue','Keep scrolling','Scroll to start reading']
 function buildCover(){
  const el=document.createElement('section');el.className='scene cover';el.dataset.i=0
- el.innerHTML=`<div class="binding">
+ const center=cover.display?math(cover.display,true):prose(cover.center||'')
+ if(cover.story)el.innerHTML=`<div class="prelude"><div class="titlepage">
+  <div class="kicker">${cover.source}</div><h1>${cover.title.replaceAll('\n',' ')}</h1><div class="authors">${cover.authors}</div>
+  ${cover.abstract?'<div class="abstract"><h2>Abstract</h2><p>'+prose(citeRefs(cover.abstract))+'</p></div>':''}</div>
+  <figure class="plate"><div class="engraving">${center}</div><figcaption>
+   <div class="story">${cover.story.map((s,i)=>'<div><p><b>Figure 1'+'abc'[i]+'</b> <em>'+prose(s.title)+'</em> '+prose(citeRefs(s.text))+'</p></div>').join('')}</div>
+   <div class="output"></div><div class="instruction"></div></figcaption></figure></div>`
+ else el.innerHTML=`<div class="binding">
 
   <div class="masthead"><div class="kicker sc">${cover.source}</div><h1>${cover.title.replaceAll('\n','<br>')}</h1>
   <div class="authors sc">${cover.authors}</div></div>
-  <div class="engraving" style="display:grid;place-items:center">${cover.display?math(cover.display,true):prose(cover.center||'')}</div>
+  <div class="engraving" style="display:grid;place-items:center">${center}</div>
   <div class="verse">
    <div class="opening"><h2>${prose(cover.question)}</h2><div class="instruction mono">scroll to begin</div></div>
    <div class="changing">${prose(cover.context)}</div>
    <div class="resolution">${prose(cover.answer)}</div>
   </div></div>`
  $('#stage').append(el);scenes.push(el)
+ // An abstract too long for the page scrolls by itself before the prelude moves on.
+ const long=el.querySelector('.abstract p');let touched=0
+ const own=(e,dy)=>{if(dy>0?long.scrollTop+long.clientHeight<long.scrollHeight-1:long.scrollTop>0)e.stopPropagation()}
+ long?.addEventListener('wheel',e=>own(e,e.deltaY),{passive:true})
+ long?.addEventListener('touchstart',e=>{touched=e.touches[0].clientY},{passive:true})
+ long?.addEventListener('touchmove',e=>own(e,touched-e.touches[0].clientY),{passive:true})
  const art=figuresByKey.cover?.(el,reduce)||{}
- const states=$$('.verse>div',el)
+ const states=$$(cover.story?'.story>div':'.verse>div',el),cue=$$('.instruction',el)[0]
+ if(cover.story){const used=new Set();cite(el.querySelector('.story'));for(const p of $$('.story p',el))defineTerms(p,used)}
  figures.push({...idle,...art,paint(now){
   const current=coverP<.2?0:coverP<.62?1:2
-  states.forEach((s,i)=>s.style.opacity=i===current?1:0)
+  if(cover.story){
+   states.forEach((s,i)=>s.classList.toggle('on',i===current))
+   const say=cover.story[current].cue||cues[current];if(cue.textContent!==say)cue.textContent=say
+  }else states.forEach((s,i)=>s.style.opacity=i===current?1:0)
   art.paint?.(now,coverP)
  }})
+}
+// A question or toy example that opens in place, offered right after the words in `after`.
+function withAside(s,i,html=t=>prose(citeRefs(t))){
+ const a=reading[i].aside,cut=a?s.indexOf(a.after):-1
+ if(cut<0)return html(s)
+ const end=cut+a.after.length
+ return html(s.slice(0,end))+' <button type="button" class="ask" aria-expanded="false" aria-controls="aside-'+i+'">'+a.ask+'</button><span class="aside" id="aside-'+i+'" hidden><span>'+(a.toy?'<small>Toy example</small>':'')+html(a.body)+'</span></span>'+html(s.slice(end))
+}
+function toggleAside(ask){
+ const box=document.getElementById(ask.getAttribute('aria-controls')),open=ask.getAttribute('aria-expanded')!=='true',from=box.offsetHeight
+ const reveal=()=>{if(open)box.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
+ ask.setAttribute('aria-expanded',open);box.getAnimations().forEach(a=>a.cancel())
+ if(reduce){box.hidden=!open;reveal();return}
+ box.hidden=false
+ box.animate([{height:from+'px',opacity:+!open},{height:(open?box.offsetHeight:0)+'px',opacity:+open}],{duration:open?460:300,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}).onfinish=e=>{box.hidden=!open;e.target.cancel();reveal()}
 }
 let coverP=0,coverGoal=0,coverTween=null
 function setCover(goal){
@@ -418,11 +548,11 @@ function buildScene(i){
  el.innerHTML=`<div class="kicker"><span class="sc">${sec}</span>${what?'<span class="what">'+what+'</span>':''}<button class="pg mono" hidden>p. ${page}</button></div>
  <h2>${title}</h2>
  ${thm?statement(thm):''}
- <div class="text"><p>${prose(citeRefs(intro))}</p></div>
+ <div class="text"><p>${withAside(intro,i)}</p></div>
  <div class="equation">${formula?math(formula,true):''}</div>
  <div class="figure"><canvas></canvas><div class="symcard" hidden></div></div>
  <div class="controls"></div>
- <div class="answer">${prose(citeRefs(answer))}</div>
+ <div class="answer">${withAside(answer,i)}</div>
  <div class="reference"><button class="replay" hidden></button></div>
  <div class="turn"></div>`
  $('#stage').append(el);scenes.push(el)
@@ -465,10 +595,13 @@ function refreshSpine(){
 function returnToSlide(mark){
  const paper=$('#paper'),lens=$('#lens')
  const full=paper.getBoundingClientRect(),start=mark.getBoundingClientRect()
+ // Coming from the cover the pane would still be opening; measure it at its final width.
+ document.body.style.transition='none'
  go(+mark.dataset.to,{fromPaper:true})
- if(reduce)return
  layoutPaper()
  const pane=paper.getBoundingClientRect(),end=mark.getBoundingClientRect()
+ document.body.style.transition=''
+ if(reduce)return
  const timing={duration:420,easing:'cubic-bezier(.22,.75,.25,1)'}
  // Hold the lens at its final size so resizing the frame doesn't relayout the PDF.
  const fixed={alignSelf:'flex-start',width:lens.clientWidth+'px',height:lens.clientHeight+'px',flex:'none',overflow:'visible',transformOrigin:'0 0'}
@@ -504,11 +637,11 @@ function holdWidth(el,cover){
  clearTimeout(settleTimer);settleTimer=setTimeout(()=>{el.style.width=el.style.marginLeft=el.style.marginRight='';figures[idx].resize()},880)
 }
 let hashTimer
-function go(j,{push=true,follow=true,fromPaper=false}={}){
+function go(j,{push=true,follow=true,fromPaper=false,at}={}){
  j=Math.max(0,Math.min(chapters.length-1,j))
  const from=idx,forward=j>from
  closeOverlay();hidePeek();clearTip();hideSecond()
- if(follow&&document.body.classList.contains('xray'))toggleOriginal(false)
+ if(follow&&document.body.classList.contains('xray'))toggleOriginal(false,false)
  if(j===idx&&scenes[j].hidden===false){if(follow&&j)aim();return}
  idx=j;seen.add(j);switched=performance.now()
  // Browsers ration history updates; write the address once the reader has settled.
@@ -521,10 +654,10 @@ function go(j,{push=true,follow=true,fromPaper=false}={}){
  if(turning||fromPaper)holdThread(fromPaper?440:640)
  figures[j].resize()
  if(j&&!scenes[j].classList.contains('textonly'))figures[j].activate(forward)
- if(j){if(follow)aim(wasCover);else markPassage()}
+ if(j){if(follow)passThread(()=>aim(wasCover,at,tie.away>.5));else{markPassage(false,true);holdThread(140)}}
  refreshSpine()
 }
-const next=()=>{if(idx===0&&coverGoal<1){setCover(coverGoal<.3?.45:1);return}go(idx+1)}
+const next=()=>{if(idx===0&&coverGoal<1&&!document.body.classList.contains('xray')){setCover(coverGoal<.3?.45:1);return}go(idx+1)}
 const prev=()=>{if(idx===0){setCover(coverGoal>.6?.45:0);return}if(idx===1){go(0);setCover(1);return}go(idx-1)}
 
 // ───────────────────────────── Tips, peeks, overlays
@@ -552,8 +685,16 @@ function showPeek(el){
  place(el,box,true)
 }
 function hidePeek(){peekFor=null;$('#peek').hidden=true}
-function overlay(html){$('#sheet').innerHTML='<button class="x mono" type="button" onclick="closeOverlay()">Close</button>'+html;$('#overlay').hidden=false;$('#overlay').scrollTop=0;clearTip();hidePeek()}
-function closeOverlay(){$('#overlay').hidden=true}
+// Panels fade in when they open (folio.css) and fade back to the reading when they close.
+let panelFade=null
+function overlay(html){panelFade?.cancel();panelFade=null;$('#sheet').innerHTML='<button class="x mono" type="button" onclick="closeOverlay()">Close</button>'+html;$('#overlay').hidden=false;$('#overlay').scrollTop=0;clearTip();hidePeek();$('#overlay').style.pointerEvents=''}
+function closeOverlay(){
+ const box=$('#overlay');if(box.hidden||panelFade)return
+ if(reduce){box.hidden=true;return}
+ box.style.pointerEvents='none'
+ panelFade=box.animate({opacity:0},{duration:280,easing:'ease-out',fill:'forwards'})
+ panelFade.onfinish=()=>{box.hidden=true;box.style.pointerEvents='';panelFade.cancel();panelFade=null}
+}
 function outline(){
  let html='<h1>Contents</h1><div class="toc">'
  groups.forEach(([start,name],g)=>{
@@ -568,9 +709,189 @@ function glossary(){
  overlay('<h1>Definitions</h1><dl class="terms">'+Object.keys(definitions).sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'})).map(k=>'<div><dt>'+k.split('|')[0]+'</dt><dd>'+citeResults(prose(definitions[k]))+'</dd></div>').join('')+'</dl>')
 }
 
-function resultsOverlay(){
- if(!results.size)return overlay('<h1>Results</h1><p>See the outline for the argument.</p>')
- overlay('<h1>Results</h1><p class="bintro">In the order of the paper, each followed by an explanation in plain language. Hover over a label for the printed statement; click it to find the statement on the paper.</p><ol class="reslist">'+[...results.values()].map(r=>'<li><div class="rhead">'+resultReference(r.id)+'<span class="mono">p.&nbsp;'+r.page+'</span></div>'+resultText(r.plain)+'</li>').join('')+'</ol>')
+// ───────────────────────────── Dependencies between the results, as a graph
+// Arrows come from the edition: `uses` lists the results a proof or argument cites,
+// `terms` the definitions a statement is phrased in. Layout is computed here: results
+// go in rows below everything they use, and long arrows get their own lane through
+// each row they pass, so none runs behind an unrelated result.
+const order=new Map(edition.results.map((r,i)=>[r.id,i]))
+const bySource=(a,b)=>order.get(a)-order.get(b)
+const listed=(r,key)=>[...new Set(r[key]||[])].filter(id=>results.has(id)&&id!==r.id).sort(bySource)
+const uses=new Map(edition.results.map(r=>[r.id,listed(r,'uses')]))
+const terms=new Map(edition.results.map(r=>[r.id,listed(r,'terms')]))
+const citedBy=(id,map=uses)=>[...map.keys()].filter(k=>map.get(k).includes(id))
+const hasGraph=[...uses.values()].some(u=>u.length)
+const NODE_W=118,NODE_H=54,LANE=10
+let planned=null
+function planGraph(){
+ if(planned)return planned
+ const linked=[...results.keys()].filter(id=>uses.get(id).length||citedBy(id).length)
+ // Definitions nobody's proof cites sit in a row of their own above the rest.
+ const defs=[...results.keys()].filter(id=>!linked.includes(id)&&citedBy(id,terms).some(k=>linked.includes(k)))
+ const rank=new Map(),open=new Set()
+ const depth=id=>{
+  if(rank.has(id))return rank.get(id)
+  open.add(id)
+  const d=Math.max(-1,...uses.get(id).filter(k=>!open.has(k)).map(depth))+1
+  open.delete(id);rank.set(id,d);return d
+ }
+ linked.forEach(depth)
+ // Starting points move down to just above the first result that needs them.
+ for(const id of linked)if(!uses.get(id).length)rank.set(id,Math.max(0,Math.min(...citedBy(id).map(k=>rank.get(k)))-1))
+ const rows=Array.from({length:Math.max(...rank.values())+1},()=>[]),joins=[],edges=[]
+ const add=(id,row)=>{const n={id,row,w:id?NODE_W:LANE,up:[],down:[],x:0,at:0};rows[row].push(n);return n}
+ const nodes=new Map(linked.map(id=>[id,add(id,rank.get(id))]))
+ for(const to of linked)for(const from of uses.get(to)){
+  const a=nodes.get(from),b=nodes.get(to);if(a.row>=b.row)continue
+  const path=[a];for(let r=a.row+1;r<b.row;r++)path.push(add(null,r));path.push(b)
+  for(let i=1;i<path.length;i++){
+   const p=path[i-1],q=path[i],weight=(p.id?1:2)*(q.id?1:2)
+   p.down.push([q,weight]);q.up.push([p,weight]);joins.push([p,q])
+  }
+  edges.push({from,to,path})
+ }
+ const number=()=>rows.forEach(r=>r.forEach((n,i)=>n.at=i))
+ const between=rows.map((_,r)=>joins.filter(([p])=>p.row===r))
+ const crossings=()=>{
+  let c=0
+  for(const js of between)for(let i=0;i<js.length;i++)for(let k=0;k<i;k++)if((js[i][0].at-js[k][0].at)*(js[i][1].at-js[k][1].at)<0)c++
+  return c
+ }
+ // Sort each row by the average place of its neighbours, sweeping down and up from several starts.
+ let best=null,least=Infinity,seed=1
+ const random=()=>(seed=seed*16807%2147483647)/2147483647
+ const keep=()=>{const c=crossings();if(c<least){least=c;best=rows.map(r=>[...r])}}
+ for(let start=0;start<12&&least;start++){
+  if(start)rows.forEach(r=>{for(const n of r)n.key=random();r.sort((a,b)=>a.key-b.key)})
+  number();keep()
+  for(let sweep=0;sweep<14;sweep++){
+   for(const row of sweep%2?[...rows].reverse():rows){
+    for(const n of row){const near=sweep%2?n.down:n.up;n.key=near.length?near.reduce((s,[m])=>s+(m.at+.5)/rows[m.row].length,0)/near.length:(n.at+.5)/row.length}
+    row.sort((a,b)=>a.key-b.key||a.at-b.at);row.forEach((n,i)=>n.at=i)
+   }
+   keep()
+  }
+  // Then swap neighbours wherever that removes a crossing.
+  for(let better=true;better;){
+   better=false
+   for(const row of rows)for(let i=1;i<row.length;i++){
+    const before=crossings();[row[i-1],row[i]]=[row[i],row[i-1]];row[i-1].at=i-1;row[i].at=i
+    if(crossings()<before)better=true
+    else{[row[i-1],row[i]]=[row[i],row[i-1]];row[i-1].at=i-1;row[i].at=i}
+   }
+  }
+  keep()
+ }
+ best.forEach((r,i)=>rows[i]=r);number()
+ // Pull every item toward its neighbours while the row keeps its order and spacing.
+ const settle=(row,want)=>{
+  const offset=[0];for(let i=1;i<row.length;i++)offset[i]=offset[i-1]+(row[i-1].w+row[i].w)/2+12
+  const blocks=[]
+  row.forEach((n,i)=>{
+   let block={sum:want(n)-offset[i],size:1}
+   while(blocks.length&&blocks.at(-1).sum/blocks.at(-1).size>block.sum/block.size){const b=blocks.pop();block={sum:b.sum+block.sum,size:b.size+block.size}}
+   blocks.push(block)
+  })
+  let i=0;for(const b of blocks)for(let k=0;k<b.size;k++,i++)row[i].x=b.sum/b.size+offset[i]
+ }
+ rows.forEach(r=>settle(r,()=>0))
+ for(let pass=0;pass<80;pass++)for(const row of pass%2?[...rows].reverse():rows)settle(row,n=>{
+  const near=[...n.up,...n.down],total=near.reduce((s,[,w])=>s+w,0)
+  return total?near.reduce((s,[m,w])=>s+m.x*w,0)/total:n.x
+ })
+ if(defs.length){
+  const top=defs.map(id=>({id,w:NODE_W,want:(k=>k.reduce((s,n)=>s+n.x,0)/k.length)(citedBy(id,terms).filter(k=>nodes.has(k)).map(k=>nodes.get(k)))})).sort((a,b)=>a.want-b.want)
+  settle(top,n=>n.want);rows.unshift(top);for(const n of top)nodes.set(n.id,n)
+  rows.forEach((r,i)=>r.forEach(n=>n.row=i))
+ }
+ const all=rows.flat(),left=Math.min(...all.map(n=>n.x-n.w/2)),right=Math.max(...all.map(n=>n.x+n.w/2))
+ for(const n of all)n.x-=left
+ return planned={rows,nodes,edges,width:right-left}
+}
+function graphView(){
+ const {rows,width}=planGraph()
+ return '<div class="graph"><div class="gscroll"><div class="gfield" style="min-width:'+Math.ceil(NODE_W+(width-NODE_W)*.95)+'px"><svg aria-hidden="true"></svg>'+
+  rows.flat().filter(n=>n.id).map(({id})=>{
+   const r=results.get(id),kind=/^theorem/i.test(r.label)?' k-theorem':/^(definition|assumption|notation)/i.test(r.label)?' k-definition':''
+   return '<button type="button" class="gnode'+kind+'" data-node="'+id+'" aria-pressed="false"><b>'+r.label+'</b>'+(r.name?'<span>'+prose(r.name)+'</span>':'')+'</button>'
+  }).join('')+'</div></div><aside class="gcard" aria-live="polite" hidden></aside></div>'
+}
+function wireGraph(root){
+ const {rows,nodes,edges,width}=planGraph()
+ const field=root.querySelector('.gfield'),svg=field.querySelector('svg'),card=root.querySelector('.gcard')
+ const boxes=new Map($$('.gnode',field).map(el=>[el.dataset.node,el]))
+ const phrases=[...nodes.keys()].flatMap(to=>terms.get(to).filter(from=>nodes.has(from)&&nodes.get(from).row<nodes.get(to).row).map(from=>({from,to,path:[nodes.get(from),nodes.get(to)]})))
+ const links=[...edges.map(e=>({...e,kind:'proof'})),...phrases.map(e=>({...e,kind:'phrase'}))]
+ for(const link of links){
+  link.g=document.createElementNS('http://www.w3.org/2000/svg','g')
+  link.g.setAttribute('class','glink '+link.kind);link.g.innerHTML='<path/><path class="head"/>'
+  svg.append(link.g)
+ }
+ function draw(){
+  if(!field.isConnected||!field.offsetWidth)return
+  const pitch=Math.max(96,Math.min(124,(innerHeight*.68-NODE_H)/Math.max(1,rows.length-1)))
+  // Spread into spare width, but never so far that arrows turn into long horizontals.
+  // A slight squeeze is better than a scrollbar.
+  const spread=Math.min(1.35,Math.max(.95,(field.offsetWidth-NODE_W)/Math.max(1,width-NODE_W)))
+  const X=n=>NODE_W/2+(n.x-NODE_W/2)*spread,Y=n=>n.row*pitch
+  field.style.height=(rows.length-1)*pitch+NODE_H+'px'
+  for(const [id,el] of boxes){const n=nodes.get(id);el.style.left=X(n)-NODE_W/2+'px';el.style.top=Y(n)+'px'}
+  for(const {path,g} of links){
+   let x=X(path[0]),y=Y(path[0])+NODE_H,d=`M${x},${y}`
+   path.slice(1).forEach((n,i)=>{
+    const end=i===path.length-2,x2=X(n),y2=Y(n)-(end?2:0),k=(y2-y)/2
+    d+=`C${x},${y+k} ${x2},${y2-k} ${x2},${y2}`;x=x2;y=y2
+    if(!end){y+=NODE_H;d+=`V${y}`}
+   })
+   g.children[0].setAttribute('d',d);g.children[1].setAttribute('d',`M${x-3.5},${y-6}L${x},${y}L${x+3.5},${y-6}`)
+  }
+ }
+ const reach=(id,step)=>{
+  const found=new Set(),todo=[id]
+  while(todo.length)for(const k of step(todo.pop()))if(!found.has(k)){found.add(k);todo.push(k)}
+  return found
+ }
+ let chosen=null
+ function light(id){
+  field.classList.toggle('lit',!!id)
+  const below=id?reach(id,k=>uses.get(k)):new Set(),above=id?reach(id,k=>citedBy(k)):new Set()
+  const near=new Set(id?[...terms.get(id),...citedBy(id,terms)]:[])
+  for(const [k,el] of boxes)for(const [name,on] of [['self',k===id],['below',below.has(k)],['above',above.has(k)],['near',near.has(k)]])el.classList.toggle(name,on)
+  for(const {from,to,kind,g} of links){
+   g.classList.toggle('below',kind==='proof'&&below.has(from)&&(to===id||below.has(to)))
+   g.classList.toggle('above',kind==='proof'&&above.has(to)&&(from===id||above.has(from)))
+   g.classList.toggle('on',kind==='phrase'&&(from===id||to===id))
+  }
+ }
+ const row=(name,ids)=>ids.length?'<dt>'+name+'</dt><dd>'+ids.map(k=>boxes.has(k)?'<button type="button" class="gjump" data-node="'+k+'">'+results.get(k).label+'</button>':resultReference(k)).join('')+'</dd>':''
+ function choose(id){
+  chosen=id
+  for(const [k,el] of boxes)el.setAttribute('aria-pressed',String(k===id))
+  light(id);card.hidden=!id
+  if(!id)return
+  const r=results.get(id)
+  card.innerHTML='<div class="rhead">'+resultReference(id)+'<span class="mono">p.&nbsp;'+r.page+'</span></div>'+resultText(r.plain)+
+   '<dl>'+row('Rests on',uses.get(id))+row('Used for',citedBy(id))+row('Stated in terms of',terms.get(id))+row('Used in the statements of',citedBy(id,terms))+'</dl>'
+ }
+ for(const [id,el] of boxes){
+  el.onpointerenter=e=>{if(e.pointerType!=='touch')light(id)}
+  el.onpointerleave=el.onblur=()=>light(chosen)
+  el.onfocus=()=>{if(el.matches(':focus-visible'))light(id)}
+ }
+ root.onclick=e=>{
+  const b=e.target.closest('[data-node]')
+  if(b){
+   const id=b.dataset.node,jump=b.matches('.gjump')
+   choose(!jump&&id===chosen?null:id)
+   if(jump){boxes.get(id).focus({preventScroll:true});boxes.get(id).scrollIntoView({block:'nearest',inline:'center',behavior:reduce?'auto':'smooth'})}
+  }else if(e.target.closest('.gscroll'))choose(null)
+ }
+ draw();new ResizeObserver(draw).observe(field.parentElement)
+}
+
+function dependenciesOverlay(){
+ overlay('<h1>Dependencies</h1>'+graphView())
+ wireGraph($('#sheet .graph'))
 }
 
 function bibliographyOverlay(id){
@@ -583,6 +904,8 @@ function tipBib(el){const id=+el.dataset.bib,b=bibliography[id];$('#tip').innerH
 // ───────────────────────────── Boot
 function boot(){
  history.scrollRestoration='manual'
+ // The original fills the window; this is the way back.
+ const leave=document.createElement('button');leave.id='leave';leave.type='button';leave.hidden=true;leave.textContent='Close';leave.onclick=()=>toggleOriginal(false);document.body.append(leave)
  buildPaper();buildCover()
  for(let i=1;i<chapters.length;i++)buildScene(i)
  buildSpine()
@@ -591,6 +914,7 @@ function boot(){
  idx=start;scenes[start].hidden=false;document.body.classList.toggle('cover',!start);seen.add(start)
  requestAnimationFrame(()=>{layoutPaper();figures[start].resize();if(start)figures[start].activate();aim(true);holdThread(250);refreshSpine()})
  document.addEventListener('click',e=>{
+  const ask=e.target.closest('.ask');if(ask)return toggleAside(ask)
   const to=e.target.closest('[data-to]')
   if(to&&!e.metaKey&&!e.ctrlKey){
    e.preventDefault()
@@ -633,18 +957,20 @@ function boot(){
  let touchY=null
  $('#stage').addEventListener('touchstart',e=>{if(!idx)touchY=e.touches[0].clientY},{passive:true})
  $('#stage').addEventListener('touchmove',e=>{if(idx||touchY==null)return;const y=e.touches[0].clientY;setCover(coverGoal+(touchY-y)/500);touchY=y},{passive:true})
- $('#b-outline').onclick=outline;$('#b-terms').onclick=glossary;$('#b-results').onclick=resultsOverlay;$('#b-refs').onclick=()=>bibliographyOverlay();$('#b-original').onclick=()=>{if(idx)toggleOriginal()}
+ $('#b-terms').onclick=glossary;$('#b-deps').hidden=!hasGraph;$('#b-deps').onclick=dependenciesOverlay;$('#b-refs').onclick=()=>bibliographyOverlay();$('#b-original').onclick=()=>toggleOriginal()
  addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,textarea'))return
   const k=e.key
-  if(!$('#overlay').hidden)return
+  if(!$('#overlay').hidden&&!panelFade)return
+  // A key held down also waits for each scene to arrive.
+  if(e.repeat&&performance.now()<Math.max(switched+HOLD,tie.hold+DRAW)&&/^(Arrow|Page| $)/.test(k)){e.preventDefault();return}
   if(k==='Escape'){if(document.body.classList.contains('xray'))toggleOriginal(false);else{hidePeek();clearTip();hideSecond();aim()}return}
   if(['ArrowRight','ArrowDown','PageDown',' '].includes(k)){if(k===' '&&e.target.matches('button'))return;e.preventDefault();next()}
   else if(['ArrowLeft','ArrowUp','PageUp'].includes(k)){e.preventDefault();prev()}
-  else if(k==='o'||k==='O'){if(idx)toggleOriginal()}
+  else if(k==='o'||k==='O')toggleOriginal()
   else if(k==='g'||k==='m')outline()
   else if(k==='d')glossary()
-  else if(k==='t')resultsOverlay()
+  else if(k==='t'&&hasGraph)dependenciesOverlay()
   else if(k==='b')bibliographyOverlay()
   else if(k==='r'&&idx)figures[idx].activate(true)
   else if(k==='Home')go(0)
@@ -660,7 +986,7 @@ function boot(){
  let last=performance.now()
  const loop=now=>{
   const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now
-  if($('#overlay').hidden&&!scenes[idx].classList.contains('textonly'))figures[idx].paint(now)
+  if(($('#overlay').hidden||panelFade)&&!scenes[idx].classList.contains('textonly'))figures[idx].paint(now)
   moveDesk(now,dt)
   requestAnimationFrame(loop)
  }

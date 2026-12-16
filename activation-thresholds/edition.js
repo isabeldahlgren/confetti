@@ -14,20 +14,22 @@ const edition = {
     "context": "Different weights can give the same polynomial, so some of that freedom is lost. How much survives?",
     "answer": "When the input and hidden widths exceed one, every sufficiently high power loses only the unavoidable part. At equal widths, squaring already does.",
     "display": "\\dim\\mathcal V_{\\mathbf d,r}=\\mathrm{edim}\\,\\mathcal V_{\\mathbf d,r}",
+    "abstract": "We study the expressive power of deep polynomial neural networks through the geometry of their neurovariety. We introduce the notion of the activation degree threshold of a network architecture to express when the dimension of the neurovariety achieves its theoretical maximum. We prove the existence of the activation degree threshold for all polynomial neural networks without width-one bottlenecks and demonstrate a universal upper bound that is quadratic in the width of largest size. In doing so, we prove the high activation degree conjecture of Kileel, Trager, and Bruna. Certain structured architectures have exceptional activation degree thresholds, making them especially expressive in the sense of their neurovariety dimension. In this direction, we prove that polynomial neural networks with equi-width architectures are maximally expressive by showing their activation degree threshold is one.",
     "story": [
       {
         "title": "Which degrees waste no freedom?",
-        "text": "The functions of a network with activation $\\sigma(z)=z^r$ trace out a variety whose dimension counts the degrees of freedom. With widths $(3,2,1)$ and output weights one, the function is $F=\\ell_1^r+\\ell_2^r$ for two linear forms in three inputs. The bowl is its graph over the values of the forms. At $r=2$ the pair can turn and $F$ stays the same. This freedom is wasted: the dimension is five instead of six.",
-        "cue": "Scroll to raise the degree"
+        "text": "A network with activation $\\sigma(z)=z^r$, widths $(3,2,1)$ and output weights one computes $F=\\ell_1^r+\\ell_2^r$ for two linear forms in three inputs. The bowl is the graph of $F$ over their values. At $r=2$ the pair can turn and $F$ stays the same, so the functions fill only five of six possible dimensions.",
+        "cue": "Scroll to raise the degree, or move over the bowl to turn the weights"
       },
       {
         "title": "Now raise the degree.",
-        "text": "At $r=4$ the bowl bulges toward four corners, and they turn with the weights, away from the grey outline of the original. The function changes, so the dimension reaches six. What remains are the symmetries of every such network: hidden units can be reordered and rescaled <span class=\"nw\">(Lemma 4)</span>. A quarter turn is one of these. The last degree that falls short is the activation degree threshold, which is two for these widths <span class=\"nw\">(Example 11)</span>.",
-        "cue": "Keep scrolling"
+        "text": "At $r=4$ the bowl has four corners. They turn with the weights, away from the grey outline, so the function changes and the dimension reaches six. Only the symmetries of every such network remain: reordering and rescaling hidden units <span class=\"nw\">(Lemma 4)</span>. The last degree that falls short, here two, is the activation degree threshold <span class=\"nw\">(Example 11)</span>.",
+        "cue": "Scroll to raise it further"
       },
       {
         "title": "Every high degree is enough.",
-        "text": "If the input and hidden widths exceed one, the dimension is the expected one for all $r>6m^2-6m+1$, where $m:=2\\max_{1\\le i<L}d_i-1$ <span class=\"nw\">(Theorem 18)</span>. Here the bound is $37$, and the figure shows $r=38$. If all widths equal $d>1$ and $L>1$, the dimension is $Ld^2-(L-1)d$ already from $r=2$ <span class=\"nw\">(Theorem 22)</span>. The proof of the first result rests on one fact: high powers of pairwise non-proportional polynomials are linearly independent <span class=\"nw\">(Proposition 16)</span>."
+        "text": "If the input and hidden widths exceed one, no dimension is wasted for any $r>6m^2-6m+1$, where $m:=2\\max_{1\\le i<L}d_i-1$ <span class=\"nw\">(Theorem 18)</span>. For the widths $(3,2,1)$ this bound is $37$, and the figure shows $r=38$.",
+        "cue": "Scroll to begin reading"
       }
     ]
   },

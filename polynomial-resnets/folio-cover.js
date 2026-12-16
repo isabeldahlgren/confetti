@@ -5,55 +5,61 @@
 // k=0 is the plain network: f = a^3 b x^9, so the match is the curve v w^3 = 1.
 // For every k>0 the coefficients k a + k^3 b, 3k^2 ab and 3k a^2 b determine a and b,
 // so the match is the single point (1,1). Scrolling raises k from 0 to 1.
+// The abstract stays in view, word for word as on page 1. The map is Figure 1; its caption has three stages.
+const abstract='We prove identifiability results for constant-width residual networks with polynomial activations and bias terms. For activations of degree at least five with generic coefficients, the fiber over a generic parameter is a singleton. For activations of degree at least three with no linear term after a suitable translation of the input, the generic fiber is given by translating biases and then scaling weights and translated biases by real roots of unity. These results specialize to networks without bias terms. With the same proof technique, we further derive necessary conditions for critical points of the ResNet parametrization, that are central in singular learning theory.'
 const preludeStory=[
- ['Does a network’s function determine its parameters?',String.raw`Each point $(w,v)$ is a plain network with two layers and activation $\sigma(z)=z^3$. It computes $v^3w^9x^9$, so all parameters on the red curve $vw^3=1$ give the same function. This curve is a fiber of the parametrization. Plain networks always have such symmetries: hidden neurons can be permuted and, for monomial activations, rescaled.`],
- ['Now add a skip connection.',String.raw`Each layer becomes $f_l=\sigma(W_lf_{l-1}+b_l)+f_{l-1}$. The next layer can no longer undo a rescaling, because it also receives the unscaled skip $f_{l-1}$. The old fiber is dashed. Its parameters now give different functions.`],
- ['The fiber shrinks to a point.',String.raw`Take a residual network of constant width whose activation is a polynomial of degree at least five with generic coefficients. Then the fiber over a generic parameter is a singleton, at every depth <span class="nw">(Theorem 3.1)</span>. From degree three, if the centered activation has no linear term, at most a sign change per neuron remains <span class="nw">(Theorem 3.2)</span>. The proof compares degrees to recover the last layer, removes it, and repeats. The same argument shows that generic parameters are not critical.`]]
+ ['Does a network’s function determine its parameters?',String.raw`Each point $(w,v)$ is a plain network with two layers and activation $\sigma(z)=z^3$. It computes $v^3w^9x^9$, so all networks on the red curve $vw^3=1$ give the same function. This curve is a fiber of the parametrization.`],
+ ['Now add a skip connection.',String.raw`Each layer becomes $f_l=\sigma(W_lf_{l-1})+f_{l-1}$. The next layer can no longer undo a rescaling, because it also receives the unscaled skip $f_{l-1}$. The networks on the old fiber, now dashed, compute different functions.`],
+ ['The fiber shrinks to a point.',String.raw`Only the network $(1,1)$ still computes its function. For activations of degree at least five with generic coefficients, the fiber over a generic parameter is a point at every depth and width <span class="nw">(Theorem 3.1)</span>.`]]
 const preludeHTML=()=>`<div class="prelude">
- <div class="words">
-  <div class="masthead"><div class="kicker">arXiv:2610.33738</div><h1>Polynomial Residual Networks are Generically Identifiable</h1>
-  <div class="authors">Isabel Dahlgren · Giovanni Luca Marchetti · Kathlén Kohn</div></div>
-  <div class="story">${preludeStory.map(([head,body])=>'<div><h2>'+head+'</h2><p>'+citeResults(prose(body))+'</p></div>').join('')}</div>
-  <figure class="output"><canvas></canvas><figcaption><b></b>Explore the map to try other weights</figcaption></figure>
-  <div class="instruction"></div>
+ <div class="titlepage">
+  <div class="kicker">arXiv:2610.33738</div>
+  <h1>Polynomial Residual Networks are Generically Identifiable</h1>
+  <div class="authors">Isabel Dahlgren · Giovanni Luca Marchetti · Kathlén Kohn</div>
+  <div class="abstract"><h2>Abstract</h2><p>${abstract}</p></div>
  </div>
- <div class="map"><canvas class="relief"></canvas><canvas class="ink" role="img" aria-label="A map of networks with two weights. Without skips, a whole curve of weights computes the same function. With skips, only one point does."></canvas></div>
+ <figure class="plate">
+  <div class="map"><canvas class="relief"></canvas><canvas class="ink" role="img" aria-label="A map of networks with two weights. Without skips, a whole curve of weights computes the same function. With skips, only one point does."></canvas></div>
+  <figcaption>
+   <div class="story">${preludeStory.map(([head,body],i)=>'<div><p><b>Figure 1'+'abc'[i]+'</b> <em>'+head+'</em> '+citeResults(prose(body))+'</p></div>').join('')}</div>
+   <div class="output"><canvas></canvas><span></span></div>
+   <div class="instruction"></div>
+  </figcaption>
+ </figure>
 </div>`
 function fiberCover(section){
  const find=q=>section.querySelector(q)
  const used=new Set();for(const p of section.querySelectorAll('.story p'))defineTerms(p,used)
  const relief=find('.relief'),top=find('.ink'),plot=find('.output canvas'),ctx=top.getContext('2d'),pc=plot.getContext('2d')
- const stories=[...section.querySelectorAll('.story>div')],note=find('.output b'),cue=find('.instruction')
+ const stories=[...section.querySelectorAll('.story>div')],note=find('.output span'),cue=find('.instruction')
  const red='#b32b16',paper='#faf7f0',{exp,sin,abs,max,min,PI}=Math
  const smooth=(a,b,x)=>{const v=max(0,min(1,(x-a)/(b-a)));return v*v*(3-2*v)}
- let W=1,H=1,PW=1,PH=1,scale=100,ox=0,oy=0,phase=.6,last=0,held=null,stray=[0,0],at=[1,1],shown=''
+ let W=1,H=1,PW=1,PH=1,scale=100,ox=0,oy=0,last=0,held=null,stray=[0,0],at=[1,1],shown=''
  const X=w=>ox+w*scale,Y=v=>oy-v*scale
  const relieve=contours(relief)
  const size=(c,g)=>{const d=min(2,devicePixelRatio),w=c.clientWidth,h=c.clientHeight;c.width=max(1,w*d);c.height=max(1,h*d);g?.setTransform(d,0,0,d,0,0);return [w,h]}
  function resize(){
   [W,H]=size(top,ctx);[PW,PH]=size(plot,pc);size(relief)
-  // The network (1,1) sits a little right of the middle, above centre.
-  scale=min(W/4.3,H/4.1);ox=W*.5;oy=H*.53
+  scale=min(W/4.3,H/4.3);ox=W*.5;oy=H*.54
  }
  const f=(x,w,v,k)=>{const u=k*x+(w*x)**3;return k*u+(v*u)**3}
  function paint(now){
   const dt=min(.05,(now-last)/1000);last=now
-  if(!reduce)phase+=dt*.62
   const p=coverP,k=smooth(.12,.5,p),settle=smooth(.62,.85,p),stage=p<.2?0:p<.7?1:2
-  // Left alone, the network wanders along the curve, and comes to rest once only one is left.
-  // `stray` is what is left of the way back after a visit by the pointer; without it the
-  // network sits exactly on the curve.
-  const t=.36*sin(phase)*(1-settle),path=[exp(t),exp(-3*t)],ease=reduce?1:1-exp(-dt/(held?.05:.12))
+  // The red network rests at one place on the curve, away from (1,1), and moves to (1,1) with the
+  // last stage of the scroll. Nothing moves by itself. `stray` is what is left of the way back
+  // after the cursor has left the map.
+  const t=-.2*(1-settle),path=[exp(t),exp(-3*t)],ease=reduce?1:1-exp(-dt/(held?.05:.12))
   if(held){const goal=snapped(held,k);at=at.map((c,i)=>c+(goal[i]-c)*ease);stray=at.map((c,i)=>c-path[i])}
   else{stray=stray.map(c=>abs(c)<1e-3?0:c*(1-ease));at=path.map((c,i)=>c+stray[i])}
   relieve(k,ox,oy,scale)
   ctx.clearRect(0,0,W,H)
-  drawAxes();drawCurve(k,settle);drawDot(now,settle)
+  drawAxes();drawCurve(k,settle);drawDot()
   const same=drawOutput(k)
-  const words=same?'The same function':'A different function'
+  const words=same?'Same function as (1,\u00a01)':'Differs from (1,\u00a01)'
   if(words!==shown){shown=words;note.textContent=words;note.classList.toggle('same',same)}
   stories.forEach((s,i)=>s.classList.toggle('on',i===stage))
-  const say=['Scroll to add the skip','Keep scrolling','Scroll to see why'][stage];if(cue.textContent!==say)cue.textContent=say
+  const say=['Scroll to add the skip, or move over the map','Scroll to see what remains','Scroll to begin reading'][stage];if(cue.textContent!==say)cue.textContent=say
  }
  // A match has no width, so the pointer is drawn onto one that is a few pixels away.
  function snapped([w,v],k){
@@ -80,12 +86,12 @@ function fiberCover(section){
   ctx.restore()
  }
  function disc(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,2*PI);ctx.fillStyle=c;ctx.fill()}
- function drawDot(now,settle){
+ function drawDot(){
   const x=X(at[0]),y=Y(at[1])
-  if(settle>.5&&!reduce)for(const o of [0,.5]){const q=(now/2600+o)%1;ctx.beginPath();ctx.arc(X(1),Y(1),9+q*46,0,2*PI);ctx.strokeStyle=red;ctx.globalAlpha=(1-q)*.55*settle;ctx.lineWidth=1.2;ctx.stroke()}
-  ctx.globalAlpha=1
-  if(held){ctx.beginPath();ctx.arc(X(1),Y(1),5,0,2*PI);ctx.strokeStyle=red;ctx.lineWidth=1.5;ctx.stroke()}
-  disc(x,y,11,paper);disc(x,y,7.5,red)
+  // The network (1,1), whose function is the one to match.
+  disc(X(1),Y(1),6,paper);ctx.beginPath();ctx.arc(X(1),Y(1),5,0,2*PI);ctx.strokeStyle='#17160f';ctx.lineWidth=1.4;ctx.stroke()
+  ctx.font='16px KaTeX_Main,serif';ctx.textAlign='right';ctx.strokeStyle=paper;ctx.lineWidth=6;ctx.strokeText('(1, 1)',X(1)-13,Y(1)+16);ctx.fillStyle='#17160f';ctx.fillText('(1, 1)',X(1)-13,Y(1)+16);ctx.textAlign='left'
+  disc(x,y,9,paper);disc(x,y,6,red)
  }
  // The function of the moving network in red, over the one to match in grey.
  function drawOutput(k){
@@ -98,9 +104,9 @@ function fiberCover(section){
   return matches(at,k)
  }
  const hold=e=>{const b=top.getBoundingClientRect();held=[(e.clientX-b.left-ox)/scale,(oy-e.clientY+b.top)/scale]}
- top.onpointermove=e=>{if(e.pointerType!=='touch'||e.buttons)hold(e)}
- top.onpointerdown=hold
- top.onpointerleave=top.onpointerup=top.onpointercancel=e=>{if(e.type!=='pointerup'||e.pointerType==='touch')held=null}
+ // The red network follows the cursor, or a finger while it is down, and goes back when it leaves.
+ top.onpointerdown=top.onpointermove=hold
+ top.onpointerleave=top.onpointercancel=()=>{held=null}
  return {paint,resize,activate(){},state:()=>({key:'cover'}),angle:()=>.7}
 }
 // Contour lines of the distance between functions, drawn per pixel.

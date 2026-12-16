@@ -46,21 +46,21 @@ const figuresByKey = Object.create(null)
   // ───────────── Prelude: the graph of F = |ℓ₁|^r + |ℓ₂|^r over the plane of the two forms, cut off at F = 1
   // For even r this is the network of widths (3,2,1) with output weights one. Turning the pair (ℓ₁,ℓ₂)
   // preserves F for every angle at r = 2, and for every other r > 2 only by quarter turns, which reorder the
-  // units and change a sign. Scrolling takes r from 2 to 4 and then to 38, the first degree covered by Theorem 18.
+  // units and change a sign. Scrolling turns the pair, takes r from 2 to 4, turns the pair back, and takes r to 38, the
+  // first degree covered by Theorem 18. One thing moves at a time, and nothing moves by itself.
   figuresByKey.cover=(section,reduce)=>{
     const pane=section.querySelector('.engraving'),side=section.querySelector('.output')
-    pane.classList.add('bleed')
-    pane.innerHTML='<canvas role="img" aria-label="The graph of a sum of two powers, drawn as a bowl. At degree two it stays the same when the two linear forms turn. At higher degrees it has four corners that turn with them." style="width:100%;height:100%;min-height:0;cursor:grab;touch-action:pan-y"></canvas>'
-    side.innerHTML='<figcaption style="max-width:none"><b></b><span></span></figcaption>'
-    const canvas=pane.querySelector('canvas'),g=canvas.getContext('2d'),note=side.querySelector('b'),detail=side.querySelector('span')
-    const {PI,sin,cos,abs,max,min,pow,round}=Math,quarter=PI/2,tilt=.66,view=.42,tall=1.02
+    pane.innerHTML='<canvas role="img" aria-label="The graph of a sum of two powers, drawn as a bowl. At degree two it stays the same when the two linear forms turn. At higher degrees it has four corners that turn with them." style="cursor:crosshair;touch-action:pan-y"></canvas>'
+    side.innerHTML='<canvas></canvas><span></span>'
+    const canvas=pane.querySelector('canvas'),g=canvas.getContext('2d'),plot=side.querySelector('canvas'),pc=plot.getContext('2d'),note=side.querySelector('span')
+    const {PI,sin,cos,abs,max,min,pow,round}=Math,quarter=PI/2,turned=.42,tilt=.66,view=.42,tall=1.02
     const smooth=(a,b,x)=>{const v=max(0,min(1,(x-a)/(b-a)));return v*v*(3-2*v)}
-    let W=1,H=1,S=100,ox=0,oy=0,r=2,angle=reduce?.42:0,last=0,drag=null,settled=false,move=null,shown=''
+    let W=1,H=1,PW=1,PH=1,S=100,ox=0,oy=0,r=2,angle=0,last=0,held=null,arm=null,shown=''
     function resize(){
-      const d=min(2,devicePixelRatio);W=canvas.clientWidth;H=canvas.clientHeight
-      canvas.width=max(1,W*d);canvas.height=max(1,H*d);g.setTransform(d,0,0,d,0,0)
-      const wide=innerWidth>900
-      S=min(W/(wide?3.7:3.1),H/2.75);ox=W*(wide?.615:.5);oy=H*.5+S*tall*cos(tilt)/2
+      const d=min(2,devicePixelRatio),fit=(c,x)=>{const w=c.clientWidth,h=c.clientHeight;c.width=max(1,w*d);c.height=max(1,h*d);x.setTransform(d,0,0,d,0,0);return [w,h]}
+      ;[W,H]=fit(canvas,g);[PW,PH]=fit(plot,pc)
+      const narrow=W<500 // Leaves room for the degree beside the bowl.
+      S=min(W/(narrow?4.2:3.1),H/(narrow?2.9:2.7));ox=W*(narrow?.64:.5);oy=H*(narrow?.56:.515)+S*tall*cos(tilt)/2
     }
     // A point with values (p,q) of the turned forms, at height h.
     const place=(p,q,h,a=angle)=>{const t=a+view,x=p*cos(t)-q*sin(t),y=p*sin(t)+q*cos(t);return [ox+S*x,oy-S*(y*sin(tilt)+tall*h*cos(tilt))]}
@@ -82,30 +82,50 @@ const figuresByKey = Object.create(null)
         g.font='14px KaTeX_Main,serif';g.strokeText(n,X+6,Y+6);g.fillText(n,X+6,Y+6)
       }
     }
-    const nearest=a=>round(a/quarter)*quarter
+    // Seen from above: the curve F = 1 of the turned network in red, over the one to match in grey.
+    function drawPlot(){
+      pc.clearRect(0,0,PW,PH);pc.lineJoin='round'
+      const R=min(PW/2,PH/2)/1.3
+      pc.strokeStyle='#17160f22';pc.lineWidth=1;pc.beginPath();pc.moveTo(PW/2-R*1.3,PH/2);pc.lineTo(PW/2+R*1.3,PH/2);pc.moveTo(PW/2,0);pc.lineTo(PW/2,PH);pc.stroke()
+      for(const [a,color,width] of [[0,'#cbbfa9',6],[angle,red,1.6]]){
+        pc.beginPath()
+        for(let i=0;i<=360;i++){const f=i/180*PI,c=cos(f),s=sin(f),q=R*pow(pow(abs(c),r)+pow(abs(s),r),-1/r);pc.lineTo(PW/2+q*cos(f+a),PH/2-q*sin(f+a))}
+        pc.closePath();pc.strokeStyle=color;pc.lineWidth=width;pc.stroke()
+      }
+    }
+    function drawDegree(){
+      const whole=Number.isInteger(r);g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=ink
+      g.font='italic 19px KaTeX_Math,serif';g.fillText('r',16,30);g.font='19px KaTeX_Main,serif';g.fillText('= '+(whole?r:r.toFixed(1)),30,30)
+      if(whole){g.font='13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif';g.fillStyle=muted;g.fillText(`Dimension ${r===2?5:6} of 6`,16,51)}
+    }
+    const nearest=a=>round(a/quarter)*quarter,closest=(a,to)=>a+round((to-a)/(2*PI))*2*PI
     function paint(now,p){
       const dt=min(.05,(now-last)/1000);last=now
-      r=p<=.5?2+2*smooth(.12,.42,p):4*pow(9.5,smooth(.62,.9,p))
-      const settle=p>.66
-      if(drag===null){
-        if(reduce)angle=settle?0:.42
-        else{
-          if(settle!==settled){settled=settle;move=settle?{from:angle,to:nearest(angle),t:0,ms:1.2}:null}
-          // Left alone, the pair makes a quarter turn, rests, and goes on. At the end it comes to rest.
-          if(!move&&!settle)move={from:angle,to:(Math.floor(angle/quarter+1e-6)+1)*quarter,t:0,ms:6}
-          if(move){move.t+=dt;angle=move.t>=move.ms?move.to:move.from+(move.to-move.from)*ease(move.t/move.ms);if(move.t>=move.ms+(settle?0:1.2))move=null}
-        }
+      r=p<=.5?2+2*smooth(.16,.42,p):4*pow(9.5,smooth(.68,.9,p))
+      const rest=turned*(smooth(0,.14,p)-smooth(.52,.66,p))
+      if(held===null&&arm===null)angle=rest
+      else{
+        // On the way to the cursor, or back from it.
+        if(held===null)angle=closest(angle,rest)
+        const goal=held===null?rest:held
+        angle+=(goal-angle)*(reduce?1:1-Math.exp(-dt/(held===null?.14:.06)))
+        if(abs(goal-angle)<1e-3){angle=goal;if(held===null)arm=null}
       }
-      draw()
-      const same=r===2||abs(angle-nearest(angle))<1e-9
-      const degree=Number.isInteger(r)?`Degree ${r}: dimension ${r===2?5:6} of 6`:`Degree ${r.toFixed(1)}`
-      const words=(same?'The same function':'A different function')+'|'+degree+'. Drag the bowl to turn the weights.'
-      if(words!==shown){shown=words;[note.textContent,detail.textContent]=words.split('|');note.classList.toggle('same',same)}
+      draw();drawDegree();drawPlot()
+      const same=r===2||abs(angle-nearest(angle))<1e-9,words=same?'Same function':'Different function'
+      if(words!==shown){shown=words;note.textContent=words;note.classList.toggle('same',same)}
     }
-    // Quarter turns have no width, so a drag that ends up close to one is drawn onto it.
-    canvas.onpointerdown=e=>{drag={x:e.clientX,angle};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'}
-    canvas.onpointermove=e=>{if(!drag)return;const a=drag.angle+(e.clientX-drag.x)/S;angle=abs(a-nearest(a))<.035?nearest(a):a}
-    canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;canvas.style.cursor='grab';move=settled?{from:angle,to:nearest(angle),t:0,ms:1.2}:null}
+    // The red arm nearest to the cursor follows it around the bowl. Quarter turns have no width, so an
+    // arm that ends up close to one is drawn onto it.
+    const follow=e=>{
+      const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left-ox)/S,y=((oy-e.clientY+b.top)/S-tall*cos(tilt))/sin(tilt)
+      if(Math.hypot(x,y)<.2)return
+      const a=Math.atan2(y,x)-view
+      if(held===null)arm=round((angle-a)/quarter)*quarter
+      const to=closest(a+arm,angle);held=abs(to-nearest(to))<.035?nearest(to):to
+    }
+    canvas.onpointerdown=canvas.onpointermove=follow
+    canvas.onpointerleave=canvas.onpointercancel=()=>{held=null}
     return {paint,resize}
   }
 

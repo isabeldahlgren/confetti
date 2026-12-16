@@ -20,7 +20,7 @@ kbd{font:10px/1 var(--mono);border:1px solid currentColor;border-radius:3px;padd
 
 /* ─── top bar */
 #top{grid-column:1/-1;display:flex;align-items:center;gap:1.5em;padding:0 22px;border-bottom:1px solid var(--hair);background:var(--paper);z-index:30;min-width:0}
-.home{flex:none;font:18px/1 var(--sans);color:var(--ink);text-decoration:none;padding:8px;margin:0 -8px 0 -1em}
+.home{flex:none;font:18px/1 var(--sans);color:var(--ink);text-decoration:none;padding:8px;margin:0 -1em 0 -8px}
 .home:hover{color:var(--rubric)}
 .brand{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 #where{color:var(--muted);font-size:.84em;white-space:nowrap;margin-right:auto;padding-left:1.2em;border-left:1px solid var(--hair)}
@@ -362,7 +362,8 @@ ol.steps li{counter-increment:step;position:relative;padding-left:2em;margin:.45
 ol.steps li:before{content:counter(step);position:absolute;left:0;top:-.05em;color:var(--rubric);font-size:1.15em;font-variant-numeric:oldstyle-nums}
 ol.steps .sc{color:var(--ink)}
 
-@media (max-width:480px){#top:has(.home){gap:.8em;padding:0 10px}#top .home{margin-left:-.4em}#top:has(.home) nav{font-size:12px;gap:.62em}}
+@media (max-width:480px){#top:has(.home){gap:.8em;padding:0 10px}#top .home{margin-right:-.4em}#top:has(.home) nav{font-size:12px;gap:.62em}}
+@media (max-width:365px){#top:has(.home) nav{font-size:11px;gap:.3em}}
 
 /* ─── dependencies between the results, as a graph */
 #sheet:has(.graph){max-width:1560px}

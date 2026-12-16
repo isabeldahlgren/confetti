@@ -17,18 +17,18 @@ const edition = {
     "abstract": "We prove Schanuel’s conjecture. If $m$ complex numbers are linearly independent over the rationals, then among these numbers and their exponentials at least $m$ are algebraically independent over $\\mathbb Q$. In particular, $e,\\pi,\\log\\pi,e^\\pi,\\pi^e$ are jointly algebraically independent. We also prove the four exponentials conjecture and its strong form. By a theorem of Macintyre and Wilkie, Schanuel’s conjecture implies that the first-order theory of the real exponential field is decidable. The proof treats $z$ as an integral of $du/u$ along a path from $1$ to $e^z$ and uses arithmetic estimates for periods.",
     "story": [
       {
-        "title": "Are $e$ and $\\pi$ related?",
-        "text": "Both numbers are transcendental, so neither solves a polynomial equation with rational coefficients. Could one such equation still connect the two? Even whether $e+\\pi$ is a fraction was a well-known open question.",
+        "title": "Is $e+\\pi$ irrational?",
+        "text": "Hermite proved in 1873 that $e$ is transcendental, and Lindemann proved the same for $\\pi$ in 1882. Neither number is a root of a nonzero polynomial with rational coefficients. Yet their sum stayed a mystery: for all anyone could prove, $e+\\pi$ might have been a fraction.",
         "cue": "Scroll or swipe to continue"
       },
       {
-        "title": "Write the exponentials below the numbers.",
-        "text": "Take $m$ numbers with no linear relation over the rationals. Then at least $m$ of the $2m$ entries are algebraically independent, so no polynomial equation connects them <span class=\"nw\">(Theorem 1.1)</span>. Here $m=2$, so two of the four entries are independent.",
+        "title": "Count the exponentials too.",
+        "text": "Take $m$ numbers with no linear relation over $\\mathbb Q$, and add their exponentials. Schanuel conjectured that at least $m$ of the $2m$ are algebraically independent: no nonzero polynomial over $\\mathbb Q$ vanishes at them. This paper proves it <span class=\"nw\">(Theorem 1.1)</span>. Try it on $1$ and $i\\pi$.",
         "cue": "Scroll or swipe to continue"
       },
       {
-        "title": "Only $e$ and $\\pi$ are left.",
-        "text": "The entries $1$ and $-1$ are algebraic, so they cannot be among the independent ones. The other two must be. Hence no polynomial equation connects $e$ and $\\pi$, and $e+\\pi$ is irrational. Five well-chosen numbers give the same for $e,\\pi,\\log\\pi,e^\\pi,\\pi^e$ <span class=\"nw\">(Corollary 1.2)</span>.",
+        "title": "And $e+\\pi$ is irrational.",
+        "text": "At least two of $1,i\\pi,e,-1$ are independent. These must be $e$ and $i\\pi$, as $1$ and $-1$ are algebraic. So no polynomial equation over $\\mathbb Q$ links $e$ and $\\pi$, and their sum is irrational. The theorem also yields an algorithm that decides every first-order statement about the reals with $+,\\cdot,<,\\exp$. The proof exploits that a loop around $0$ changes $z$ but not $e^z$.",
         "cue": "Scroll to begin reading"
       }
     ]

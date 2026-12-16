@@ -26,6 +26,9 @@ p{margin:0}
 a{color:var(--rubric);text-underline-offset:.18em}
 h2 a{color:inherit;text-decoration:none}
 h2 a:hover{color:var(--rubric);text-decoration:underline;text-decoration-thickness:1px}
+.make{display:inline-block;font:13px/1.5 var(--sans);color:var(--ink);text-decoration:none;margin-top:12px}
+.make:hover{color:var(--rubric)}
+.credit{color:var(--muted);font:13px/1.5 var(--sans);margin-top:28px}
 a:focus-visible{outline:2px dotted var(--rubric);outline-offset:4px}
 </style>
 </head>
@@ -34,7 +37,7 @@ a:focus-visible{outline:2px dotted var(--rubric);outline-offset:4px}
 <header>
 <h1>Confetti!</h1>
 <p>A folio is a paper together with a sequence of short scenes that explain it. Each scene takes one idea, often with a figure or a small example, and sits beside the passage it comes from. Read a folio to get the gist of a paper, or as a companion while you work through the details.</p>
-<p><a href="make.html">Throw your own</a></p>
+<a class="make" href="make.html">Throw your own →</a>
 </header>
 <ul>
 <li>
@@ -50,6 +53,7 @@ a:focus-visible{outline:2px dotted var(--rubric);outline-offset:4px}
 <p class="source"><a href="https://arxiv.org/abs/2408.04569">arXiv:2408.04569</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </li>
 </ul>
+<p class="credit">The folio format was inspired by <a href="https://thelastboringslide.com">The Last Boring Slide</a>.</p>
 </main>
 </body>
 </html>

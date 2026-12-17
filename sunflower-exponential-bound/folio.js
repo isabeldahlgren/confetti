@@ -37,7 +37,17 @@ const HOLD=reduce?160:1000  // how long each passage holds the paper before you 
 const DRAW=1000             // how long a new red line takes to reach its title
 const FADE=1000             // how long the previous line, pointing up or down, takes to fade away; the new one is drawn after that
 
-const math=(v,display=false)=>katex.renderToString(v,{throwOnError:false,displayMode:display})
+// Let long displays wrap between complete expressions, keeping each part centred.
+function math(v,display=false){
+ const render=tex=>katex.renderToString(tex,{throwOnError:false,displayMode:display})
+ if(!display||v.includes('\\begin{array}'))return render(v)
+ // Prefer explicit TeX spacing. The three longer derivations break before a relation.
+ const spaced=/\\qquad|\\quad\s+/
+ const relation=/(?==I_0\\otimes)|(?=\\le\\ 2T)|(?==\\ O\(kH)/
+ const wide=spaced.test(v),parts=v.split(wide?spaced:relation)
+ if(parts.length===1)return render(v)
+ return '<span class="math-lines'+(wide?'':' relation')+'">'+parts.map(render).join('')+'</span>'
+}
 const prose=s=>s.replace(/\$\$([^$]+)\$\$/g,(_,v)=>'<span class="calc">'+math(v,true)+'</span>').replace(/\$([^$]+)\$([,.?!]?)/g,(_,v,end)=>'<span class="nw">'+math(v)+end+'</span>')
 const fmt=v=>String(+v.toFixed(3)).replace('-','−')
 const figures=[],scenes=[]

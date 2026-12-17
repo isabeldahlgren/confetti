@@ -17,17 +17,17 @@ const edition = {
     "abstract": "We construct a bounded linear operator $T$ on the Hilbert space $\\ell^2$ whose only closed invariant subspaces are $\\{0\\}$ and $\\ell^2$. The operator is a norm limit of operators $\\hat T_n$ on $\\ell^2$ that extend nilpotent operators $T_n$ on finite-dimensional spaces $K_0\\subset K_1\\subset\\cdots$, each with a cyclic vector, where $K_{n+1}$ is an orthogonal sum of copies of $K_n$, and $T_{n+1}$ is a small perturbation of $T_n$ acting in every copy; we prove that no closed invariant subspace exists other than $\\{0\\}$ and $\\ell^2$ by contradiction.",
     "story": [
       {
-        "title": "A chain keeps its tails.",
+        "title": "A chain keeps its tails",
         "text": "Let $S$ be nilpotent with a cyclic vector $e$, so that $e, Se, S^2e,\\dots$ run down a chain to $0$. From any point onward, the chain spans a subspace that $S$ never leaves. Can a bounded operator on Hilbert space, built as a limit of such chains, have no closed invariant subspace but $\\{0\\}$ and the whole space?",
         "cue": "Scroll or swipe to continue"
       },
       {
-        "title": "Couple the copies, barely.",
+        "title": "Weak links join the chains",
         "text": "Take many copies of the space and thread one longer chain through them: down each column of a grid and then, with a tiny weight $\\varepsilon$, on to the top of the next. The new operator $S$ stays close to the old one in every copy. Yet polynomials in $S$ can now carry the first copy to the last, and act almost independently on the two.",
         "cue": "Scroll or swipe to continue"
       },
       {
-        "title": "In the limit, nothing survives.",
+        "title": "Only the trivial subspaces survive",
         "text": "Every finite stage still has its tails. But repeating the step, with perturbations that shrink very fast, gives in the limit an operator $T$ on $\\ell^2$. For all unit vectors $\\xi$ and $\\zeta$, some polynomial $q$ has $\\mathrm{Re}\\,\\langle q(T)\\xi,\\zeta\\rangle>0$, so no closed invariant subspace survives except the two trivial ones <span class=\"nw\">(Theorem 1.1)</span>.",
         "cue": "Scroll to start reading"
       }
@@ -40,26 +40,30 @@ const edition = {
     ],
     [
       1,
-      "The problem"
+      "The theorem"
     ],
     [
       3,
-      "Blocks"
+      "Strategy"
+    ],
+    [
+      4,
+      "Chains"
     ],
     [
       6,
       "The step"
     ],
     [
-      13,
+      12,
       "The tower"
     ],
     [
-      15,
+      14,
       "The contradiction"
     ],
     [
-      19,
+      18,
       "Context"
     ]
   ],
@@ -68,225 +72,221 @@ const edition = {
       "key": "problem",
       "page": 1,
       "from": 320,
-      "to": 447,
-      "label": "The question",
-      "location": "§1 · The problem",
-      "title": "What must every operator leave in place?",
-      "takeaway": "On Hilbert space the question had remained open.",
-      "intro": "A <i>Hilbert space</i> is a complete space with an inner product, such as $\\ell^2$, the square-summable complex sequences. A linear map $T$ on it is <i>bounded</i> if $\\|Tx\\|\\le C\\|x\\|$ for a constant $C$, and the least such $C$ is its norm $\\|T\\|$. A closed subspace $M$ is <i>invariant</i> if $TM\\subseteq M$. The subspaces $\\{0\\}$ and the whole space always are.",
-      "answer": "The <i>invariant subspace problem</i> asks whether every bounded operator on a separable infinite-dimensional complex Hilbert space has another one. For matrices of size at least two the answer is yes, since an eigenvector spans an invariant line. On Banach spaces, which need no inner product, the answer is no: Enflo and Read built operators without invariant subspaces [3, 10, 11], while on the space of Argyros and Haydon every operator has one [1]. Lomonosov's theorem gives one for every non-scalar operator commuting with a nonzero compact operator [6]. On Hilbert space the problem remained open [2, 12].",
+      "to": 501,
+      "label": "The theorem",
+      "location": "§1 · Theorem 1.1",
+      "title": "Does every operator leave something in place?",
+      "takeaway": "On Hilbert space the answer is no.",
+      "intro": "A complex matrix of size at least two has an eigenvector, and the line through it is mapped into itself. In infinite dimensions eigenvectors can be missing. Is there still always some subspace that stays in place?",
+      "answer": "<p>Let $T$ be a bounded operator. A closed subspace $M$ is <i>invariant</i> if $TM\\subseteq M$. The <i>invariant subspace problem</i> asks whether there is always one besides $\\{0\\}$ and the whole space.</p><p>For Banach spaces the answer is no, by examples of Enflo and Read from the 1980s [3, 10, 11]. It depends on the space, since on one found by Argyros and Haydon every operator has an invariant subspace [1]. On Hilbert space, where we can also use orthogonality, the question remained open [2, 12].</p><div class=\"statement\"><p><button class=\"cite lead\" data-result=\"t11\">Theorem 1.1</button> <span class=\"name\">(No nontrivial invariant subspace)</span><b class=\"lead\">.</b> There is a bounded operator $T$ on $\\ell^2$ whose only closed invariant subspaces are $\\{0\\}$ and $\\ell^2$.</p></div><p>Here $\\ell^2$ is the space of square-summable complex sequences. Every separable infinite-dimensional Hilbert space is a copy of it, so the theorem settles the problem.</p>",
+      "layout": "stack",
       "aside": {
-        "after": "On Hilbert space the problem remained open [2, 12].",
-        "ask": "Does the shift on ℓ² have invariant subspaces?",
-        "body": "The shift sends $(a_0,a_1,\\dots)$ to $(0,a_0,a_1,\\dots)$. It has no eigenvector at all. Still, the sequences with $a_0=0$ form a closed subspace that it maps into itself.",
-        "toy": true
+        "after": "the line through it is mapped into itself.",
+        "ask": "Why?",
+        "body": "By the fundamental theorem of algebra, the characteristic polynomial $\\det(A-\\lambda I)$ of a complex matrix $A$ has a root $\\lambda$. Then $A-\\lambda I$ is not invertible, so it sends some $v\\ne0$ to $0$. This means that $Av=\\lambda v$, and so $A$ maps every multiple of $v$ to a multiple of $v$. Since the size is at least two, this line is not the whole space."
       }
     },
     {
-      "key": "theorem",
+      "key": "reachable",
       "page": 1,
-      "from": 477,
+      "from": 506,
       "to": 547,
-      "label": "The theorem",
-      "location": "§1.1 · Theorem 1.1",
-      "title": "An operator that leaves nothing in place",
-      "takeaway": "Some bounded operator on ℓ² has only the trivial invariant subspaces.",
-      "intro": "The paper answers the question in the negative.",
-      "answer": "Here $\\ell^2=\\ell^2(\\mathbb N,\\mathbb C)$, and the operator has $\\|T\\|\\le1$. It is a limit of <i>nilpotent</i> matrices $T_n$, those with a vanishing power, on growing spaces $K_0\\subset K_1\\subset\\cdots$. Each step copies the space many times and perturbs the operator very slightly. Two properties of the step, called <i>Reach</i> and <i>Split</i>, later show that any nonzero vector can be moved by polynomials in $T$ to overlap with any other. The theorem also has a formal proof in Lean.",
-      "layout": "theorem",
-      "result": "t11"
+      "label": "Reachability",
+      "location": "§1.1 · What we must build",
+      "title": "Every vector must reach every other",
+      "takeaway": "No invariant subspace means that polynomials in T carry any vector towards any other.",
+      "intro": "Start from one unit vector $\\xi$ and apply all polynomials in $T$. The closure of the vectors $q(T)\\xi$ is an invariant subspace, and it contains $\\xi$. If only the trivial subspaces are invariant, it must be everything.",
+      "answer": "<p>Conversely, let $M$ be a nontrivial closed invariant subspace. Pick unit vectors $\\xi\\in M$ and $\\zeta\\perp M$. Then $\\langle q(T)\\xi,\\zeta\\rangle=0$ for every polynomial $q$. So for every pair of unit vectors $\\xi,\\zeta$ we need a polynomial $q$ such that</p><div class=\"show\">$$\\mathrm{Re}\\,\\langle q(T)\\xi,\\zeta\\rangle\\gt0.$$</div><p>Familiar operators fail this test. Matrices do, and so do all compact operators. Indeed, Lomonosov proved in 1973 that a non-scalar operator which commutes with a nonzero compact one has a nontrivial invariant subspace [6].</p><p>This rules out the simplest plan. If we take larger and larger matrices, pad them with zeros and pass to a limit in norm, the limit is compact. We shall use matrices too, but repeat each of them in infinitely many copies.</p>",
+      "aside": {
+        "after": "Familiar operators fail this test.",
+        "ask": "Does the shift on ℓ² fail it?",
+        "body": "The shift sends $(a_0,a_1,\\ldots)$ to $(0,a_0,a_1,\\ldots)$. It has no eigenvector at all. Still, the sequences with $a_0=0$ form a closed subspace that it maps into itself, and no polynomial in the shift leads out of it."
+      },
+      "layout": "stack"
+    },
+    {
+      "key": "strategy",
+      "page": 1,
+      "from": 557,
+      "to": 659,
+      "label": "Proof strategy",
+      "location": "§1.2 · Outline",
+      "title": "How to preserve a positive margin",
+      "takeaway": "Finite stages have invariant subspaces, but a quantitative form of reachability survives the limit.",
+      "intro": "We build $T$ as a limit of matrices $T_0,T_1,T_2,\\ldots$ on spaces $K_0\\subset K_1\\subset K_2\\subset\\cdots$ whose dimensions grow. Every matrix has invariant subspaces, so no $T_n$ has the property we want. What can we hope to pass on to the limit?",
+      "answer": "<p>An inequality with room to spare. At stage $n$ we ask for a number $\\mu_n\\gt0$ such that, whenever $v$ and $w$ are visibly present in the right places, some polynomial $A$ in $T_n$ of norm at most $1$ satisfies</p><div class=\"show\">$$\\mathrm{Re}\\,\\langle Av,w\\rangle\\ \\ge\\ \\mu_n.$$</div><p>A small change of the operator cannot destroy this. So once $\\mu_n$ is known, we make all later changes so small that they cannot use it up.</p><p>First we study a single matrix, which will be a chain. Then comes the main step: take many copies of a chain and couple them into one longer chain. The result should stay <i>close</i> to the old operator, <i>reach</i> from the first copy to the last, and let us <i>split</i>, that is, act on these two copies independently. Repeating the step gives $T$.</p><p>At the end we suppose that $T$ has an invariant subspace and take $\\xi$ and $\\zeta$ as before. Reach gives many small moves with the same margin, Split merges them into one, and this is a polynomial that sees the overlap.</p>",
+      "layout": "stack"
     },
     {
       "key": "block",
       "page": 2,
       "from": 77,
-      "to": 144,
-      "label": "Blocks",
+      "to": 142,
+      "label": "Chains",
       "location": "§2 · Fact (B)",
-      "title": "A block is a single chain",
-      "takeaway": "In a block the invariant subspaces are exactly the tails of the chain.",
-      "intro": "The building unit is a <i>block</i> $(K,t)$: a Hilbert space $K$ of finite dimension $d$, an operator $t$ with $t^d=0$, and a <i>cyclic vector</i> $e$, meaning that $e,te,\\dots,t^{d-1}e$ is a basis. The basis need not be orthogonal. So $t$ moves each basis vector one place down a chain, and the last one to $0$.",
-      "answer": "The range of $t^k$ is the tail $\\mathrm{span}\\{t^je : j\\ge k\\}$, and it equals $\\ker t^{d-k}$. Every $v\\ne0$ can be written $t^kp(t)e$ with $p(0)\\ne0$, where $t^ke$ is the first basis vector that $v$ uses. Such a $p(t)$ is $p(0)$ times $1$ minus a nilpotent operator, hence invertible. Writing $\\mathbb C[t]$ for the polynomials in $t$, we get Fact (B): $v$ lies in $\\mathrm{ran}\\,t^m$ exactly when $m\\le k$, and $$\\mathbb C[t]v=\\mathrm{ran}\\,t^k.$$ The higher up a vector starts, the more it generates.",
+      "title": "In a chain, only the tails stay put",
+      "takeaway": "A vector generates everything from its first component on.",
+      "intro": "The building unit is a <i>block</i> $(K,t)$: a Hilbert space $K$ of finite dimension $d$ and an operator $t$ with $t^d=0$ that runs through a whole basis, starting from one vector $e$. For $d=3$ it looks like this:",
+      "formula": "e\\ \\xrightarrow{\\ t\\ }\\ te\\ \\xrightarrow{\\ t\\ }\\ t^2e\\ \\xrightarrow{\\ t\\ }\\ 0",
+      "answer": "<p>The basis need not be orthogonal. The range of $t^k$ is the tail spanned by $t^ke,\\ldots,t^{d-1}e$. It is also the kernel of $t^{d-k}$, because exactly these vectors fall off the end after $d-k$ steps.</p><p>What can we reach from a vector $v\\ne0$? Let $t^ke$ be the first basis vector that occurs in $v$. Then $v=t^kp(t)e$ with $p(0)\\ne0$. Such a $p(t)$ is a nonzero number plus a nilpotent operator, so it is invertible, and its inverse is again a polynomial in $t$. Hence the polynomials in $t$ carry $v$ to the whole tail and to nothing else:</p><div class=\"show\">$$\\mathbb C[t]\\,v=\\mathrm{ran}\\,t^k.$$</div><p>This is Fact (B). So the tails are the only invariant subspaces. <span class=\"key\">A vector that starts high on the chain reaches almost everything.</span> Later we shall arrange that every vector starts high.</p>",
       "aside": {
-        "after": "The higher up a vector starts, the more it generates.",
-        "ask": "What does a single vector generate when d = 3?",
-        "body": "Take $v=te+2t^2e=t(1+2t)e$, so $k=1$. Then $tv=t^2e$, and $v,tv$ span $\\{te,t^2e\\}=\\mathrm{ran}\\,t$. Only the top of the chain, $e$, is out of reach.",
-        "toy": true
-      }
+        "after": "the only invariant subspaces.",
+        "ask": "What does one vector generate for d = 3?",
+        "body": "Take $v=te+2t^2e$, so $k=1$. Then $tv=t^2e$ and $v-2tv=te$. So $v$ generates $te$ and $t^2e$, which is the tail $\\mathrm{ran}\\,t$. Only the top $e$ is out of reach."
+      },
+      "layout": "stack"
     },
     {
       "key": "ball",
       "page": 2,
       "from": 145,
       "to": 255,
-      "label": "The ball",
+      "label": "The price of a move",
       "location": "§2 · Estimates (1)",
-      "title": "The moves we are allowed to make",
-      "takeaway": "Polynomials in t of norm at most one behave stably under small changes of t.",
-      "intro": "Let $I(t):=t^2\\,\\mathbb C[t]$ be the polynomials in $t$ with no constant or linear term, and let $I_1(t)$ be those of operator norm at most $1$. These are the moves used in the final argument. A <i>contraction</i> is an operator of norm at most $1$.",
-      "answer": "Each $A\\in I(t)$ is uniquely $p_A(t)\\,t^2$ with $p_A(z)=\\sum_{i\\lt d-2}c_iz^i$. Measure its coefficients by $\\sum(i+1)|c_i|$, and let $L(t)$ be the larger of $1$ and the maximum of this over $I_1(t)$. The maximum is finite because the ball is compact, but $L(t)$ can be enormous. The point of $L$ is that the same polynomial may now be applied to other contractions $X$ and $Y$: by telescoping $X^k-Y^k$, its values move by at most a multiple $L$ or $2L$ of $\\|X-Y\\|$. These are the estimates (1).",
-      "result": "e1",
-      "layout": "theorem"
-    },
-    {
-      "key": "slots",
-      "page": 2,
-      "from": 256,
-      "to": 315,
-      "label": "Slots",
-      "location": "§2 · Copies of a block",
-      "title": "Many copies, numbered as slots",
-      "takeaway": "The next space is D copies of the old one, and the two end copies play special roles.",
-      "intro": "The next space is the orthogonal sum $K^D$ of $D\\ge3$ copies of $K$. A vector is a list $v=(v_0,\\dots,v_{D-1})$, and the $j$-th position is called <i>slot</i> $j$. Write $[b]_j$ for the vector with $b$ in slot $j$ and zero elsewhere, and $t\\otimes1$ for $t$ acting in every slot.",
-      "answer": "Only the first and last slots will be read off. Set $V^-v:=\\sqrt2\\,v_0$ and $V^+v:=\\sqrt2\\,v_{D-1}$, and let $E_-,E_+$ be the projections onto those two slots. For operators $A_-,A_+$ on $K$, the operator $$A_-\\oplus0\\oplus\\cdots\\oplus0\\oplus A_+$$ applies $A_-$ in the first slot, $A_+$ in the last, and nothing in between. The goal of the next few pages is to build an operator on $K^D$ whose polynomials imitate any such choice."
-    },
-    {
-      "key": "multipliers",
-      "page": 2,
-      "from": 322,
-      "to": 470,
-      "label": "Multipliers",
-      "location": "§3 · Lemma 3.1",
-      "title": "Choose D numbers that cancel to 1",
-      "takeaway": "End values −1 and 1, small values between, and a product equal to 1 up to order d.",
-      "intro": "Each slot will get a number $u_j$ that scales $t$ there. The two ends need opposite signs, the others must be tiny, and yet their combined effect must disappear.",
-      "answer": "For the proof, fix an integer $\\nu\\ge d\\tau^{-d}$. The coefficients of $(1-w)^{-1/\\nu}$ after the first lie in $(0,1/\\nu]$. So the truncation $g$ of $(1-z^2)^{-1/\\nu}$ below degree $d$ has small coefficients and satisfies $(1-z^2)g^\\nu\\equiv1$. Factor $g=\\prod_{i\\lt d}(1-\\lambda_iz)$; small coefficients force $|\\lambda_i|\\le\\tau$. Now take $u_0=-1$, then $\\nu$ copies of each $\\lambda_i$, then $2d-1$ zeros, then $u_{D-1}=1$. The product is $(1+z)(1-z)g^\\nu=(1-z^2)g^\\nu$, and $D=\\nu(d-1)+2d+1$.",
-      "result": "l31",
-      "layout": "theorem",
-      "aside": {
-        "after": "and $D=\\nu(d-1)+2d+1$.",
-        "ask": "What are the multipliers for d = 3 and τ = ½?",
-        "body": "We may take $\\nu=24$. Then $g=1+z^2/24$, so $\\lambda=\\pm i/\\sqrt{24}\\approx\\pm0.204\\,i$. The list is $-1$, then $24$ copies of each, then five zeros, then $1$, so $D=55$.",
-        "toy": true
-      }
+      "title": "Small moves can have huge coefficients",
+      "takeaway": "The constant L(t) says how sensitive the polynomials are to a change of the operator.",
+      "intro": "Which polynomials may we use? We allow $A=p(t)\\,t^2$ with $\\|A\\|\\le1$, and write $I_1(t)$ for the set of these <i>moves</i>. We take $p$ of degree below $d-2$ (or zero), so each move has a unique representation. The factor $t^2$ will be needed for Split. The norm is bounded, but the coefficients need not be small.",
+      "answer": "<p>Take $K=\\mathbb C^3$ with its standard basis, and let $t$ send $e_0$ to $\\omega e_1$ and $e_1$ to $\\omega e_2$, with a tiny weight $\\omega$. Then $t^2$ sends $e_0$ to $\\omega^2e_2$. To obtain a move of norm $1$ we must divide by $\\omega^2$:</p><div class=\"show\">$$A=\\omega^{-2}\\,t^2.$$</div><p>For $\\omega=\\frac1{100}$ the coefficient is already $10\\,000$. If we now replace $t$ by a slightly different operator in this formula, the error is multiplied by such a factor. For each block there is a number $L=L(t)\\ge1$, defined through the largest coefficients of its moves, that controls this. For operators $X$ and $Y$ of norm at most $1$, Estimates (1) give</p><div class=\"show\">$$\\|p(X)X^2-p(Y)Y^2\\|\\ \\le\\ 2L\\,\\|X-Y\\|.$$</div><p>The proof expands $X^k-Y^k$ as a telescoping sum. We have no useful bound for $L$, but it is finite, because the moves form a compact set. That is enough if we keep to an order: <span class=\"key\">first the block, then $L$, and only then the size of the next change.</span></p>",
+      "layout": "stack"
     },
     {
       "key": "step",
       "page": 2,
-      "from": 481,
-      "to": 549,
+      "from": 257,
+      "to": 318,
       "label": "The step",
-      "location": "§3 · Lemma 3.2",
-      "title": "One step, three promises",
-      "takeaway": "A nearby operator on many copies that can reach across and act on each end separately.",
-      "intro": "This lemma does all the work. It turns a block into a much larger one.",
-      "answer": "<i>Stay close</i> (a) lets the operators of successive steps converge. <i>Reach</i> (b) says that if $v$ is visibly present in the first slot and $w$ in the last, then some allowed move $A$ carries $v$ towards $w$, with a margin $\\mu\\gt0$ that does not depend on $v$ or $w$. <i>Split</i> (c) says that two unrelated old moves, one for each end slot, can be performed at once by a single new move, up to an error that $\\tau$ controls. The proof builds $S$ and then checks the three claims in turn.",
-      "result": "l32",
-      "layout": "theorem"
+      "location": "§§2–3 · Lemma 3.2",
+      "title": "Many copies, weakly coupled",
+      "takeaway": "A nearby operator on many copies that reaches across and acts on both ends independently.",
+      "intro": "Now take $D$ copies of $K$. A vector in $K^D$ is a list $v=(v_0,\\ldots,v_{D-1})$, and its places are called <i>slots</i>. Write $t\\otimes1$ for $t$ acting in every slot. Only the two end slots matter in the statement.",
+      "answer": "<div class=\"statement\"><p><button class=\"cite lead\" data-result=\"l32\">Lemma 3.2</button> <span class=\"name\">(The step)</span><b class=\"lead\">.</b> Let $(K,t)$ be a block of dimension $d$, $L=L(t)$, $\\tau\\gt0$ and $\\|t\\|+\\tau\\le1$. Then there are $D\\ge3$, an operator $S$ for which $(K^D,S)$ is again a block, and $\\mu\\gt0$ such that:</p><p>(a) <i>Close.</i> $\\|S-t\\otimes1\\|\\le\\tau$, and so $\\|S\\|\\le1$.</p><p>(b) <i>Reach.</i> If $\\|v\\|,\\|w\\|\\le2$ and $\\sqrt2\\,\\|v_0\\|,\\ \\sqrt2\\,\\|w_{D-1}\\|\\ge\\frac12$, then some $A\\in I_1(S)$ has $\\mathrm{Re}\\,\\langle Av,w\\rangle\\ge\\mu$.</p><p>(c) <i>Split.</i> For all $A_-,A_+\\in I_1(t)$ some $G\\in I_1(S)$ has $$\\|G-(A_-\\oplus0\\oplus\\cdots\\oplus A_+)\\|\\le24L\\tau.$$</p></div><p>The direct sum in (c) applies $A_-$ in the first slot, $A_+$ in the last and $0$ in between.</p><p>Why is this hard? The operator $t\\otimes1$ consists of $D$ separate chains. It never leaves a slot, so it cannot reach, and a polynomial in it does the same in every slot, so it cannot split. A change of size $\\tau$ has to cure both. The next five slides show how.</p>",
+      "layout": "stack"
+    },
+    {
+      "key": "multipliers",
+      "page": 2,
+      "from": 342,
+      "to": 470,
+      "label": "Multipliers",
+      "location": "§3 · Lemma 3.1",
+      "title": "Give the two ends opposite signs",
+      "takeaway": "Signs −1 and 1 at the ends, tiny numbers between, and a product equal to 1 up to order d.",
+      "intro": "Let $x:=t\\otimes1$. To tell the slots apart we add a second operator $y$. In slot $j$ it multiplies $t$ by a number $u_j$, and it also passes a little of each slot on to the next:",
+      "formula": "(yv)_j:=u_j\\,t\\,v_j+\\tau\\,v_{j-1},\\quad v_{-1}:=0",
+      "answer": "<p>The ends need opposite signs. The middle terms ensure that $y^D=0$.</p><div class=\"statement\"><p><button class=\"cite lead\" data-result=\"l31\">Lemma 3.1</button> <span class=\"name\">(Multipliers)</span><b class=\"lead\">.</b> For $d\\ge1$ and $0\\lt\\tau\\le1$ there are $D\\ge2d+1$ and complex numbers with $u_0=-1$, $u_{D-1}=1$ and $|u_j|\\le\\tau$ otherwise, such that</p><div class=\"show\">$$\\prod_{j}(1-u_jz)\\equiv1\\pmod{z^d}.$$</div></div><p><i>Idea of the proof.</i> The ends alone give $(1+z)(1-z)=1-z^2$. Many tiny factors must undo this. Choose an integer $\\nu\\ge d\\tau^{-d}$ and expand the $\\nu$-th root $(1-z^2)^{-1/\\nu}=1+\\frac1\\nu z^2+\\cdots$. All coefficients after the first are at most $1/\\nu$. Cut the series off below degree $d$. Its $\\nu$-th power still undoes $1-z^2$ up to order $d$. Factor it as $\\prod_i(1-\\lambda_iz)$. Since its coefficients are tiny, so are the $\\lambda_i$. Use each of them $\\nu$ times, and fill up with zeros.</p>",
+      "aside": {
+        "after": "and fill up with zeros.",
+        "ask": "What are the numbers for d = 3 and τ = ½?",
+        "body": "Take $\\nu=24$. The series cut off below degree $3$ is $1+z^2/24$, so $\\lambda=\\pm i/\\sqrt{24}\\approx\\pm0.204\\,i$. The list is $-1$, then $24$ copies of each $\\lambda$, then five zeros, then $1$. So $D=55$."
+      },
+      "layout": "stack"
     },
     {
       "key": "shift",
       "page": 2,
-      "from": 556,
-      "to": 633,
-      "label": "The weighted shift",
+      "from": 481,
+      "to": 641,
+      "label": "The twist collapses",
       "location": "§3 · Proof of Lemma 3.2",
-      "title": "A second operator that shifts the slots",
-      "takeaway": "A shift twisted by the multipliers commutes with x and collapses to yᴰ.",
-      "intro": "Take $D$ and $u_j$ from Lemma 3.1, put $Q:=dD$, and let $x:=t\\otimes1$. Next define $y$, which multiplies by $u_jt$ inside slot $j$ and passes a little of slot $j-1$ forward: $$(yv)_j:=u_j\\,t\\,v_j+\\tau v_{j-1},\\qquad v_{-1}:=0.$$",
-      "answer": "Both $xy$ and $yx$ give slot $j$ the value $u_jt^2v_j+\\tau tv_{j-1}$, so $x$ and $y$ commute. Also $x^d=0$. The operator $y-u_ix$ removes the diagonal term in slot $i$, so it pushes vectors supported from slot $i$ onwards one slot further. Applying all $D$ of them empties every slot: $\\prod_i(y-u_ix)=0$. Expanding, the coefficients are those of $\\prod_j(1-u_jz)$, which is $1$ up to order $d$. Since $x^d=0$, only the leading term survives, and therefore $y^D=0$."
+      "title": "The twisted shift vanishes after <i>D</i> steps",
+      "takeaway": "The cancelling multipliers turn a product that vanishes into the single power yᴰ.",
+      "intro": "We begin the proof of Lemma 3.2 with the numbers $u_j$ just found. The operators $x$ and $y$ commute, since both $xy$ and $yx$ put $u_jt^2v_j+\\tau\\,tv_{j-1}$ into slot $j$. Also $x^d=0$, because $t^d=0$.",
+      "answer": "<p><span class=\"key\">Claim: $y^D=0$.</span> To empty slot $i$, first subtract the part that stays there. In slot $j$,</p><div class=\"show\">$$\\big((y-u_ix)v\\big)_j=(u_j-u_i)\\,t\\,v_j+\\tau\\,v_{j-1}.$$</div><p>For $j=i$ the first term is gone. So if the slots before $i$ are empty, then $y-u_ix$ empties slot $i$ as well. Apply these operators for $i=0,1,\\ldots,D-1$ in turn. Then nothing is left, and so</p><div class=\"show\">$$\\begin{aligned}0&=\\prod_{i}(y-u_ix)\\\\&=y^D+f_1\\,x\\,y^{D-1}+f_2\\,x^2y^{D-2}+\\cdots.\\end{aligned}$$</div><p>Here $1+f_1z+f_2z^2+\\cdots$ is the product $\\prod_j(1-u_jz)$. By Lemma 3.1 the coefficients $f_1,\\ldots,f_{d-1}$ vanish. The remaining terms contain $x^d=0$. Only $y^D$ survives, so it is zero.<span class=\"qed\">$\\square$</span></p><p>The commuting operators $x$ and $y$ now give a grid with $d$ rows and $D$ columns.</p>",
+      "layout": "stack"
     },
     {
       "key": "thread",
       "page": 2,
-      "from": 637,
-      "to": 715,
-      "label": "One chain",
+      "from": 643,
+      "toPage": 3,
+      "to": 105,
+      "label": "One long chain",
       "location": "§3 · The operator S",
       "title": "Thread the grid into one chain",
-      "takeaway": "A tiny jump from the foot of each column to the next turns the grid into a single block.",
-      "intro": "Start from $[e]_0$, the cyclic vector in the first slot, and set $g_{ij}:=x^iy^j[e]_0$ for $i\\lt d$ and $j\\lt D$. These $Q=dD$ vectors form a basis of $K^D$: their span contains slot $0$, and applying $y-u_jx$ to slot $j$ produces $\\tau$ times the next slot. Picture them as a grid with $d$ rows and $D$ columns, on which $x$ steps down and $y$ steps right.",
-      "answer": "The operator $x$ alone has $D$ separate chains, one per column. Let $R$ send the foot $g_{d-1,j}$ of a column to the head $g_{0,j+1}$ of the next, and every other $g_{ij}$ to $0$. Then choose $\\varepsilon\\gt0$ with $\\varepsilon\\|R\\|\\le\\tau$ and put $$S:=x+\\varepsilon R.$$ Now $S$ runs through all $Q$ vectors in turn, $S^{i+dj}[e]_0=\\varepsilon^jg_{ij}$, and $S^Q=0$. So $(K^D,S)$ is again a block. Moreover $S^d=\\varepsilon y$: after $d$ steps one has moved exactly one column to the right.",
+      "takeaway": "A tiny jump from the foot of each column to the next head makes a single block.",
+      "intro": "Write $[e]_0$ for $e$ in the first slot. The vectors $g_{ij}:=x^iy^j[e]_0$ with $i\\lt d$ and $j\\lt D$ form a basis. Powers of $x$ fill the first slot, then $y-u_jx$ carries slot $j$ onto the next. Here $d=3$. Each red jump contributes a factor $\\varepsilon$.",
+      "answer": "<p>Let $R$ make the red jumps with weight one and vanish elsewhere. For small enough $\\varepsilon\\gt0$,</p><div class=\"show\">$$S:=x+\\varepsilon R,\\qquad \\|S-x\\|=\\varepsilon\\|R\\|\\le\\tau.$$</div><p>This proves (a). The chain from $g_{00}$ visits all $dD$ basis vectors up to scaling, then stops at zero. Thus $(K^D,S)$ is a block.</p><p>Each run of $d$ steps moves one column right with weight $\\varepsilon$, or gives zero in the last column. Thus</p><div class=\"show\">$$S^d=\\varepsilon y.$$</div><p>Since $S$ approximates $x$ and $S^d=\\varepsilon y$, <span class=\"key\">polynomials in $S$ can imitate both operators.</span></p>",
       "symbols": {
         "R": "Sends the foot of each column to the head of the next.",
         "S": "The new operator x + εR."
-      }
+      },
+      "layout": "stack"
     },
     {
       "key": "reach",
       "page": 3,
-      "from": 108,
-      "to": 230,
+      "from": 107,
+      "to": 228,
       "label": "Reach",
       "location": "§3 · Lemma 3.2 (a), (b)",
-      "title": "From the first slot to the last",
-      "takeaway": "A vector in the first slot starts high on the chain, and the last slot lies at the bottom.",
-      "intro": "Property (a) is immediate: $\\|S-x\\|=\\varepsilon\\|R\\|\\le\\tau$. For Reach, look at $S^{d^2}=\\varepsilon^dy^d$. Its range vanishes in slot $0$, because there $y$ acts as $-t$ and $t^d=0$. It kills slot $D-1$, because there $y$ acts as $t$ with nothing further to shift into.",
-      "answer": "So a $v$ with $v_0\\ne0$ is not in $\\mathrm{ran}\\,S^{d^2}$: it starts within the first $d^2$ places of the chain. Slot $D-1$ lies in $\\ker S^{d^2}=\\mathrm{ran}\\,S^{Q-d^2}$, the last $d^2$ places. By Fact (B), polynomials in $S$ without constant or linear term carry $v$ to anything sufficiently far below, so some $A_0\\in I(S)$ has $A_0v=[w_{D-1}]_{D-1}$, and $\\langle A_0v,w\\rangle=\\|w_{D-1}\\|^2\\gt0$. Hence $\\varphi(v,w):=\\max_{A\\in I_1(S)}\\mathrm{Re}\\,\\langle Av,w\\rangle$ is positive. It is continuous and the pairs in (b) form a compact set, so it has a positive minimum $\\mu$. No formula for $\\mu$ is needed.",
+      "title": "The first slot starts high, the last lies low",
+      "takeaway": "A vector visible in the first slot starts near the top of the chain, and the last slot lies at the bottom.",
+      "intro": "For Reach we locate the two end slots on the chain. The identity $S^d=\\varepsilon y$ gives $S^{d^2}=\\varepsilon^dy^d$. In the first slot $y$ acts as $-t$, so $y^d$ leaves nothing there. In the last slot $y$ acts as $t$, so $y^d$ kills whatever is there.",
+      "answer": "<p>So if $v_0\\ne0$, then $v$ is not in the range of $S^{d^2}$, and it starts within the first $d^2$ places. The last slot lies in $\\ker S^{d^2}$, the last $d^2$ places. Since $D\\ge2d+1$, these are far apart. By Fact (B) some polynomial $A_0$ in $S$, with a factor $S^2$, carries $v$ to the last slot of $w$ alone, and $\\langle A_0v,w\\rangle=\\|w_{D-1}\\|^2\\gt0$.</p><p>Divide $A_0$ by its norm to get a move. The best overlap $\\mathrm{Re}\\,\\langle Av,w\\rangle$ over all $A\\in I_1(S)$ is thus positive. It depends continuously on $v$ and $w$, and the pairs in (b) form a compact set. So it has a positive minimum $\\mu$, which proves (b).</p>",
       "aside": {
-        "after": "No formula for $\\mu$ is needed.",
+        "after": "which proves (b).",
         "ask": "What is μ in the very first step?",
-        "body": "Start from $K=\\mathbb C$ and $t=0$, so $d=1$ and we take $D=3$. Then $S$ sends slot $0$ to $1$ to $2$ with a small weight, and the best move is $S^2$ rescaled to norm $1$, times a phase. It gives $\\mathrm{Re}\\,\\langle Av,w\\rangle=|v_0|\\,|w_2|$. Both factors are at least $1/(2\\sqrt2)$, so $\\mu=1/8$.",
-        "toy": true
-      }
-    },
-    {
-      "key": "sign",
-      "page": 3,
-      "from": 231,
-      "to": 283,
-      "label": "A sign on the ends",
-      "location": "§3 · Lemma 3.2 (c)",
-      "title": "The shift is almost a sign on the two ends",
-      "takeaway": "Two combinations of powers of S act almost like x² on a single end slot.",
-      "intro": "For Split we need polynomials in $S$ that see only one end. Let $\\sigma:=E_+-E_-$, which is $+1$ on the last slot, $-1$ on the first and $0$ between, and let $Z:=x\\sigma$. Then $\\sigma^2\\pm\\sigma=2E_\\pm$, and therefore $Z^2\\pm xZ=2x^2E_\\pm$.",
-      "answer": "Now $y-Z$ only contains the small multipliers and the shift, so $\\|y-Z\\|\\le2\\tau$. Hence $y^2$ is within $6\\tau$ of $Z^2$, and $Sy$ is within $3\\tau$ of $xZ$. The combinations $$W_\\pm:=\\tfrac12\\,(y^2\\pm Sy)$$ are therefore within $\\tfrac92\\tau$ of $x^2E_\\pm$. They are polynomials in $S$, since $y=\\varepsilon^{-1}S^d$: $$W_\\pm=\\tfrac12\\big(\\varepsilon^{-2}S^{2d}\\pm\\varepsilon^{-1}S^{d+1}\\big)\\in I(S).$$ The coefficients are huge, yet the operators are well behaved."
+        "body": "Start from $K=\\mathbb C$ and $t=0$, with $D=3$. Then $S$ leads from slot $0$ to slot $1$ to slot $2$ with a small weight. The best move is $S^2$, rescaled to norm $1$ and times a phase. It gives $\\mathrm{Re}\\,\\langle Av,w\\rangle=|v_0|\\,|w_2|$. Both factors are at least $1/(2\\sqrt2)$, so $\\mu=1/8$."
+      },
+      "layout": "stack"
     },
     {
       "key": "split",
       "page": 3,
-      "from": 285,
+      "from": 230,
       "to": 353,
       "label": "Split",
       "location": "§3 · Lemma 3.2 (c)",
-      "title": "Two moves performed at once",
-      "takeaway": "One polynomial in S imitates two unrelated moves on the two end slots.",
-      "intro": "Take any $A_-,A_+\\in I_1(t)$ and write $p_\\pm$ for their polynomials $p_{A_\\pm}$. The target is $$\\begin{aligned}C&:=A_-\\oplus0\\oplus\\cdots\\oplus0\\oplus A_+\\\\&=\\sum_\\pm p_\\pm(x)\\,x^2E_\\pm.\\end{aligned}$$",
-      "answer": "Replace each $x^2E_\\pm$ by $W_\\pm$ and $p_\\pm(x)$ by $p_\\pm(S)$: $$G_0:=\\sum_\\pm p_\\pm(S)\\,W_\\pm\\in I(S).$$ The estimates (1) apply to the contractions $S$ and $x$, which are $\\tau$ apart, and give $\\|G_0-C\\|\\le12L\\tau$ with $L:=L(t)$. So $G_0$ has norm at most $1+12L\\tau$. Dividing by this number gives $G\\in I_1(S)$ with $\\|G-C\\|\\le24L\\tau$. This finishes Lemma 3.2."
+      "title": "One polynomial can act on one end only",
+      "takeaway": "The signs at the ends let a polynomial in S pick out a single end slot.",
+      "intro": "For Split we are given two moves $A_\\pm=p_\\pm(t)\\,t^2$ on $K$. We want one polynomial in $S$ that nearly applies $A_-$ in the first slot and $A_+$ in the last. Let $E_-$ and $E_+$ be the projections onto these slots. Since $S$ is close to $x$, it is enough to imitate $x^2E_-$ and $x^2E_+$.",
+      "answer": "<p>This is what the signs are for. Let $\\sigma:=E_+-E_-$, which is $-1$ on the first slot, $1$ on the last and $0$ between. Then $\\sigma^2\\pm\\sigma=2E_\\pm$. Now $y$ is nearly $x\\sigma$: they differ only by the tiny multipliers and the weak shift, so $\\|y-x\\sigma\\|\\le2\\tau$. Hence</p><div class=\"show\">$$W_\\pm:=\\tfrac12(y^2\\pm Sy)\\approx x^2E_\\pm,$$</div><p>with an error of at most $\\frac92\\tau$. And $W_\\pm$ is a polynomial in $S$, because $y=\\varepsilon^{-1}S^d$:</p><div class=\"show\">$$W_\\pm=\\tfrac12\\big(\\varepsilon^{-2}S^{2d}\\pm\\varepsilon^{-1}S^{d+1}\\big).$$</div><p>Now combine the two and set $G_0:=p_-(S)W_-+p_+(S)W_+$. By Estimates (1), replacing $S$ by $x$ in $p_\\pm$ costs at most $L\\tau$ each time. In total $G_0$ is within $12L\\tau$ of the operator we want. Its norm may slightly exceed $1$, so divide by $1+12L\\tau$. This at most doubles the error, which gives $24L\\tau$ and completes the proof of Lemma 3.2.<span class=\"qed\">$\\square$</span></p>",
+      "layout": "stack"
     },
     {
       "key": "choose",
       "page": 3,
-      "from": 392,
-      "to": 522,
-      "label": "The tower",
+      "from": 393,
+      "to": 523,
+      "label": "The order of choices",
       "location": "§4 · The construction",
-      "title": "Choose each perturbation after seeing the margins",
-      "takeaway": "Each τ is so small that all later errors together cannot use up an earlier margin.",
-      "intro": "Start with $K_0=\\mathbb C$, $T_0=0$ and $\\tau_0=\\mu_0=1$. Given $(K_n,T_n)$ and the margins $\\mu_0,\\dots,\\mu_n$, first compute $L_n:=L(T_n)$. Then pick $\\tau_{n+1}\\le\\tau_n/2$ so small that $$\\begin{aligned}\\gamma_{n+1}&:=24L_n\\tau_{n+1}\\\\&\\le2^{-n-3}\\min(\\mu_0,\\dots,\\mu_n).\\end{aligned}$$",
-      "answer": "Apply Lemma 3.2 with $\\tau=\\tau_{n+1}$ to get $K_{n+1}=K_n^D$, $T_{n+1}=S$ and a new margin $\\mu_{n+1}$. Since $\\tau_m\\le2^{-m}$, the norms stay below $1$, so the lemma applies again. The number $\\gamma_m$ is the error one Split costs at step $m$, and all the errors after step $n$ add up to little: $$\\sum_{m\\gt n}\\gamma_m\\le\\mu_n/4.$$ This is estimate (2). The order matters: $\\mu_n$ is fixed before any later $\\tau$ is chosen.",
+      "title": "Repeat, and choose each error last",
+      "takeaway": "Each τ is chosen after all earlier margins, so later errors cannot use them up.",
+      "intro": "Start with $K_0=\\mathbb C$, $T_0=0$ and $\\mu_0=1$, and apply Lemma 3.2 again and again. One step turns $(K_n,T_n)$ into a block $(K_{n+1},T_{n+1})$ made of many copies, with a new margin $\\mu_{n+1}$. Only the size $\\tau_{n+1}$ of the change is ours to choose.",
+      "answer": "<p>When we choose it, the block $T_n$, its constant $L_n:=L(T_n)$ and the margins $\\mu_0,\\ldots,\\mu_n$ are all known. Splitting at this step will cost $24L_n\\tau_{n+1}$. So we take $\\tau_{n+1}\\le\\tau_n/2$, starting from $\\tau_0=1$, and so small that</p><div class=\"show\">$$\\gamma_{n+1}:=24L_n\\tau_{n+1}\\le2^{-n-3}\\min_{0\\le j\\le n}\\mu_j.$$</div><p>The norms never exceed $1$, because $\\tau_1+\\tau_2+\\cdots\\le1$. So Lemma 3.2 can always be applied again. And the cost of all splittings after step $n$ is a geometric series:</p><div class=\"show\">$$\\sum_{m\\gt n}\\gamma_m\\ \\le\\ \\frac{\\mu_n}4.$$</div><p>This is Estimate (2). However many steps follow, three quarters of the margin $\\mu_n$ remain.</p>",
       "aside": {
-        "after": "$\\mu_n$ is fixed before any later $\\tau$ is chosen.",
-        "ask": "How fast do the perturbations shrink?",
-        "body": "In the first step $L_0=1$, so $\\tau_1\\le1/192$, and $\\mu_1=1/8$. Now $T_1$ has two tiny weights of size at most $\\tau_1$, so $L_1\\ge192^2$. The next choice must satisfy $\\tau_2\\le1/(128\\cdot24L_1)$, which is below $10^{-8}$.",
-        "toy": true
-      }
+        "after": "three quarters of the margin $\\mu_n$ remain.",
+        "ask": "How small are these numbers?",
+        "body": "In the first step $L_0=1$, so $\\tau_1\\le1/192$, and $\\mu_1=1/8$. The chain $T_1$ has two weights of size at most $\\tau_1$, so $L_1\\ge192^2$, as in the example with $\\omega$. The second choice must satisfy $24L_1\\tau_2\\le1/128$. This puts $\\tau_2$ below $10^{-8}$."
+      },
+      "layout": "stack"
     },
     {
       "key": "limit",
       "page": 3,
-      "from": 529,
+      "from": 530,
       "to": 716,
-      "label": "The limit operator",
+      "label": "The operator T",
       "location": "§4 · (3) and (4)",
-      "title": "Fit all the spaces into ℓ²",
-      "takeaway": "With each space placed in the two end slots of the next, the operators converge in norm.",
-      "intro": "Embed $K_{m-1}$ into $K_m$ by placing a copy of $b$ in both end slots: $b\\mapsto([b]_0+[b]_{D-1})/\\sqrt2$. Then both readings $V^\\pm_m$ of step $m$ return $b$ exactly, and on all of $K_m$ they lose length only on average: $$\\tfrac12\\sum_\\pm\\|V^\\pm_mv\\|^2\\le\\|v\\|^2.$$",
-      "answer": "This is (3). The union of the spaces, completed, is $\\ell^2$. Write $P_m$ for the orthogonal projection onto $K_m$; then $P_m\\xi\\to\\xi$. An operator $A$ on $K_n$ extends to $\\hat A$ on $\\ell^2$ by acting in every copy, and in every copy of copies, without changing its norm. This is not extension by zero, and it respects products. Property (a) gives $\\|\\hat T_{n+1}-\\hat T_n\\|\\le\\tau_{n+1}$, so $T:=\\lim\\hat T_n$ exists, with $\\|T\\|\\le1$ and $\\|T-\\hat T_n\\|\\le2\\tau_{n+1}$. This is (4).",
-      "result": "e4",
-      "layout": "theorem"
+      "title": "Every old vector moves to both ends",
+      "takeaway": "An old vector sits in both end slots of the next space, so it starts high and can be reached.",
+      "intro": "Why do the tails disappear in the limit? The reason is the way in which each space sits inside the next. We place a vector $b$ of $K_n$ in both end slots of $K_{n+1}$:",
+      "formula": "b\\ \\longmapsto\\ \\tfrac1{\\sqrt2}\\,(b,0,\\ldots,0,b)",
+      "answer": "<p>If $b\\ne0$, the copy in the first slot puts it near the top of the new chain. The copy in the last slot lets it be reached. So even the lowest vector of the old chain, which generated only a line, can now be moved to overlap with every other old vector.</p><p>The union of $K_0\\subset K_1\\subset\\cdots$, completed, is a separable infinite-dimensional Hilbert space, so we may call it $\\ell^2$. A matrix $A$ on $K_n$ acts on all of it: let it act in every slot of $K_{n+1}$, in every slot of every slot of $K_{n+2}$, and so on. This gives an operator $\\hat A$ with the same norm. By (a), $\\hat T_{n+1}$ and $\\hat T_n$ differ by at most $\\tau_{n+1}$. So the limit exists:</p><div class=\"show\">$$\\begin{gathered}T:=\\lim_{n\\to\\infty}\\hat T_n,\\\\ \\|T\\|\\le1,\\qquad \\|T-\\hat T_n\\|\\le2\\tau_{n+1}.\\end{gathered}$$</div><p>This is Estimate (4), and $T$ is the operator of Theorem 1.1. Repeating $T_n$ in infinitely many copies avoids the compactness obstruction.</p>",
+      "layout": "stack"
     },
     {
       "key": "setup",
       "page": 4,
       "from": 96,
-      "to": 153,
+      "to": 152,
       "label": "The setup",
       "location": "§5 · Proof of Theorem 1.1",
-      "title": "Suppose a subspace did survive",
-      "takeaway": "It is enough to find one polynomial q with a positive overlap.",
-      "intro": "Let $M$ be a closed invariant subspace other than $\\{0\\}$ and $\\ell^2$. Take unit vectors $\\xi\\in M$ and $\\zeta\\perp M$. Each $q(T)\\xi$ stays in $M$, so $\\langle q(T)\\xi,\\zeta\\rangle=0$ for every polynomial $q$. We shall find a $q$ with $$\\mathrm{Re}\\,\\langle q(T)\\xi,\\zeta\\rangle\\gt0.$$",
-      "answer": "Fix a level $n$ so high that $a:=P_{n-1}\\xi$ and $b:=P_{n-1}\\zeta$ are within $1/8$ of $\\xi$ and $\\zeta$, and let $\\mu:=\\mu_n$. For a much higher level $N$, set $v:=P_N\\xi$ and $w:=P_N\\zeta$. The truncation error $\\delta_N:=\\|\\xi-v\\|+\\|\\zeta-w\\|$ tends to $0$. The plan has three parts: find good moves on many copies of $K_n$ (<i>Fibers</i>), glue them into one move on $K_N$ (<i>Splitting</i>), and turn that move into a polynomial in $T$ (<i>Limit</i>)."
+      "title": "Suppose that a subspace survived",
+      "takeaway": "Reach applies to nearby vectors, but the margin may be smaller than the distance.",
+      "intro": "The operator is built, and it remains to prove the theorem. Let $M$ be a closed invariant subspace of $T$ other than $\\{0\\}$ and $\\ell^2$. Take unit vectors $\\xi\\in M$ and $\\zeta\\perp M$. As we saw, it is enough to find a polynomial $q$ with $\\mathrm{Re}\\,\\langle q(T)\\xi,\\zeta\\rangle\\gt0$.",
+      "answer": "<p>Let $P_m$ be the orthogonal projection onto $K_m$. The spaces fill $\\ell^2$, so for some $n$ the vectors $a:=P_{n-1}\\xi$ and $b:=P_{n-1}\\zeta$ are within $\\frac18$ of $\\xi$ and $\\zeta$. In $K_n$ each of them has the same copy in both end slots, so Reach applies to them. With $\\mu:=\\mu_n$, some move $A$ on $K_n$ has</p><div class=\"show\">$$\\mathrm{Re}\\,\\langle Aa,b\\rangle\\ \\ge\\ \\mu.$$</div><p>Are we done? No. The vector $\\xi$ differs from $a$ by up to $\\frac18$, and $\\mu$ may be far smaller than that, so the error could swallow the gain. A larger $n$ does not help, since it changes $\\mu_n$ as well.</p><p>So we keep $n$ fixed and go to a much higher level $N$. There $v:=P_N\\xi$ and $w:=P_N\\zeta$ are as close to $\\xi$ and $\\zeta$ as we like. The space $K_N$ consists of many copies of $K_n$. <span class=\"key\">In each copy we may choose a different move, made for the part of $v$ and $w$ that we see there.</span></p>",
+      "layout": "stack"
     },
     {
       "key": "fibers",
@@ -295,59 +295,51 @@ const edition = {
       "to": 248,
       "label": "Fibers",
       "location": "§5 · Fibers",
-      "title": "Read the vectors through every branch",
-      "takeaway": "On at least half of all branches, Reach applies with the same margin.",
-      "intro": "Going down from $K_N$ to $K_n$, at each level one reads either the first or the last slot. A string $s$ of $N-n$ signs records the choices, and $V^s:K_N\\to K_n$ is the composite reading. Let $\\mathbb E_s$ be the average over all $2^{N-n}$ strings.",
-      "answer": "By (3), $\\mathbb E_s\\|V^su\\|^2\\le\\|u\\|^2$, and $V^sa=a$. So $\\mathbb E_s\\|V^sv-a\\|^2\\le1/64$, and Chebyshev's inequality shows that $\\|V^sv-a\\|\\ge1/4$ for at most a quarter of the strings. The same holds for $w$ and $b$. On the remaining half, $V^sv$ is close to $a$, which sits in both end slots of $K_n$, so $$\\|V^-_nV^sv\\|\\ge\\tfrac78-\\tfrac{\\sqrt2}4\\gt\\tfrac12,$$ and likewise for $w$ with $V^+_n$. Reach then gives $A_s\\in I_1(T_n)$ with $\\mathrm{Re}\\,\\langle A_sV^sv,V^sw\\rangle\\ge\\mu$. Put $A_s=0$ otherwise. The average $C:=\\mathbb E_s(V^s)^*A_sV^s$ satisfies $\\mathrm{Re}\\,\\langle Cv,w\\rangle\\ge\\mu/2$."
+      "title": "At least half the branches satisfy Reach",
+      "takeaway": "An average over branches keeps at least half of the margin μ.",
+      "intro": "To descend from $K_N$ to $K_n$, take the first or last slot at each level and multiply by $\\sqrt2$. The choices form a string $s$ of $N-n$ signs, which we call a branch. Write $V^sv\\in K_n$ for what we read along it.",
+      "answer": "<p>An old vector has the same copy in both end slots, so $V^sa=a$ on every branch. For other vectors, the mean over all branches satisfies $\\mathbb E_s\\|V^su\\|^2\\le\\|u\\|^2$, which follows from Estimate (3). Apply this to $u=v-a$, which has norm at most $\\frac18$:</p><div class=\"show\">$$\\mathbb E_s\\,\\|V^sv-a\\|^2\\ \\le\\ \\tfrac1{64}.$$</div><p>So $V^sv$ is at distance $\\frac14$ or more from $a$ on at most a quarter of the branches, by Chebyshev’s inequality. The same holds for $w$ and $b$. On the other branches, at least half of them, $V^sv$ and $V^sw$ are so close to $a$ and $b$ that they are visible in both end slots of $K_n$. Then Reach gives a move $A_s$ with</p><div class=\"show\">$$\\mathrm{Re}\\,\\langle A_s\\,V^sv,\\,V^sw\\rangle\\ \\ge\\ \\mu.$$</div><p>On the bad branches put $A_s:=0$. Now average all these moves and let $C:=\\mathbb E_s\\,(V^s)^*A_sV^s$. This operator on $K_N$ satisfies $\\mathrm{Re}\\,\\langle Cv,w\\rangle\\ge\\mu/2$. The margin no longer depends on $N$. But $C$ was put together from many different moves. Is it a polynomial in $T_N$?</p>",
+      "layout": "stack"
     },
     {
       "key": "splitting",
       "page": 4,
-      "from": 249,
+      "from": 250,
       "to": 329,
       "label": "Splitting",
       "location": "§5 · Splitting",
-      "title": "Glue the branches, one level at a time",
-      "takeaway": "Repeated Split turns the average into a single allowed move on the big space.",
-      "intro": "The average $C$ is assembled from separate moves on $2^{N-n}$ branches and need not be a polynomial in $T_N$. The claim is that for any choice of $A_s\\in I_1(T_n)$ there is $A\\in I_1(T_N)$ with $$\\|A-C\\|\\le\\rho_N:=\\sum_{n\\lt m\\le N}\\gamma_m.$$",
-      "answer": "Induct on $N$. For $N=n$ take $A=C$. For $N\\gt n$, sort the strings by their last sign. Since $\\tfrac12(V^\\pm)^*BV^\\pm$ is $B$ acting in one end slot, $C$ has the form $C_-\\oplus0\\oplus\\cdots\\oplus0\\oplus C_+$, where $C_-$ and $C_+$ are averages of the same kind one level down. Replacing them by the moves $A_\\pm$ from the induction costs at most $\\rho_{N-1}$. Split, at the top level, then merges $A_-$ and $A_+$ into one move at a further cost $\\gamma_N$. The binary tree of branches is glued from the leaves to the root."
+      "title": "Split merges the branches level by level",
+      "takeaway": "Repeated use of Split turns the average into a single move on the big space.",
+      "intro": "For $N=n+1$ the factors $\\sqrt2$ cancel the averaging factor $1/2$, so $C=A_-\\oplus0\\oplus\\cdots\\oplus0\\oplus A_+$. Split approximates $C$ by one move. For $N=n+2$, pair the moves by their last sign. Split gives $B_-$ and $B_+$, then $A$.",
+      "answer": "<p>The first two merges cost at most $\\gamma_{n+1}$ <i>together</i> because they act in separate slots. The last merge costs at most $\\gamma_{n+2}$.</p><p><span class=\"key\">Claim: for every $N\\ge n$ there is a move $A\\in I_1(T_N)$ with</span></p><div class=\"show\">$$\\|A-C\\|\\ \\le\\ \\gamma_{n+1}+\\gamma_{n+2}+\\cdots+\\gamma_N.$$</div><p><i>Proof.</i> For $N=n$ take $A:=C$. Otherwise group the branches by their top slot. Then $C=C_-\\oplus0\\oplus\\cdots\\oplus0\\oplus C_+$. By induction the two averages on $K_{N-1}$ are each within $\\gamma_{n+1}+\\cdots+\\gamma_{N-1}$ of a move. The direct sum takes the larger error. Now Split merges the two moves into one, at a further cost of $\\gamma_N$.<span class=\"qed\">$\\square$</span></p><p>By Estimate (2) the sum is at most $\\mu/4$, for every $N$.</p>",
+      "layout": "stack"
     },
     {
       "key": "contradiction",
       "page": 4,
       "from": 331,
-      "to": 413,
+      "to": 415,
       "label": "The contradiction",
       "location": "§5 · Limit",
-      "title": "A polynomial in T sees the overlap",
-      "takeaway": "The overlap stays above μ/4, so no invariant subspace can separate ξ from ζ.",
-      "intro": "Take $A$ from Splitting for the moves found in Fibers. Then $\\mathrm{Re}\\,\\langle Av,w\\rangle\\ge\\mu/2-\\rho_N$. Write $A=p_A(T_N)\\,T_N^2$ and let $q(z):=z^2p_A(z)$, so that $\\hat A=q(\\hat T_N)$.",
-      "answer": "Now replace $\\hat T_N$ by $T$: by (1) and (4), $\\|q(T)-\\hat A\\|\\le4L_N\\tau_{N+1}\\le\\gamma_{N+1}$. Replacing $v,w$ by $\\xi,\\zeta$ costs at most $\\delta_N$. So by (2), $$\\begin{aligned}\\mathrm{Re}\\,\\langle q(T)\\xi,\\zeta\\rangle&\\ge\\frac\\mu2-\\rho_N-\\gamma_{N+1}-\\delta_N\\\\&\\ge\\frac\\mu4-\\delta_N\\gt0\\end{aligned}$$ for large $N$. This contradicts $\\zeta\\perp M$. <span class=\"key\">No closed subspace other than $\\{0\\}$ and $\\ell^2$ is invariant under $T$.</span>"
+      "title": "A polynomial in <i>T</i> sees the overlap",
+      "takeaway": "A quarter of the margin survives, so ξ and ζ cannot be separated by an invariant subspace.",
+      "intro": "We now have a single move $A$ on $K_N$ with $\\mathrm{Re}\\,\\langle Av,w\\rangle\\ge\\mu/2-(\\gamma_{n+1}+\\cdots+\\gamma_N)$. It is a polynomial in $T_N$, say $A=q(T_N)$. It remains to pass from $T_N$ to $T$, and from $v,w$ to $\\xi,\\zeta$.",
+      "answer": "<p>The coefficients of $q$ may be enormous, but $L_N$ controls them, and $\\tau_{N+1}$ was chosen after $L_N$. So Estimates (1) and Estimate (4) give</p><div class=\"show\">$$\\|q(T)-q(\\hat T_N)\\|\\le2L_N\\cdot2\\tau_{N+1}\\le\\gamma_{N+1}.$$</div><p>Replacing $v,w$ by $\\xi,\\zeta$ costs at most $\\delta_N:=\\|\\xi-v\\|+\\|\\zeta-w\\|$, which tends to $0$. All the $\\gamma$’s together are at most $\\mu/4$, so for large $N$</p><div class=\"show\">$$\\mathrm{Re}\\,\\langle q(T)\\xi,\\zeta\\rangle\\ \\ge\\ \\frac\\mu2-\\frac\\mu4-\\delta_N\\ \\gt\\ 0.$$</div><p>But $q(T)\\xi$ lies in $M$ and $\\zeta\\perp M$, so this number is zero. The contradiction proves Theorem 1.1.<span class=\"qed\">$\\square$</span></p><p>To sum up, every finite stage is a chain with tails. Each step places the old vectors at both ends of a longer chain, where one can reach the other with a margin. Split makes this margin available to all vectors of $\\ell^2$, and the order of choices protects it in the limit.</p>",
+      "layout": "stack"
     },
     {
-      "key": "lean",
+      "key": "context",
       "page": 4,
       "from": 451,
-      "to": 633,
-      "label": "Lean",
-      "location": "§6 · Formalization",
-      "title": "What the machine checked",
-      "takeaway": "A Lean 4 proof follows the paper, with one main difference in how T is built.",
-      "intro": "The argument has been formalized in Lean 4 [5] on top of the library Mathlib [7]. It follows the paper item by item: blocks and estimates (1), Lemma 3.1, the three parts of Lemma 3.2, the construction, and the three steps of the proof.",
-      "answer": "The main difference is that the operators $\\hat A$ are not built. There $T$ is the strong limit of $T_n$ extended by zero, meaning that it converges on each vector rather than in norm, and a few estimates are adjusted to match. The authors report that the development has no unproved placeholders (<i>sorry</i>), declares no axioms of its own and uses only Lean's standard three, and that two external checkers accepted the main theorems. The other differences are recorded in a file of the repository."
-    },
-    {
-      "key": "related",
-      "page": 5,
-      "from": 138,
+      "toPage": 5,
       "to": 320,
-      "label": "Related work",
-      "location": "§7 · Related work and AI use",
-      "title": "Where the idea came from",
-      "takeaway": "The paper credits an earlier block construction and states that an AI produced the proof.",
-      "intro": "While working on the proof, on 5 November 2026, Claude read a construction from OpenAI's October 2026 result on hyperinvariant subspaces, as summarized by Xie, and took inspiration from it [9, 13]. Both build an operator from shift-like blocks whose invariant subspaces form a chain.",
-      "answer": "The earlier construction keeps its blocks apart with projections that commute with the operator, which an operator without invariant subspaces cannot have. Here copies are instead coupled by small perturbations, chosen so that polynomials in $T$ still act almost independently on them. In 2023, preprints by Enflo and Neville had announced the opposite conclusion, that invariant subspaces always exist [4, 8]. According to the usage statement, the proof was produced on 14 November 2026 by an internal Claude research model, and Anthropic researchers read and confirmed the argument and worked with Claude on the presentation.",
-      "layout": "finale"
+      "label": "Context",
+      "location": "§§6–7 · Formalization and related work",
+      "title": "The Lean proof and the earlier construction",
+      "takeaway": "The paper reports a Lean 4 proof and credits an earlier block construction.",
+      "intro": "In 2023, Enflo and Neville separately announced the opposite conclusion [4, 8].",
+      "answer": "<p>The paper reports that its proof has been formalized in Lean 4 [5] with the library Mathlib [7]. The formal proof follows the text item by item. The main difference is that $T$ is obtained from the matrices $T_n$ extended by zero, as a limit on each vector and not in norm. According to the paper, nothing is left unproved, only Lean’s three standard axioms are used, and two external checkers accepted the main theorems.</p><p>The construction draws on OpenAI’s October 2026 work on hyperinvariant subspaces, summarized by Xie [9, 13]. There, too, the invariant subspaces of each block form a chain. But the blocks are kept apart by projections that commute with the operator. The range of such a projection is an invariant subspace, so this cannot work here. The new idea is to couple the copies weakly, and still let polynomials act on them almost independently.</p><p>The author of the paper is Claude. Its usage statement says that an internal research model produced the proof on 14 November 2026, and that researchers at Anthropic read and confirmed the argument.</p>",
+      "layout": "stack"
     }
   ],
   "results": [
@@ -468,7 +460,7 @@ const edition = {
   ],
   "definitions": {
     "Hilbert space": "A complete vector space with an inner product.",
-    "bounded operator|bounded": "A linear map that stretches no vector by more than a fixed factor.",
+    "bounded operator|bounded": "A linear map T with ‖Tx‖ ≤ C‖x‖ for some constant C. The least such C is its norm ‖T‖.",
     "contraction|contractions": "An operator of norm at most 1.",
     "invariant subspace|invariant subspaces": "A closed subspace that the operator maps into itself. {0} and the whole space are the trivial ones.",
     "hyperinvariant": "Invariant under every operator that commutes with T.",

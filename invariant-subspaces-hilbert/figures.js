@@ -34,7 +34,15 @@ const figuresByKey = Object.create(null)
     .drawing .rule{fill:none;stroke:#17160f55;stroke-width:.9}.drawing .rule.red{stroke:${red}}
     .drawing .tag{position:absolute;transform:translate(-50%,-50%);line-height:1;white-space:nowrap;font-size:clamp(11px,1.05vw,15px);color:var(--ink)}
     .drawing .tag.red{color:${red}}.drawing .tag.word{font-family:var(--serif,serif);color:var(--muted);font-style:italic}
-    @media (max-width:900px){.drawing .tag{font-size:10.5px}}`
+    @media (max-width:900px){.drawing .tag{font-size:12px}}
+    .drawing.example{max-width:min(450px,46vh);margin-top:.65em}
+    .scene .ask{font-size:.82em;color:#716353;white-space:normal}
+    .scene .answer .statement p+p{margin-top:.25em}
+    .scene .statement .calc{margin:.5em 0}
+    @media(max-width:440px){
+      .scene .statement .calc .katex{font-size:min(1.12em,4.7vw)}
+      .scene .equation .katex{font-size:min(1.2em,5.25vw)}
+    }`
 
   // ───────────── Prelude: three panes beside the abstract, one thought each.
   figuresByKey.cover=(section,reduce)=>{
@@ -254,7 +262,45 @@ const figuresByKey = Object.create(null)
     }}
   }
 
-  // ───────────── Reach: where on the chain v starts and where the last slot lies.
+  // Static diagrams share the reader’s math labels and arrowheads.
+  function diagram(section,height,description,paths,labels){
+    const figure=section.querySelector('.figure')
+    figure.querySelector('canvas').style.display='none'
+    figure.insertAdjacentHTML('beforeend',`<div class="drawing example">
+      <svg viewBox="0 0 450 ${height}" role="img" aria-label="${description}">${paths}</svg>${labels}</div>`)
+  }
+
+  figuresByKey.thread=section=>{
+    const t=tags(450,144)
+    let paths=tip('chain-tip'),labels=t(397,72,'\\cdots')
+    for(let j=0;j<3;j++){
+      const x=45+115*j
+      rows.forEach(i=>{
+        labels+=t(x,18+54*i,`g_{${i}${j}}`)
+        if(i<2)paths+=arrow(x,25+54*i,x,65+54*i,'chain-tip')
+      })
+      const end=x+98
+      paths+=arrow(x+17,126,end,18,'chain-tip','red')
+      labels+=t(x+73,72,'\\varepsilon','red')
+    }
+    diagram(section,144,'First columns for d equal to three. From g00, go down twice, then jump to g01 with weight epsilon. Every three steps advance one column.',paths,labels)
+  }
+
+  figuresByKey.splitting=section=>{
+    const t=tags(450,126)
+    let paths=tip('merge-tip'),labels=t(225,109,'A','red')
+    for(const sign of [-1,1]){
+      const x=225+sign*110,sub=sign<0?'-':'+'
+      labels+=t(x,62,`B_{${sub}}`)
+      for(const side of [-1,1]){
+        labels+=t(x+side*55,15,`A_{${side<0?'-':'+'}\\,${sub}}`)
+        paths+=arrow(x+side*50,24,x+side*11,53,'merge-tip')
+      }
+      paths+=arrow(x-sign*17,68,225+sign*13,104,'merge-tip','red')
+    }
+    diagram(section,126,'Four branch moves are paired by their last sign. Split combines each pair into a move B, then combines the two B moves into A.',paths,labels)
+  }
+
   figuresByKey.reach=(section,reduce)=>{
     const figure=section.querySelector('.figure'),t=tags(520,190),cols=[40,90,140,380,430,480]
     const plate=document.createElement('figure');plate.className='reach'
@@ -263,12 +309,12 @@ const figuresByKey = Object.create(null)
       <path class="rule" d="M30 46v-7h120v7M370 46v-7h120v7"/>
       <clipPath id="reach-reveal"><rect x="94" y="130" width="340" height="60"/></clipPath>
       <path clip-path="url(#reach-reveal)" class="step red" d="M98 152C170 196 350 196 423 137" marker-end="url(#tip-c)"/><circle class="dot red" cx="90" cy="96" r="4.5"/></svg>
-      ${t(90,22,'v\\text{ starts here}')}${t(430,22,'\\text{last slot}')}${t(260,96,'\\cdots')}${t(260,171,'A_0','red')}</div>
-      <figcaption>${prose('The chain, drawn for $d=3$. Each bracket spans $d$ columns, or $d^2$ places. Polynomials in $S$ move only forward, from left to right.')}</figcaption>`
+      ${t(90,22,'v\\text{ starts here}')}${t(430,22,'\\text{Last slot}')}${t(260,96,'\\cdots')}${t(260,171,'A_0','red')}</div>
+      <figcaption>${prose('The chain, drawn for $d=3$. Each bracket spans $d$ columns, or $d^2$ places. A polynomial in $S$ can move a vector forward along the chain.')}</figcaption>`
     figure.querySelector('canvas').style.display='none';figure.append(plate)
     const style=document.createElement('style')
     style.textContent=`.reach{margin:.7em auto .3em;max-width:560px}
-      .reach .drawing{max-width:clamp(340px,57vh,560px)}
+      .reach .drawing{max-width:clamp(340px,52vh,560px)}
       @media(min-width:901px) and (max-width:980px){.reach .drawing{max-width:340px}.reach{margin-block:0}}
       .reach figcaption{display:block;padding:.3em 0 0;font-size:.86em;line-height:1.45;color:#4a463d;text-align:center}`
     section.append(style)

@@ -9,7 +9,7 @@ const edition = {
     "source": "November 24, 2026",
     "page": 1,
     "from": 223.2,
-    "to": 290.0,
+    "to": 290,
     "question": "How many sets before a sunflower must appear?",
     "context": "The classical bound has a factorial in it.",
     "answer": "For a fixed number of petals, exponentially many sets force a sunflower.",
@@ -41,277 +41,398 @@ const edition = {
     ],
     [
       4,
+      "Strategy"
+    ],
+    [
+      5,
       "Prices"
     ],
     [
-      7,
-      "The planar proof"
+      8,
+      "Fixed petals"
     ],
     [
-      11,
-      "Many petals at once"
+      12,
+      "Many petals"
     ],
     [
-      14,
+      18,
       "The bound"
     ]
   ],
   "scenes": [
     {
       "key": "bound",
-      "location": "§1 · Theorem 1.1",
-      "title": "Exponentially many sets force a sunflower",
-      "label": "The theorem",
-      "aside": {
-        "after": "Outside the core their petals are disjoint.",
-        "ask": "See a sunflower",
-        "toy": true,
-        "body": "Take $\\{a,b,c\\}$, $\\{a,d,e\\}$ and $\\{a,f,g\\}$. Every pair meets in exactly $\\{a\\}$. Remove that core and the three petals are $\\{b,c\\}$, $\\{d,e\\}$ and $\\{f,g\\}$."
-      },
-      "takeaway": "The base depends on the number of petals, not on the size of the sets.",
-      "intro": "In 1960 Erdős and Rado asked how large a family of small sets can be before some of its members must overlap in a regular way [11]. The question reaches beyond set theory, to lower bounds for monotone circuits [24] and to fast matrix multiplication [3].</p><p style=\"margin-top:.8em\">An $r$-sunflower consists of $r$ distinct sets, any two of which meet in the same core. Outside the core their petals are disjoint. Let $M_r(k)$ be the largest number of distinct $k$-element sets with no $r$-sunflower among them.",
-      "answer": "<p>For $r\\ge3$ there is a base $B_r$ that depends on the number of petals, but not on $k$ or on the ground set <span class=\"nw\">(Theorem 1.1).</span> Erdős and Rado proved such a bound with an extra factor $k!$. Let us first see where it comes from.</p>",
       "page": 1,
       "from": 335.1,
       "to": 530.2,
+      "label": "The theorem",
+      "location": "§1 · Theorem 1.1",
+      "title": "Exponentially many sets force a sunflower",
+      "takeaway": "The base depends on the number of petals, not on the size of the sets.",
+      "intro": "In 1960 Erdős and Rado asked how many small sets one can have before some of them must overlap in a regular way [11]. Such patterns appear in Razborov’s lower bounds for monotone circuits [24], and the conjecture below rules out one proposed route to fast matrix multiplication [3].<span class=\"gap\"></span>An $r$-sunflower consists of $r$ distinct sets, any two of which meet in the same core. Outside the core, their petals are disjoint.",
+      "formula": "",
+      "answer": "<p>Erdős and Rado conjectured that for a fixed number of petals, exponentially many sets are enough.</p><div class=\"statement\"><p><button class=\"cite lead\" data-result=\"t11\">Theorem 1.1</button> <span class=\"name\">(The sunflower bound)</span><b class=\"lead\">.</b> For each integer $r\\ge3$ there is a constant $B_r$ such that, for every integer $k\\ge1$, any family of more than $B_r^k$ distinct sets of size at most $k$ contains an $r$-sunflower. One may take</p><div class=\"show\">$$\\log_2B_r=CH^4L^{5/2},\\quad H:=\\log_2(2r),\\ \\ L:=\\log_2(2H),$$</div><p>where $C$ is an absolute constant.</p></div><p>So the base depends on the number of petals, but not on the size of the sets, nor on how many elements there are to choose from. What was known before, and what makes this hard?</p>",
       "layout": "stack",
+      "aside": {
+        "after": "Outside the core, their petals are disjoint.",
+        "ask": "See a sunflower",
+        "body": "Take $\\{a,b,c\\}$, $\\{a,d,e\\}$ and $\\{a,f,g\\}$. Every pair meets in exactly $\\{a\\}$. Remove that core and the three petals are $\\{b,c\\}$, $\\{d,e\\}$ and $\\{f,g\\}$."
+      },
       "symbols": {
         "H": "log₂(2r)",
-        "L": "log₂(2H)"
-      },
-      "formula": "M_r(k)\\le B_r^k"
-    },
-    {
-      "key": "classical",
-      "location": "§1 · The classical argument",
-      "title": "Where the factorial comes from",
-      "label": "The factorial",
-      "takeaway": "Deleting one element at a time costs a factor of k, then k − 1, and so on.",
-      "intro": "Take a family with no $r$-sunflower and pick disjoint members until no more fit. There are at most $r-1$ of them, so their union has at most $k(r-1)$ elements, and every member meets it. Fix an element of the union, delete it from the sets that contain it, and repeat with sets of size $k-1$ [11].",
-      "answer": "<p>The factorial makes the base grow with $k$. Later work brought the base down to a power of $\\log k$ [4] and then to order $\\log k$ [22, 7], where this line of attack gets stuck. An exponential is the best we can hope for, since choosing one element from each of $k$ blocks of size $r-1$ gives $(r-1)^k$ sets and no sunflower. The new proof takes another route, which starts from a single column.</p>",
-      "page": 1,
-      "from": 540.7,
-      "to": 714.8,
-      "formula": "M_r(k)\\le k!\\,(r-1)^k",
-      "aside": {
-        "after": "repeat with sets of size $k-1$ [11].",
-        "ask": "How far off is it for pairs?",
-        "toy": true,
-        "body": "For $r=3$ and $k=2$ the bound is $2!\\cdot2^2=8$. A family of pairs is a graph, and a three-petal sunflower in it is either three edges at one vertex or three disjoint edges. Two separate triangles avoid both with six edges, and no graph does better."
+        "L": "log₂(2H)",
+        "C": "An absolute constant"
       }
     },
     {
-      "key": "plan",
-      "location": "§1.1 · Figure 1",
-      "title": "Look at one column at a time",
-      "label": "The plan",
-      "takeaway": "If each column test has a bounded price, the family has exponential size.",
-      "intro": "Suppose that every set takes one element from each of $k$ disjoint classes, so that it becomes a word of length $k$. Write $r$ distinct words as rows. They form a sunflower exactly when each column is constant or has all symbols distinct.</p><p style=\"margin-top:.8em\">Now let $r$ groups each choose one of the $N$ words in a family without a sunflower. Discard the choice if some column repeats a symbol without being constant. Only the $N$ choices of one common word survive. The drawing shows this for $r=3$ and the words $00,01,10,11$.",
-      "answer": "<p>The column tests turn $r$ free choices into one shared choice. If this is worth $\\rho\\log_2N$ and a test costs at most $f$, then $N\\le2^{kf/\\rho}$. Passing from sets to words loses only a factor $e^k$ [3]. So we need a good notion of price, and a test whose cost does not depend on the alphabet.</p>",
+      "key": "classical",
+      "page": 1,
+      "from": 537.1,
+      "to": 714.8,
+      "label": "The factorial",
+      "location": "§1 · The classical argument",
+      "title": "Where the factorial comes from",
+      "takeaway": "Deleting one element at a time costs a factor of k, then k − 1, and so on.",
+      "intro": "Let $M_r(k)$ be the largest number of distinct $k$-element sets with no $r$-sunflower among them. Erdős and Rado proved [11]",
+      "formula": "M_r(k)\\le k!\\,(r-1)^k.",
+      "answer": "<p><i>Proof.</i> Pick pairwise disjoint members of the family until no more fit. Disjoint sets form a sunflower with empty core, so there are at most $r-1$ of them. Their union has at most $k(r-1)$ elements, and every member meets it. Now take all members that contain a given element, and delete this element. What is left is a family of $(k-1)$-sets without an $r$-sunflower. So $M_r(k)\\le k(r-1)\\,M_r(k-1)$, and we iterate.<span class=\"qed\">$\\square$</span></p><p>The factorial makes the base grow with $k$. For fixed $r$, later work brought the base down to a power of $\\log k$ [4] and then to order $\\log k$ [22, 7], but not to a constant.</p><p>Less than an exponential is impossible. Take $k$ disjoint blocks of $r-1$ elements, and all sets that contain one element of each block. There are $(r-1)^k$ of them. In a sunflower, the $r$ choices within a block would be all equal or all distinct. There are not enough elements for distinct choices, so they are equal in every block, and the $r$ sets coincide.</p>",
+      "layout": "stack",
+      "aside": {
+        "after": "and we iterate.<span class=\"qed\">$\\square$</span>",
+        "ask": "How far off is it for pairs?",
+        "body": "For $r=3$ and $k=2$ the bound is $2!\\cdot2^2=8$. A family of pairs is a graph, and a sunflower with three petals is either three edges at one vertex or three disjoint edges. Two separate triangles avoid both with six edges, and no graph does better."
+      }
+    },
+    {
+      "key": "words",
       "page": 2,
-      "from": 350.8,
-      "to": 619.2,
-      "formula": "\\rho\\log_2N\\le kf"
+      "from": 103.7,
+      "to": 337.2,
+      "label": "Columns",
+      "location": "§1.1 · Figure 1",
+      "title": "A sunflower can be read off column by column",
+      "takeaway": "A family without a sunflower has a bad column in every nonconstant choice of r words.",
+      "intro": "The example with the blocks suggests a convenient form. Suppose that the elements are divided into $k$ classes, and that each set takes one element from each class. Then a set is a word of length $k$, and $r$ sets are the rows of a table. Here are two tables with $r=k=3$.",
+      "formula": "\\begin{array}{c|ccc}A_1&a&b&c\\\\A_2&a&d&e\\\\A_3&a&f&g\\end{array}\\qquad\\qquad\\begin{array}{c|ccc}A_1&a&b&c\\\\A_2&a&\\color{#b32b16}d&e\\\\A_3&a&\\color{#b32b16}d&g\\end{array}",
+      "answer": "<p>On the left, the constant column gives the core, and the other two give the petals. On the right, $d$ lies in $A_2$ and $A_3$ but not in $A_1$, which spoils the sunflower. Call a column admissible if its symbols are all equal or all distinct.</p><p><span class=\"key\">So $r$ distinct words form a sunflower exactly when every column is admissible.</span> In a family without a sunflower, any choice of $r$ words that are not all the same has an inadmissible column.</p><p>We lose almost nothing by working with words. Colour the elements at random with $k$ colours. A $k$-element set receives every colour once with probability $k!/k^k\\ge e^{-k}$, so some colouring keeps at least this fraction of the family [3]. This costs a factor $e^k$, which an exponential bound can absorb.</p>",
+      "layout": "stack"
+    },
+    {
+      "key": "plan",
+      "page": 2,
+      "from": 352,
+      "to": 655.8,
+      "label": "Proof strategy",
+      "location": "§1.1 · Outline",
+      "title": "Proof strategy: turn free choices into a shared one",
+      "takeaway": "If each column test has a bounded price, the family has exponential size.",
+      "intro": "Take $N$ words of length $k$ without a sunflower. Let $r$ groups each choose one of them, independently, and discard the choice if some column is inadmissible. Only the $N$ choices in which all groups hold the same word survive. The drawing shows this for $r=3$ and the words $00,01,10,11$. With two symbols, an admissible column of height three is constant.",
+      "formula": "",
+      "answer": "<p>So the column tests turn $r$ free choices into one shared choice. Suppose that we can put a price on this. If sharing costs $\\rho\\log_2N$ more than choosing freely, with $\\rho>0$, and the test of a column costs at most $f$, then the $k$ tests must cover the difference:</p><div class=\"show\">$$\\rho\\log_2N\\le kf,\\qquad\\text{that is,}\\qquad N\\le\\bigl(2^{f/\\rho}\\bigr)^k.$$</div><p>This is the bound we want, provided that $f$ does not depend on the number of symbols. <span class=\"key\">So we need a price with $\\rho>0$, and a column test of bounded cost.</span> The price will come from geometry. The test is the hard part, since even two symbols to be compared may have arbitrarily long names.</p>",
+      "layout": "stack"
     },
     {
       "key": "price",
-      "location": "§2.2 · Equation (2.1)",
-      "title": "The price of a shared label",
+      "page": 5,
+      "from": 457.7,
+      "toPage": 6,
+      "to": 237.9,
       "label": "Prices",
+      "location": "§2.2 · Equation (2.1)",
+      "title": "What does it cost to share a word?",
       "takeaway": "Sharing a label costs a fixed rate per bit, which depends on who shares it.",
-      "intro": "Model a shared choice as a label known at several points, called sites. A label with $L$ values, shared by the sites in $P$, is the tensor $G_P(L):=\\sum_{j=1}^L\\bigotimes_{s\\in P}e_j$. Each site may apply a linear map to its own factor, and nothing else.",
-      "answer": "<p>A spectral point [26] gives every tensor a value that such maps never increase and that multiplies under tensor products. Its logarithm is the price $h$. So a shared label costs a fixed rate $w(P)$ per bit. The rate is zero for a single site and can only grow as sites join. With this, the plan becomes an inequality.</p>",
-      "page": 6,
-      "from": 82.5,
-      "to": 237.6,
+      "intro": "Place the groups at finitely many points, called sites. Each site has a vector space of its own with basis $e_1,e_2,\\ldots$ If the sites in a set $P$ share one of $L$ labels, we describe this by the tensor",
+      "formula": "G_P(L):=\\sum_{j=1}^L\\ \\bigotimes_{s\\in P}e_j.",
+      "answer": "<p>In each term, all sites of $P$ hold the same label $j$. A site may apply linear maps to its own factor. So it can read its label and act on it, but it cannot see what the other sites hold.</p><p>To compare tensors we use a spectral point, a notion due to Strassen [26]. It assigns to each tensor a number $\\varphi\\ge0$ that never increases under such local maps. It multiplies on tensor products and adds on direct sums. The price is $h:=\\log_2\\varphi$.</p><p>Two shared labels are as good as one longer label, since $G_P(L)\\otimes G_P(L^\\prime)=G_P(LL^\\prime)$. So a shared label has a fixed rate $w(P)$ per bit:</p><div class=\"show\">$$h(G_P(L))=w(P)\\log_2L.$$</div><p>The rate is $0$ for a single site and $1$ for the set $S$ of all sites, and it can only grow when sites join. There are many spectral points. Before we choose one, let us see what we need from it.</p>",
+      "layout": "stack",
+      "aside": {
+        "after": "The price is $h:=\\log_2\\varphi$.",
+        "ask": "What is this for two sites?",
+        "body": "If there are only two sites, a tensor is a matrix, and the local maps multiply it from the left and from the right. This never increases the rank, so we may take $\\varphi$ to be the rank. A label shared by both sites is the $L\\times L$ identity matrix. Its rank is $L$, so its price is $\\log_2L$, which is a rate of $1$ per bit."
+      },
       "symbols": {
         "L": "Number of possible labels"
-      },
-      "formula": "h(G_P(L))=w(P)\\log_2L"
+      }
     },
     {
       "key": "comparison",
-      "location": "§2.3 · Proposition 2.1",
-      "title": "The tests pay for the sharing",
-      "label": "The comparison",
-      "takeaway": "The extra price of one shared word is at most the total cost of the tests.",
-      "intro": "Let $S$ be the set of all sites, split into $r$ groups. At first each group $J$ holds its own word from a sunflower-free family $\\mathcal W$. After all the tests, one word is shared by everyone. Linear maps never increase the price, so the tests must have paid for the difference.",
-      "answer": "<p>This is Proposition 2.1. A column is tested by a list of rules such as “if $U$ and $V$ agree, then $W$ agrees with them”, and $c_j$ is the net cost of testing rule $j$. We need a positive surplus $\\rho$, and costs that do not grow with the alphabet. The surplus comes first.</p>",
       "page": 6,
-      "from": 509.9,
-      "to": 704.9,
-      "formula": "\\begin{gathered}\\rho\\log_2|\\mathcal W|\\le k\\sum_jc_j\\\\\\rho:=w(S)-\\sum_Jw(J)\\end{gathered}"
+      "from": 255.4,
+      "toPage": 7,
+      "to": 191.6,
+      "label": "The comparison",
+      "location": "§2.3 · Proposition 2.1",
+      "title": "The tests pay for the agreement",
+      "takeaway": "The extra price of one shared word is at most the total cost of the tests.",
+      "intro": "Now the strategy becomes an inequality. Divide $S$ into $r$ groups, and let each group $J$ share a word of its own. A test of a column uses up a tensor $R$. It returns a fixed nonzero tensor $Q$ if the column is constant, and zero if the column is inadmissible. Its net cost is $h(R)-h(Q)$.",
+      "formula": "",
+      "answer": "<div class=\"statement\"><p><button class=\"cite lead\" data-result=\"p21\">Proposition 2.1</button> <span class=\"name\">(Comparison)</span><b class=\"lead\">.</b> Let $\\mathcal W$ be a nonempty family of words of length $k$ without an $r$-sunflower, and let $\\rho:=w(S)-\\sum_Jw(J)>0$. If each column can be tested at a total net cost of at most $f$, then</p><div class=\"show\">$$\\rho\\log_2|\\mathcal W|\\le kf.$$</div></div><p><i>Proof.</i> Let $N:=|\\mathcal W|$, and let $R$ and $Q$ now stand for all $k$ tests together. Each term of $\\bigotimes_JG_J(N)$ is a choice of one word for each group. If the words are not all the same, some column is inadmissible. Its test returns zero, and this kills the whole term. Only the $N$ repeated words are left, so local maps give</p><div class=\"show\">$$\\bigotimes_JG_J(N)\\otimes R\\ \\longrightarrow\\ G_S(N)\\otimes Q.$$</div><p>The left side costs $\\sum_Jw(J)\\log_2N+h(R)$, and the right side costs $w(S)\\log_2N+h(Q)$, which cannot be more. So $\\rho\\log_2N\\le h(R)-h(Q)\\le kf$.<span class=\"qed\">$\\square$</span></p><p>In practice a column may be tested by several rules, such as “if $U$ and $V$ agree, then $W$ agrees with them”. Then $f$ is the sum of their costs.</p>",
+      "layout": "stack"
     },
     {
       "key": "width",
+      "page": 7,
+      "from": 202,
+      "to": 498.1,
+      "label": "Euclidean prices",
       "location": "§2.4 · Theorem 2.2",
       "title": "Let geometry set the prices",
-      "label": "Euclidean prices",
       "takeaway": "In the plane, a group costs half the perimeter of its convex hull.",
-      "intro": "Sharing with everyone should cost more than sharing within each group. Place the sites in Euclidean space. By a companion paper [19], the rates can then be read off from the mean width $\\delta$ <span class=\"nw\">(Theorem 2.2).</span>",
-      "answer": "<p>In the plane, $\\delta(P)$ is half the perimeter of the convex hull of $P$. So we look for $r$ groups of points whose widths add up to less than the width of the whole. Before we place them, we have to know what makes a test cheap.</p>",
-      "page": 7,
-      "from": 221.9,
-      "to": 434.6,
-      "formula": "w(P)=\\frac{\\delta(P)}{\\delta(S)}",
+      "intro": "We need rates for which the whole costs more than its parts. A companion paper [19] reads such rates off from a placement of the sites in Euclidean space. In the plane, let $\\delta(P)$ be half the perimeter of the convex hull of $P$.",
+      "formula": "",
+      "answer": "<p>In higher dimensions $\\delta$ is the mean width, scaled to give the length of a segment.</p><div class=\"statement\"><p><button class=\"cite lead\" data-result=\"t22\">Theorem 2.2</button> <span class=\"name\">(Euclidean prices)</span><b class=\"lead\">.</b> For any finite set $S$ of distinct points in $\\mathbb R^d$ with $\\delta(S)>0$, there is a spectral point with</p><div class=\"show\">$$w(P)=\\frac{\\delta(P)}{\\delta(S)}\\qquad\\text{for all nonempty }P\\subseteq S.$$</div></div><p>So we look for $r$ groups of points whose widths add up to less than the width of the whole. This alone is easy. But the same placement also decides what the tests cost. When is a test cheap?</p>",
+      "layout": "stack",
       "aside": {
-        "after": "add up to less than the width of the whole.",
-        "ask": "Do the two sides of a square work?",
-        "toy": true,
+        "after": "to less than the width of the whole.",
+        "ask": "Do two sides of a square work?",
         "body": "Put one group on each vertical side of a unit square. The square has half-perimeter $2$ and each side has width $1$, so the rates are $\\tfrac12+\\tfrac12=1$ and nothing is left over. Stretch the square to width $1+\\eta$. The whole now has width $2+\\eta$, and the surplus is $1-\\tfrac2{2+\\eta}>0$."
       }
     },
     {
       "key": "equality",
-      "location": "§3.1 · Theorem 3.1",
-      "title": "Compare long names at a bounded price",
-      "label": "Equality testing",
-      "takeaway": "A positive gap makes the cost independent of the length of the labels.",
-      "intro": "Every test comes down to comparing two symbols. Say the sites of $P$ share a $b$-bit label $x$ and those of $T$ share $y$. An equality filter returns a fixed nonzero tensor if $x=y$, and zero if not. Its cost is governed by the gap",
-      "answer": "<p>If $g>0$, the net cost stays bounded, no matter how long the labels are <span class=\"nw\">(Theorem 3.1).</span> If $g<0$, every bit costs at least $-g$. So we can compare arbitrarily long names, as long as the two groups are wide compared with their union. We first use this to settle the conjecture for fixed $r$, and then prove it.</p>",
-      "page": 8,
-      "from": 130.9,
+      "page": 7,
+      "from": 641.8,
+      "toPage": 8,
       "to": 307.6,
+      "label": "Equality testing",
+      "location": "§3.1 · Theorem 3.1",
+      "title": "Long names can be compared at a bounded price",
+      "takeaway": "A positive gap makes the cost independent of the length of the symbols.",
+      "intro": "Every rule comes down to comparing two symbols. Say that the sites of $P$ share a <span class=\"nw\">$b$-bit</span> symbol $x$, and those of $T$ share $y$. An equality filter returns a fixed nonzero tensor if $x=y$, and zero if not. One would expect its cost to grow with $b$. In fact this depends on the gap",
+      "formula": "g:=w(P)+w(T)-w(P\\cup T).",
+      "answer": "<div class=\"statement\"><p><button class=\"cite lead\" data-result=\"t31\">Theorem 3.1</button> <span class=\"name\">(Equality testing)</span><b class=\"lead\">.</b> Let $P$ and $T$ be disjoint nonempty sets of sites, and $\\ell:=\\log_2(2|P\\cup T|)$. If $g>0$, then for every length $b$ there is an equality filter of net cost at most $C\\ell/g$, where $C$ is an absolute constant. If $g\\le0$, every equality filter has net cost at least $-gb$.</p></div><p>The second part is the comparison again. Start with independent symbols $x$ and $y$, at the price $(w(P)+w(T))b$. The filter leaves one symbol shared by everyone, at the price $w(P\\cup T)b$. If this is more, the filter has to pay for it.</p><p>If it is less, nothing forces the cost to grow, and the first part says that indeed it does not. Before we prove this, let us see that it already settles the conjecture for each fixed $r$. <span class=\"key\">All we need is a placement in which every rule has a positive gap.</span></p>",
+      "layout": "stack",
       "symbols": {
         "g": "Gap between the separate rates and the joint rate",
-        "b": "Length of a label in bits",
-        "ℓ": "log₂(2|K|)"
-      },
-      "formula": "g:=w(P)+w(T)-w(P\\cup T)"
+        "b": "Length of a symbol in bits",
+        "ℓ": "log₂(2|P ∪ T|)"
+      }
     },
     {
       "key": "placement",
-      "location": "§3.2 · The placement",
-      "title": "Two walls and a few points between them",
-      "label": "The placement",
-      "takeaway": "A slightly stretched square already proves the conjecture for each fixed r.",
-      "intro": "Put two groups, the anchors $A$ and $B$, on the sides of a slightly stretched unit square. Every other group is a single point close to $A$, called a satellite. Points have width $0$, so stretching the square by $\\eta$ leaves a surplus.",
-      "answer": "<p>If two groups agree, the whole column has to agree. Anchors that agree copy their symbol to a satellite, which lies on a segment between them. Every other rule compares two symbols with a positive gap. For two satellites and the points of $A$ beside them, this is because the rectangle in the drawing is taller than it is wide.</p><p>With $\\eta$ of order $r^{-2}$, one column costs $O(r^3)$, so $\\log_2|\\mathcal W|=O(r^5k)$. This proves the conjecture for every fixed $r$, once we have the equality filter.</p>",
-      "page": 9,
-      "from": 82.5,
+      "page": 8,
+      "from": 544.9,
+      "toPage": 9,
       "to": 707.6,
-      "formula": "\\rho=1-\\frac2{2+\\eta}=\\frac\\eta{2+\\eta}>0"
+      "label": "The placement",
+      "location": "§3.2 · The placement",
+      "title": "Two walls and points between them",
+      "takeaway": "A slightly stretched square already proves the conjecture for each fixed r.",
+      "intro": "Put two groups, the anchors $A$ and $B$, on opposite sides of a unit square, stretched to width $1+\\eta$. Every other group is one point near $A$, a satellite. Points have width $0$, so the surplus is",
+      "formula": "\\rho=1-\\frac2{2+\\eta}=\\frac\\eta{2+\\eta}>0.",
+      "answer": "<p>If two groups agree, all must agree. Anchors can copy a common symbol to the points between them at a bounded cost <span class=\"nw\">(Lemma 3.2).</span> All other rules compare two symbols. Two satellites that agree are compared with the points of $A$ beside them. These four points span the rectangle on the right, and the gap is $1/\\delta(S)$ times</p><div class=\"show\">$$d+d-(d+t)=d-t=\\tfrac16>0.$$</div><p>For $\\eta=t^2/4$ the other gaps are positive too. In general $t$ is of order $1/r$ and $\\rho$ of order $r^{-2}$. One column costs $O(r^3)$, so $\\log_2|\\mathcal W|=O(r^5k)$. <span class=\"key\">This is the conjecture for fixed $r$, once we have the equality filter.</span></p>",
+      "layout": "stack",
+      "symbols": {
+        "d": "Height difference of two satellites",
+        "t": "Distance of a satellite from A"
+      }
     },
     {
       "key": "broadcast",
-      "location": "§4 · Lemma 4.1",
-      "title": "Send a label and get most of it back",
-      "label": "Broadcasting",
-      "takeaway": "Sites that already agree recover what they know, so only the new sites are charged.",
-      "intro": "To compare labels, sites have to communicate. Say the sites of $P$ share a $b$-bit label, and the sites of $Z$ want it too. Sharing it on $K:=P\\cup Z$ costs $w(K)b$. But $P$ knew the label already, and Lemma 4.1 refunds $w(P)b$.",
-      "answer": "<p>The trick goes back to Behrend [6]. Encode labels as integer vectors of equal length. A vector can be the average of others of the same length only if they are all equal. So one linear equation, which the sites can check together, forces them all to agree. The encoding wastes only about $\\sqrt b$ bits. With this we can build the filter.</p>",
       "page": 10,
-      "from": 183.3,
-      "to": 631.6,
+      "from": 80.5,
+      "toPage": 11,
+      "to": 285,
+      "label": "Broadcasting",
+      "location": "§4 · Lemma 4.1",
+      "title": "Send a symbol, and get a refund",
+      "takeaway": "Sites that already agree recover what they know, so only the new sites are charged.",
+      "intro": "To compare symbols, the sites have to communicate. Say that the sites of $P$ share a <span class=\"nw\">$b$-bit</span> symbol, and that the sites of $Z$ want it too. One way is to use up a label shared by $K:=P\\cup Z$. A site of $P$ selects the right term, and everyone reads it off. This costs $w(K)b$. But the sites of $P$ agreed already, and this is worth something.",
+      "formula": "",
+      "answer": "<div class=\"statement\"><p><button class=\"cite lead\" data-result=\"l41\">Lemma 4.1</button> <span class=\"name\">(Broadcasting)</span><b class=\"lead\">.</b> Let $P,Z$ be disjoint nonempty sets of sites, $K:=P\\cup Z$ and $\\ell:=\\log_2(2|K|)$. A $b$-bit symbol shared by $P$ can be sent to $Z$ at a net cost of at most</p><div class=\"show\">$$(w(K)-w(P))\\,b+O\\bigl(w(K)\\sqrt{b\\ell}\\bigr),$$</div><p>and at no less than $(w(K)-w(P))\\,b$.</p></div><p>So only the new sites are charged. The refund is a fresh label shared by $P$, which the sites have to produce without seeing each other. For this they use an idea of Behrend [6]. Let the sites $1,\\ldots,a$ of $P$ propose integer vectors $v_1,\\ldots,v_a$ of equal length, and impose a single linear equation:</p><div class=\"show\">$$v_1=\\frac{v_2+\\cdots+v_a}{a-1}\\quad\\Longrightarrow\\quad v_1=v_2=\\cdots=v_a.$$</div><p>Indeed, an average of vectors on a sphere lies inside the sphere, unless they are all equal. So one equation, which local maps can impose, makes all $a$ sites agree. There are plenty of integer vectors of equal length, and the restriction to them wastes only about $\\sqrt b$ bits.</p>",
+      "layout": "stack",
+      "aside": {
+        "after": "unless they are all equal.",
+        "ask": "Try it with two vectors",
+        "body": "The vectors $(1,2)$ and $(2,1)$ both have squared length $5$. Their average is $(\\tfrac32,\\tfrac32)$, with squared length $\\tfrac92$. So it is not on the circle, and a third vector of squared length $5$ cannot be their average."
+      },
       "symbols": {
         "ℓ": "log₂(2|K|)",
-        "b": "Length of the label in bits"
-      },
-      "formula": "\\text{net cost}\\approx\\bigl(w(K)-w(P)\\bigr)\\,b"
+        "b": "Length of the symbol in bits",
+        "a": "Number of sites in P"
+      }
     },
     {
       "key": "matching",
-      "location": "§5 · Proof of Theorem 3.1",
-      "title": "Different labels collide exactly once",
-      "label": "One false match",
-      "takeaway": "Each shortening makes one error, and the corrections add up to a constant.",
-      "intro": "We shorten the labels by one bit. Add bit strings bitwise. Every $p\\ne0$ then pairs each $x$ with $x+p$, and a pair needs one bit less to name. Compare the pair names of $x$ and $y$, for all $p$ at once.",
-      "answer": "<p>If $x=y$, the names always agree. If $x\\ne y$, they agree only for $p=x+y$. This is a single error, so we compute it with two broadcasts and subtract it.</p><p>The correction at length $b$ contributes about $2^{-gb}$. If $g>0$, these terms form a convergent series, and the cost is bounded for all lengths <span class=\"nw\">(Theorem 3.1).</span> The conjecture now holds for each fixed $r$, with $\\log B_r=O(r^5)$. Can we do better in $r$?</p>",
       "page": 11,
-      "from": 408.4,
-      "to": 693.8,
+      "from": 305.8,
+      "toPage": 13,
+      "to": 216,
+      "label": "One false match",
+      "location": "§5 · Proof of Theorem 3.1",
+      "title": "Different symbols collide exactly once",
+      "takeaway": "Each shortening makes one error, and the corrections add up to a constant.",
+      "intro": "Now we can build the equality filter. We shorten the symbols by one bit and compare again. Add bit strings without carrying. Every $p\\ne0$ then pairs each $x$ with $x+p$, and a pair needs one bit less to name. Compare the names of the pairs of $x$ and $y$, for all $p$ at once.",
+      "formula": "",
+      "answer": "<p>If $x=y$, the names agree for every $p$. If $x\\ne y$, they agree only for $p=x+y$. This is a single error, and we can compute it: broadcast $x$ to $T$, form $x+y$ there, and broadcast this back to $P$. Then subtract it.</p><p>What does the correction cost? Let $w(P\\cup T)=1$. Up to terms of order $\\sqrt b$, we pay for two broadcasts, and we get back the label $p$, which is worth $b$ bits:</p><div class=\"show\">$$(1-w(P))\\,b+(1-w(T))\\,b-b=-gb.$$</div><p>Prices are logarithms, and $\\varphi$ adds on direct sums. So the correction at length $b$ adds about $2^{-gb}$ to the value of the filter. If $g>0$, these terms form a convergent series, and the cost is bounded for all lengths. This proves Theorem 3.1, and with it the conjecture for each fixed $r$, with $\\log B_r=O(r^5)$.</p>",
+      "layout": "stack",
       "symbols": {
-        "g": "Gap w(P) + w(T) − w(K)",
-        "b": "Length of the labels in bits",
-        "ℓ": "log₂(2|K|)"
+        "g": "Gap w(P) + w(T) − w(P ∪ T)",
+        "b": "Length of the symbols in bits",
+        "p": "The shift that defines a pairing"
+      }
+    },
+    {
+      "key": "many",
+      "page": 13,
+      "from": 305,
+      "to": 492,
+      "label": "Second strategy",
+      "location": "§6 · The dependence on r",
+      "title": "Second strategy: test the whole column at once",
+      "takeaway": "One test for a column of r symbols replaces a rule for every pair.",
+      "intro": "The conjecture is settled, but $r^5$ is wasteful. We tested a separate rule for every pair of symbols, and a column has $r(r-1)/2$ pairs. Theorem 1.1 promises a power of $\\log r$. For this we need a single test for the whole column. As before, it returns a fixed nonzero tensor if the column is constant, and zero if some symbol repeats but the column is not constant. If all symbols are distinct, it may do anything.",
+      "formula": "",
+      "answer": "<p>Again two anchors $A$ and $B$ hold two of the symbols, and $r-2$ satellites, which are single points, hold the others. Let</p><div class=\"show\">$$w(A\\cup B)=1,\\qquad w(A)+w(B)=1-s.$$</div><p>Since points are free, the surplus is $s$. If the test costs at most $f$ in each column, the comparison gives $s\\log_2N\\le kf$ <span class=\"nw\">(Lemma 7.1).</span></p><p>The plan is to shorten the symbols as before, now all at once. A bad column may then pass by mistake, and we have to subtract these errors. The repeated symbol will pay for this, through a smaller test on the satellites that could hold it. One case resists: if almost all satellites agree, the smaller test is hardly smaller. There we shall let the satellites vote. In the end we add up the costs, and once more a convergent series removes the length of the symbols.</p>",
+      "layout": "stack",
+      "symbols": {
+        "s": "Surplus of the anchors",
+        "f": "Cost of the test of one column"
       }
     },
     {
       "key": "mask",
-      "location": "§6 · Figure 3",
-      "title": "Test a whole column at once",
+      "page": 13,
+      "from": 505.9,
+      "toPage": 14,
+      "to": 241,
       "label": "Masks",
-      "takeaway": "A false tie is corrected by a shorter test on the head that holds the repeat.",
-      "intro": "So far we tested each pair of symbols separately, which is wasteful. Now test the whole column at once. Two wide anchors hold two of the symbols, and satellites hold the others. Split each symbol into a head $a$ and a tail $v$. Add to the tail a mask $m_a$ that depends only on the head, and test the shorter column for all masks.",
-      "answer": "<p>A repeated symbol stays repeated. So a bad column passes only if all shifted tails coincide, as in the drawing. These false ties have to be subtracted.</p><p>The repeated symbol pays for this, through a smaller test on just the satellites with its head. We need not know which head it is. As in inclusion and exclusion, a product over all heads vanishes as soon as one factor does. This works unless an anchor symbol repeats or almost all satellites agree.</p>",
-      "page": 14,
-      "from": 81.2,
-      "to": 564.9,
+      "location": "§6 · Figure 3",
+      "title": "A bad column can only pass as a false tie",
+      "takeaway": "A false tie determines all masks from one common value.",
+      "intro": "Split each symbol into a short head $a$ and a long tail $v$. Choose for every head a mask $m_a$, which is a bit string as long as the tail, and replace the symbol by $v+m_a$. Then test the shorter column, for all choices of masks. In the drawing, $P$ and $R$ hold the same symbol.",
+      "formula": "",
+      "answer": "<p>Equal symbols have the same head, so they get the same mask and stay equal. A constant column therefore passes for all masks. A bad column still contains a repeat, so the shorter test rejects it, unless all shifted tails coincide. We call this a false tie. If $z$ is the common value, the masks are forced:</p><div class=\"show\">$$m_a=v+z\\qquad\\text{for every symbol }(a,v)\\text{ in the column}.$$</div><p>In particular, there is no false tie if two symbols have the same head and different tails.</p><p>The false ties have to be subtracted. For this we sum over $z$, a label that is as long as the tail and known to all sites. <span class=\"key\">Who pays for it?</span></p>",
+      "layout": "stack",
+      "aside": {
+        "after": "the same head and different tails.",
+        "ask": "How many false ties are in the drawing?",
+        "body": "The column has four heads, each with a two-bit mask, so there are $4^4=256$ choices. Each of the four values of $z$ determines all four masks, and the two symbols with the same head are equal. So four choices give a false tie. For the other $252$, the shorter test already returns zero."
+      },
       "symbols": {
         "m": "Mask",
         "v": "Tail of a symbol",
         "a": "Head of a symbol",
         "z": "Common value in a false tie"
-      },
+      }
+    },
+    {
+      "key": "repeat",
+      "page": 14,
+      "from": 263.6,
+      "to": 564.2,
+      "label": "The refund",
+      "location": "§6 · Recovering the cost",
+      "title": "The repeated symbol pays for the correction",
+      "takeaway": "Anchors cover most of the price of z, and a smaller test at the repeat covers the rest.",
+      "intro": "Say that the tails have $b^\\prime$ bits. Then $z$ costs $b^\\prime$, and so does each mask shared by all sites. A constant column gives all masks back, so we gain whenever we can produce a mask for less. Suppose that no anchor symbol repeats. In a false tie each anchor is then alone with its head. It computes its mask $v+z$ itself and broadcasts it, which saves $w(A)b^\\prime$ and $w(B)b^\\prime$. Of the price of $z$ there remains $sb^\\prime$.",
+      "formula": "",
+      "answer": "<p>The repeated symbol covers the rest. Run the shorter test on just the satellites with its head. Each enters the mask it requires, and two auxiliary anchors, with a surplus $s^\\prime\\ge s$, enter free labels $u$ and $t$. In the last drawing this is the column $(u,t,10,10)$. It contains a repeat, so it passes only for $u=t=10$, and the test finds the mask. The free labels cost $(1-s^\\prime)b^\\prime$ instead of $b^\\prime$. Altogether we pay</p><div class=\"show\">$$sb^\\prime-s^\\prime b^\\prime+(\\text{cost of the smaller test}).$$</div><p>Which head contains the repeat? We need not know. Let $I_i$ produce the mask of head $i$ at full price, and let $T_i$ produce it by the smaller test. If the repeat is in head $i$, then $T_i=I_i$. So for two heads the correction $I_0\\otimes I_1$ equals</p><div class=\"show\">$$I_0\\otimes I_1-(I_0-T_0)\\otimes(I_1-T_1)=I_0\\otimes T_1+T_0\\otimes I_1-T_0\\otimes T_1.$$</div><p>Every term on the right contains a smaller test. The same works for any number of heads.</p>",
+      "layout": "stack",
+      "symbols": {
+        "s": "Surplus of the anchors",
+        "z": "Common value in a false tie"
+      }
+    },
+    {
+      "key": "guard",
+      "page": 14,
+      "from": 581.8,
+      "toPage": 15,
+      "to": 243.1,
+      "label": "The guard",
+      "location": "§6 · The size of the smaller test",
+      "title": "Two cases have to be removed first",
+      "takeaway": "After the guard, every smaller test loses a fixed fraction of the satellites.",
+      "intro": "Two gaps remain. An anchor symbol may repeat, and then the anchor is not alone with its head. And if almost all satellites hold the same symbol, the smaller test is hardly smaller. Both cases are removed by a preliminary test, the guard. Say that $n\\ge2$ satellites take part in the current test, and call them active.",
+      "formula": "",
+      "answer": "<div class=\"statement\"><p><button class=\"cite lead\" data-result=\"l102\">Lemma 10.2</button> <span class=\"name\">(The guard)</span><b class=\"lead\">.</b> Once the sites know a balanced split of the active satellites, there is a test that returns a fixed nonzero tensor on a constant column. On any other column it returns zero if an anchor symbol occurs at least twice, or if some symbol is held by more than $\\tfrac{255}{256}n$ active satellites. Its net cost does not depend on the length of the symbols.</p></div><p>After the guard, a head shared by more than $\\tfrac{255}{256}n$ satellites must have two different tails, so it allows no false tie. Every smaller test thus loses at least $\\tfrac1{256}$ of the satellites, and <span class=\"key\">the recursion is only $O(\\log r)$ levels deep.</span></p><p>Repeated anchor symbols are easy to handle. If the anchors agree, they send their symbol to everyone for free, since $w(A\\cup B)=1$. If an anchor symbol also sits at a satellite, the two anchors are compared, and this has a positive gap.</p><p>Near-unanimity is harder. We would like to compare the popular symbol $y$ with the anchors. But no site knows whether it holds $y$ or one of the exceptions. What is a balanced split, and how does it help?</p>",
+      "layout": "stack",
+      "symbols": {
+        "n": "Number of active satellites",
+        "y": "The symbol held by almost all satellites"
+      }
+    },
+    {
+      "key": "vote",
+      "page": 19,
+      "from": 333.6,
+      "toPage": 21,
+      "to": 400,
+      "label": "A vote",
+      "location": "§8 · Lemma 8.2",
+      "title": "A majority can be sent along a single wire",
+      "takeaway": "The degree budget of the winning slot is overspent unless it is doubled.",
+      "intro": "Let the satellites vote. Suppose that a class $C$ of satellites wants to tell a site $U$ which symbol $y$ has the majority. One voter $i$ can send $l$ bits to $U$ at the cost $l\\,w(\\{i,U\\})$, as along a wire. A whole vote costs little more than its longest wire.",
+      "formula": "",
+      "answer": "<div class=\"statement\"><p><button class=\"cite lead\" data-result=\"l82\">Lemma 8.2</button> <span class=\"name\">(A vote with one wire)</span><b class=\"lead\">.</b> Let $U$ lie outside $C$. If more than half of the active sites in $C$ hold $y$, then any $l$ bits of $y$ can be sent to $U$ at a cost of at most</p><div class=\"show\">$$j+l\\,\\max_{i\\in C}w(\\{i,U\\})+\\log_2|C|.$$</div><p>The allowance $j$ does not depend on $l$. If all active sites hold $y$, it is returned up to $O(\\log(2|C|))$.</p></div><p>The idea is to overspend. Give every possible symbol a slot with a fixed budget, the degree of a polynomial. Every voter spends some of it, in the slot of its own symbol. The amount is chosen such that a majority spends more than the budget. So the slot of $y$ becomes zero, and everything with it.</p><p>Now differentiate in one slot, which doubles its budget, and sum over all slots. Only the term in which $y$ has the double budget survives. It carries the name of $y$ to $U$. A derivative is a sum over the voters, so each term uses a single wire. The price of a sum is governed by its largest term, and this gives the maximum in the lemma.</p>",
+      "layout": "stack",
       "aside": {
-        "after": "These false ties have to be subtracted.",
-        "ask": "How many masks fail in the drawing?",
-        "toy": true,
-        "body": "The column has four heads, each with a two-bit mask, so there are $4^4=256$ choices. Each of the four values of $z$ determines all four masks, and no two entries with the same head disagree. So four choices give a false tie, and on the other $252$ the test is already zero."
+        "after": "survives.",
+        "ask": "Try three voters and a budget of ten",
+        "body": "Let each vote spend $6$. If $y$ gets two votes and $x$ gets one, then $y$ spends $12>10$ and $x$ spends $6\\le10$. With a double budget of $20$ the slot of $y$ survives, even after three votes, since $18\\le20$. If we double the budget of $x$ instead, $y$ is still overspent, and the term is zero."
+      },
+      "symbols": {
+        "j": "Allowance, the fixed part of the cost",
+        "l": "Number of bits sent",
+        "C": "A class of satellites that vote"
       }
     },
     {
       "key": "layout",
-      "location": "§§8–9 · Lemmas 8.2 and 9.1",
-      "title": "Send a majority over a single wire",
+      "page": 23,
+      "from": 217.4,
+      "toPage": 24,
+      "to": 648.6,
       "label": "Two votes",
+      "location": "§9 · Lemma 9.1",
+      "title": "Two votes outweigh their two wires",
       "takeaway": "The destinations are farther apart than the two longest wires together.",
-      "intro": "If almost all satellites hold one symbol $y$, the smaller test is hardly smaller. So we compare $y$ with the anchors directly. A majority vote sends $y$ to a site for the price of one wire, the longest from any voter <span class=\"nw\">(Lemma 8.2).</span> We hold two votes, in classes $C_1$ and $C_2$, with destinations $U$ and $V$.",
-      "answer": "<p>Here $x_i$ is the position of satellite $i$. A label shared by $U$ and $V$ is worth their distance, so we gain if they are farther apart than the two longest wires together. A binary code gives such a split. It moves $C_1$ one unit toward $U$, and this is just enough <span class=\"nw\">(Lemma 9.1).</span></p>",
-      "page": 24,
-      "from": 362.0,
-      "to": 644.7,
+      "intro": "Hold two votes, in classes $C_1$ and $C_2$, with destinations $U$ and $V$. If $y$ wins both, then $U$ and $V$ share it, which is worth their distance. We gain if this is more than the two longest wires together. For voters in a single point, the triangle inequality forbids it. With two classes there is room.",
+      "formula": "",
+      "answer": "<p>Name the satellites by binary words of length $d$, any two of which differ in at least $d/8$ places. Each word gives a point at distance $\\sqrt d$ from the origin. Every place in the word has an axis on which one class has coordinate $1$ and the other $0$, as in the drawing. Put $U$ and $V$ on this axis at $\\pm T$, with $T:=10d$. The two longest wires have total length</p><div class=\"show\">$$\\sqrt{(T-1)^2+d-1}+\\sqrt{T^2+d}\\ \\le\\ 2T-\\tfrac9{10}\\ <\\ 2T=|UV|.$$</div><p>Among any $n$ active satellites, some place in the words splits them into classes with at least $n/64$ members each. This is the balanced split. Fewer than $n/256$ satellites disagree with $y$, so $y$ has more than three quarters of the votes in both classes <span class=\"nw\">(Lemma 9.1).</span> Hence $y$ can be compared with the anchor symbols with a positive gap, and the guard is complete.</p>",
+      "layout": "stack",
       "symbols": {
-        "x": "Position of a satellite"
-      },
-      "formula": "|UV|>\\max_{i\\in C_1}|x_iU|+\\max_{i\\in C_2}|x_iV|"
-    },
-    {
-      "key": "guard",
-      "location": "§10.2 · Lemma 10.2",
-      "title": "Remove the two awkward cases first",
-      "label": "The guard",
-      "takeaway": "After the guard, every smaller test loses a fixed fraction of the satellites.",
-      "intro": "The guard is a first test that returns zero in the two cases the masks could not handle, a repeated anchor symbol and a bad column in which almost all satellites agree. Its cost does not depend on the length of the symbols <span class=\"nw\">(Lemma 10.2).</span>",
-      "answer": "<p>It makes three checks. Anchors that agree send their symbol to everyone. If an anchor symbol also sits at a satellite, the two anchors are compared. If almost all satellites agree, the two votes compare their symbol with both anchors.</p><p>After the guard, every smaller test loses a fixed fraction of the satellites. So the recursion is only $O(\\log r)$ levels deep.</p>",
-      "page": 26,
-      "from": 402.5,
-      "to": 703.6,
-      "symbols": {
-        "n": "Number of active satellites",
-        "p": "p₀ = 1/256 is the allowed fraction of dissent"
+        "d": "Length of the binary words",
+        "T": "Distance of the destinations from the origin",
+        "n": "Number of active satellites"
       }
     },
     {
       "key": "uniform",
+      "page": 31,
+      "from": 80.5,
+      "toPage": 33,
+      "to": 714.7,
+      "label": "A bounded cost",
       "location": "§12 · Lemmas 12.1 and 12.2",
       "title": "Three rounds remove the alphabet",
-      "label": "A bounded cost",
       "takeaway": "Linear, then logarithmic, then bounded in the length of the symbols.",
-      "intro": "It remains to add up the costs. For symbols with $b$ bits, the cost of testing a column is bounded three times, and each bound feeds the next. The constants in $O_r$ may depend on $r$.",
-      "answer": "<p>The shallow recursion gives slow linear growth. Each smaller test saves more than this per bit, which leaves only a logarithm. Finally, widen every group a little. This saves a fixed amount per bit, more than a logarithm can use up, and the corrections again form a convergent series. The cost no longer depends on the alphabet <span class=\"nw\">(Lemma 12.2).</span></p>",
-      "page": 31,
-      "from": 106.0,
-      "to": 412.4,
+      "intro": "It remains to add up. To begin with, one can compare the two anchors and let them send their symbol to everyone. This costs $s$ per bit. The recursion improves the cost of a column of $b$-bit symbols in three rounds, where $O_r$ may depend on $r$:",
+      "formula": "\\tfrac14\\rho b+O_r(1)\\ \\longrightarrow\\ O_r(\\log b)\\ \\longrightarrow\\ O_r(1).",
+      "answer": "<p><i>Linear.</i> Use anchors with surplus $2\\rho$. The recursion is shallow, so we can afford to shorten the symbols, and the cost per bit drops from $2\\rho$ to $\\tfrac14\\rho$.</p><p><i>Logarithmic.</i> Use anchors with surplus $\\rho$, and those of the first round as auxiliary anchors. A smaller test now saves $2\\rho$ per bit and costs only $\\tfrac14\\rho$. For long symbols the corrections are negligible. So we can remove a fixed fraction of the bits at a fixed cost, and repeat this $O_r(\\log b)$ times.</p><p><i>Bounded.</i> Widen each of the $r$ groups by $\\alpha:=\\rho/(10r)$, which leaves a surplus of $\\tfrac9{10}\\rho$. This saves $\\alpha t$ more on tails of length $t$, and a logarithm cannot use that up. The final cost $F(b)$ satisfies</p><div class=\"show\">$$2^{F(b)}\\ \\le\\ 1+2^{O_r(1)}\\sum_{t<b}2^{-\\alpha t/2}\\ =\\ O_r(1).$$</div><p>This is the convergent series of the equality filter once more. <span class=\"key\">A whole column can be tested at a cost that does not depend on the alphabet.</span></p>",
+      "layout": "stack",
       "symbols": {
         "b": "Length of the symbols in bits",
-        "n": "Number of active satellites",
-        "F": "Cost of the final test on the widened groups"
-      },
-      "formula": "\\tfrac14\\rho b+O_r(1)\\;\\longrightarrow\\;O_r(\\log b)\\;\\longrightarrow\\;O_r(1)"
+        "F": "Cost of the final test on the widened groups",
+        "α": "Extra width of each group"
+      }
     },
     {
       "key": "open",
-      "location": "§12.3 · Proof of Theorem 1.1",
-      "title": "Could the base be linear in r?",
-      "label": "What remains",
-      "takeaway": "The base is at most quasi-polynomial in r, and at least r − 1.",
-      "intro": "Now the plan goes through. Dividing the cost of a column by the surplus gives $\\log_2N=O(kH^4L^{5/2})$, where $H=\\log_2(2r)$ and $L=\\log_2(2H)$. Returning from words to sets loses only a factor $e^k$, and Theorem 1.1 follows.",
-      "answer": "<p>So $\\log B_r$ is little more than $(\\log r)^4$. The base cannot be smaller than $r-1$, and Erdős and Rado suggested that it should be linear in $r$ [11, p. 86]. This is still open.</p>",
       "page": 34,
       "from": 102.1,
-      "to": 347.6,
-      "layout": "finale",
+      "toPage": 35,
+      "to": 162.1,
+      "label": "What remains",
+      "location": "§12.3 · Proof of Theorem 1.1",
+      "title": "Could the base be linear in r?",
+      "takeaway": "The base is at most quasi-polynomial in r, and at least r − 1.",
+      "intro": "Now the first strategy goes through. Recall that $H=\\log_2(2r)$ and $L=\\log_2(2H)$. The paper’s estimates give a cost of $O(H^3L^2)$ for a column, and $1/\\rho=O(H\\sqrt L)$. So $N$ words of length $k$ without a sunflower satisfy",
+      "formula": "\\log_2N\\ \\le\\ k\\cdot O(H^3L^2)\\cdot O(H\\sqrt L)\\ =\\ O(kH^4L^{5/2}).",
+      "answer": "<p>Returning from words to sets costs a factor $e^k$. Sets with fewer than $k$ elements are filled up with new elements, which changes no intersection. This is for $r\\ge4$, and the planar proof covers $r=3$. Theorem 1.1 follows.</p><p>The whole argument rests on one exchange. Testing the columns turns $r$ free choices into a shared one, and the tests have to pay for it. Geometry sets the prices. The tests stay cheap because of one idea, used twice: shorten the symbols, correct the few errors at a discount, and sum a convergent series.</p><p>So $\\log B_r$ is little more than $(\\log r)^4$, while the base cannot be smaller than $r-1$. Erdős and Rado suggested that it should be linear in $r$ [11, p. 86]. This is still open.</p><p>A word of caution. The Euclidean prices of Theorem 2.2 are quoted from a companion preprint [19], so checking the proof means checking that paper too. These slides explain the argument as printed and do not certify it.</p>",
+      "layout": "stack",
       "symbols": {
         "H": "log₂(2r)",
         "L": "log₂(2H)"
@@ -364,7 +485,7 @@ const edition = {
       "plain": "Two shared labels can be compared at a cost that does not depend on their length, provided that the groups holding them are wide enough.",
       "page": 8,
       "from": 130.9,
-      "to": 218.0,
+      "to": 218,
       "uses": [
         "l41"
       ]
@@ -426,7 +547,7 @@ const edition = {
       "plain": "The tools of the planar proof, restated so that they can be chained inside a larger test.",
       "page": 17,
       "from": 81.8,
-      "to": 269.0,
+      "to": 269,
       "uses": [
         "l41",
         "l32",
@@ -552,7 +673,7 @@ const edition = {
       "formal": "On the enlarged groups, for every $b\\ge0$ there is a gate of net cost $F(b)\\ll A_*$ satisfying Lemma 7.1 on the full domain of replicated $b$-bit letters. It returns a fixed nonzero tensor on a constant column and zero on every column with a repeated letter and at least two different letters.",
       "plain": "The final test of a column has a cost that depends on the number of petals and not on the alphabet.",
       "page": 32,
-      "from": 178.0,
+      "from": 178,
       "to": 230.4,
       "uses": [
         "l72",
@@ -607,7 +728,8 @@ const edition = {
     "gate|gates": "A test that keeps its inputs, so that further tests can use them.",
     "offset": "The fixed nonzero tensor that a gate returns besides its output.",
     "promise": "The set of inputs on which a gate has to give the prescribed output.",
-    "strict majority": "More than half of the active voters."
+    "strict majority": "More than half of the active voters.",
+    "rate|rates": "The price of one shared bit. It depends on the set of sites that share it."
   },
   "symbols": {
     "r": "Number of petals, and of groups",
@@ -809,7 +931,7 @@ const edition = {
     ],
     [
       3,
-      465.0,
+      465,
       479.4,
       7.4,
       8.9,
@@ -826,7 +948,7 @@ const edition = {
     [
       3,
       309.4,
-      520.0,
+      520,
       12.9,
       8.9,
       17
@@ -857,8 +979,8 @@ const edition = {
     ],
     [
       3,
-      292.0,
-      642.0,
+      292,
+      642,
       7.4,
       8.9,
       7
@@ -969,7 +1091,7 @@ const edition = {
     ],
     [
       4,
-      432.0,
+      432,
       205.7,
       7.4,
       8.9,
@@ -1002,7 +1124,7 @@ const edition = {
     [
       5,
       138.2,
-      430.0,
+      430,
       12.9,
       8.9,
       10
@@ -1082,41 +1204,41 @@ const edition = {
   ],
   "heights": [
     0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0,
-    792.0
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792,
+    792
   ]
 };

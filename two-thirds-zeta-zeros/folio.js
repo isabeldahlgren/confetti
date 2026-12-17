@@ -37,7 +37,14 @@ const HOLD=reduce?160:1000  // how long each passage holds the paper before you 
 const DRAW=1000             // how long a new red line takes to reach its title
 const FADE=1000             // how long the previous line, pointing up or down, takes to fade away; the new one is drawn after that
 
-const math=(v,display=false)=>katex.renderToString(v,{throwOnError:false,displayMode:display})
+function math(v,display=false){
+ const render=tex=>katex.renderToString(tex,{throwOnError:false,displayMode:display})
+ // Wrap long displays only at a break chosen in the source.
+ if(display&&v.includes('\\allowbreak')){
+  return '<span class="math-lines">'+v.split('\\allowbreak').map(render).join('')+'</span>'
+ }
+ return render(v)
+}
 const prose=s=>s.replace(/\$\$([^$]+)\$\$/g,(_,v)=>'<span class="calc">'+math(v,true)+'</span>').replace(/\$([^$]+)\$([,.?!]?)/g,(_,v,end)=>'<span class="nw">'+math(v)+end+'</span>')
 const fmt=v=>String(+v.toFixed(3)).replace('-','−')
 const figures=[],scenes=[]
@@ -538,6 +545,11 @@ function setCover(goal){
  const step=()=>{coverP+=(coverGoal-coverP)*(reduce?1:.085);if(Math.abs(coverGoal-coverP)>.0005)coverTween=requestAnimationFrame(step);else coverP=coverGoal}
  step()
 }
+function sceneTable(key,[head,...rows]){
+ const header=head.map(label=>`<th scope="col">${prose(label)}</th>`).join('')
+ const body=rows.map(([label,...cells])=>`<tr><th scope="row">${prose(label)}</th>${cells.map(cell=>`<td>${prose(cell)}</td>`).join('')}</tr>`).join('')
+ return `<table class="summary ${key}"><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table>`
+}
 function buildScene(i){
  const [k,page,,loc,title,intro,formula,answer]=chapters[i]
  const el=document.createElement('section');el.className='scene';el.dataset.i=i;el.hidden=true
@@ -549,6 +561,7 @@ function buildScene(i){
  <h2>${title}</h2>
  ${thm?statement(thm):''}
  <div class="text"><p>${withAside(intro,i)}</p></div>
+ ${reading[i].table?sceneTable(k,reading[i].table):''}
  <div class="equation">${formula?math(formula,true):''}</div>
  <div class="figure"><canvas></canvas><div class="symcard" hidden></div></div>
  <div class="controls"></div>

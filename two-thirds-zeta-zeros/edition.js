@@ -68,7 +68,12 @@ const edition = {
       "title": "Two ways a zero can misbehave",
       "intro": "In 1859 Riemann discovered that the zeros of $\\zeta$ control how the primes are spread out. Each nontrivial zero adds a small wave to the count of primes, and the closer the zeros stay to the critical line $\\operatorname{Re}s=\\frac12$, the more regular the primes are. He guessed that all of them lie exactly on it. More than 160 years later, nobody can prove this.<span style='display:block;height:.55em'></span>So mathematicians ask for a share instead. How many zeros can we be sure are on the line? We also want them to be simple, meaning that $\\zeta$ vanishes there only to first order. Between heights $T$ and $2T$ we keep three tallies.",
       "answer": "Here $N\\approx\\frac{T}{2\\pi}\\log T$ counts all zeros with multiplicity, $N_d$ counts the distinct ones, and $N_0^s$ counts only the good ones. A zero off the line always brings a mirror image, because the functional equation sends $\\rho$ to $1-\\bar\\rho$. Everything from here on is about one fraction. How large must $N_0^s/N$ be?",
-      "formula": "\\begin{array}{l|ccc}&N&N_d&N_0^s\\\\\\hline \\textcolor{#36495f}{\\text{simple zero on the line}}&1&1&\\textcolor{#36495f}{1}\\\\\\text{double zero on the line}&2&1&0\\\\\\textcolor{#b32b16}{\\text{mirror pair off the line}}&2&2&0\\end{array}"
+      "table": [
+        ["Zero configuration", "$N$", "$N_d$", "$N_0^s$"],
+        ["Simple zero on the line", "1", "1", "1"],
+        ["Double zero on the line", "2", "1", "0"],
+        ["Mirror pair off the line", "2", "2", "0"]
+      ]
     },
     {
       "key": "main",
@@ -79,7 +84,15 @@ const edition = {
       "takeaway": "Two thirds of the zeros are simple and on the line, without any hypothesis.",
       "location": "§1.1 · Theorem A",
       "title": "Two thirds, with no hypothesis",
-      "intro": "As $T$ grows, the error $o(1)$ tends to zero. Compare the record for simple zeros on the line over the years [35, 25, 14, 32]. $$\\begin{array}{ccccc}\\text{Selberg}&\\text{Levinson}&\\text{Conrey}&\\text{Pratt et al.}&\\text{this paper}\\\\1942&1974&1989&2020&2026\\\\>0&\\tfrac13&\\tfrac25&\\tfrac5{12}&\\textcolor{#b32b16}{\\tfrac23}\\end{array}$$",
+      "intro": "As $T$ grows, the error $o(1)$ tends to zero. Compare the record for simple zeros on the line over the years [35, 25, 14, 32].",
+      "table": [
+        ["Year", "Source", "Lower bound"],
+        ["1942", "Selberg", "$>0$"],
+        ["1974", "Levinson", "$\\tfrac13$"],
+        ["1989", "Conrey", "$\\tfrac25$"],
+        ["2020", "Pratt et al.", "$\\tfrac5{12}$"],
+        ["2026", "This paper", "$\\tfrac23$"]
+      ],
       "answer": "Since Levinson the record grew by refining one method. The jump at the end comes from a different idea, which also lifts the distinct zeros from $0.6603$ [39] to $\\frac56$. And here is the curious part. The number $\\frac23$ is not new at all. Montgomery found it in 1973, but he had to assume the Riemann hypothesis [26]. Let us first see how he did it, and then where he needed the hypothesis.",
       "result": "A",
       "layout": "theorem"
@@ -127,7 +140,12 @@ const edition = {
       "title": "The plan is to let a matrix count",
       "intro": "A sum over all pairs is what appears when you square a matrix. So build one symmetric matrix $\\widetilde G$ with a piece for every zero, and let eigenvalues take the place of multiplicities. Write $\\|\\widetilde G\\|^2$ for the sum of the squared eigenvalues, and $n_+$ for the number of positive eigenvalues of the part that comes from zeros off the line. Three facts about $\\widetilde G$ will do, each up to $o(N)$.",
       "answer": "An inequality for matrices, the big sibling of $\\mathbf 1_{m=1}\\ge2m-m^2$, turns the three facts into the theorem, $$\\textcolor{#36495f}{N_0^s}\\ \\ge\\ 4N-2N-\\tfrac43N\\ =\\ \\tfrac23N.$$ With twelve zeros this reads $48-24-16=8$. The next four scenes build the matrix and prove fact 1. Three more state the inequality and prove fact 2. Then the primes give fact 3, and we collect.",
-      "formula": "\\begin{array}{cll}\\textbf{1}&\\operatorname{tr}\\widetilde G=N&\\text{a zero weighs 1}\\\\[.3em]\\textbf{2}&n_+\\le\\textcolor{#b32b16}{\\#\\text{pairs}}&\\text{one plus per pair}\\\\[.3em]\\textbf{3}&\\|\\widetilde G\\|^2=\\tfrac43N&\\text{the primes say so}\\end{array}"
+      "table": [
+        ["Fact", "Relation", "Meaning"],
+        ["1", "$\\mathrm{tr}\\,\\widetilde G=N$", "Each zero contributes one unit of trace."],
+        ["2", "$n_+\\le\\textcolor{#b32b16}{\\#\\text{pairs}}$", "Each pair adds at most one positive eigenvalue."],
+        ["3", "$\\|\\widetilde G\\|^2=\\tfrac43N$", "The primes fix the sum of squares."]
+      ]
     },
     {
       "key": "explicit",
@@ -139,7 +157,7 @@ const edition = {
       "location": "§2.1 · Equation (2.2)",
       "title": "Zeros on one side, primes on the other",
       "intro": "Why should primes know anything about zeros? Turn the strip on its side and put $\\gamma_\\rho:=(\\rho-\\frac12)/i$, so that <span class=\"key\">$\\gamma_\\rho$ is real exactly when $\\rho$ is on the line.</span> Now take any smooth even test function $F$ supported in $[-\\log X,\\log X]$, with Fourier transform $\\widehat F$. Weil’s explicit formula [37, 23] says",
-      "answer": "On the left are the zeros, wherever they are. On the right is an explicit density with three parts, $\\nu_X=\\mu+\\Pi_X+P_X$. There is the average density $\\mu(\\tau)\\approx\\frac1{2\\pi}\\log\\frac\\tau{2\\pi}$, a small term $\\Pi_X$ from the pole of $\\zeta$, and a wave for each prime power, $$P_X(\\tau)=-\\frac1\\pi\\sum_{n\\le X}\\frac{\\Lambda(n)}{\\sqrt n}\\cos(\\tau\\log n),\\qquad\\Lambda(p^k)=\\log p.$$ So any question we can phrase as a sum $\\sum\\widehat F(\\gamma_\\rho)$ has an answer in terms of primes. Our task is to phrase the right one.",
+      "answer": "On the left are the zeros, wherever they are. On the right is an explicit density with three parts, $\\nu_X=\\mu+\\Pi_X+P_X$. There is the average density $\\mu(\\tau)\\approx\\frac1{2\\pi}\\log\\frac\\tau{2\\pi}$, a small term $\\Pi_X$ from the pole of $\\zeta$, and a wave for each prime power, $$P_X(\\tau)=-\\frac1\\pi\\sum_{n\\le X}\\frac{\\Lambda(n)}{\\sqrt n}\\cos(\\tau\\log n),\\allowbreak\\Lambda(p^k)=\\log p.$$ So any question we can phrase as a sum $\\sum\\widehat F(\\gamma_\\rho)$ has an answer in terms of primes. Our task is to phrase the right one.",
       "formula": "\\sum_\\rho m_\\rho\\,\\widehat F(\\gamma_\\rho)\\ =\\ \\int_{\\mathbb R}\\widehat F(\\tau)\\,\\nu_X(\\tau)\\,d\\tau",
       "symbols": {
         "ξ": "Frequency variable.",
@@ -195,7 +213,7 @@ const edition = {
       "location": "§3 · Lemma 3.2",
       "title": "The inequality at the heart of the proof",
       "intro": "Read $\\textcolor{#36495f}{P}$ as the zeros we want to count and $\\textcolor{#b32b16}{Q}$ as everything else. The rank of $P$ is the count. The index $n_+(Q)$ is the number of positive eigenvalues of $Q$, and $P\\succeq0$ means that $P$ has no negative ones. No positivity is asked of $Q$. Its positive eigenvalues only have to be few.",
-      "answer": "Try it on two good zeros and one pair, $P=\\textcolor{#36495f}{\\mathrm{diag}(1,1,0)}$ and $Q=\\textcolor{#b32b16}{\\mathrm{diag}(0,0,2)}$. $$\\textcolor{#36495f}{2\\cdot2}+\\textcolor{#b32b16}{4\\cdot2-4\\cdot1}-(\\textcolor{#36495f}{1+1}+\\textcolor{#b32b16}{4})\\ =\\ 2\\ =\\ \\operatorname{rank}\\textcolor{#36495f}{P}$$ The pair cancels completely, and the count is exact. The lemma says that nothing worse can happen when the two matrices do not commute. Let us see why.",
+      "answer": "Try it on two good zeros and one pair, $P=\\textcolor{#36495f}{\\mathrm{diag}(1,1,0)}$ and $Q=\\textcolor{#b32b16}{\\mathrm{diag}(0,0,2)}$. $$\\textcolor{#36495f}{2\\cdot2}+\\textcolor{#b32b16}{4\\cdot2-4\\cdot1}-(\\textcolor{#36495f}{1+1}+\\textcolor{#b32b16}{4})=2=\\operatorname{rank}\\textcolor{#36495f}{P}$$ The pair cancels completely, and the count is exact. The lemma says that nothing worse can happen when the two matrices do not commute. Let us see why.",
       "result": "l32",
       "layout": "theorem",
       "aside": {
@@ -257,7 +275,7 @@ const edition = {
       "title": "Fact 3. Square the matrix and the zeros vanish",
       "intro": "This is the longest part of the paper, but the strategy fits in three lines. First write $\\|\\widetilde G\\|^2$ as an integral that contains primes and no zeros. Then pick out the terms that resonate, which give $1+\\frac13$. Finally show that all other terms cancel. Here is the first step.",
       "answer": "By the explicit formula, each entry of $\\widetilde G$ is an integral against $\\nu_X$, up to the tiny tail from outside the window. Square the entries, add them up, and the samples combine into one kernel, $\\Phi:=\\widehat{\\phi^2}$, once more by Lemma 2.1. It is a narrow peak of width about $1/L$, so only $\\tau'$ close to $\\tau$ matters. The zeros are gone. What remains is a question about the density $\\nu_X$, that is, about the average density and the waves of the primes up to $X=T/2\\pi$. Which of these survive being multiplied and integrated?",
-      "formula": "\\|\\widetilde G\\|^2\\ \\approx\\ \\frac1{a^2L^2}\\int_T^{2T}\\!\\!\\int_T^{2T}\\Phi(\\tau-\\tau')^2\\,\\nu_X(\\tau)\\,\\nu_X(\\tau')\\,d\\tau\\,d\\tau'"
+      "formula": "\\|\\widetilde G\\|^2\\ \\approx\\ \\frac1{a^2L^2}\\int_T^{2T}\\!\\!\\int_T^{2T}\\Phi(\\tau-\\tau')^2\\allowbreak{}\\cdot\\nu_X(\\tau)\\,\\nu_X(\\tau')\\,d\\tau\\,d\\tau'"
     },
     {
       "key": "diagonal",
@@ -269,8 +287,8 @@ const edition = {
       "location": "§5.3 · Propositions 5.3 and 5.4",
       "title": "The primes add one third",
       "intro": "Multiply out $\\nu_X\\nu_X$ with $\\nu_X=\\mu+\\Pi_X+P_X$. Two products survive, the average density with itself and the primes with themselves. With the simplest bump, constant apart from smooth ends, they contribute",
-      "answer": "<b>The one.</b> Across the window $\\mu$ is practically the constant $L/2\\pi$. If zeros were spread perfectly evenly, this would be all.<span style='display:block;height:.55em'></span><b>The third.</b> $P_X$ is a sum of waves $\\cos(\\tau\\log n)$. Over a long window a wave resonates only with itself, so only equal prime powers count. The kernel weights $n$ by $L-\\log n$, and Chebyshev and Mertens tell us the rest, $$\\sum_{n\\le X}\\frac{\\Lambda(n)^2}n\\,(L-\\log n)\\ \\approx\\ \\int_0^L u\\,(L-u)\\,du\\ =\\ \\frac{L^3}6.$$ It remains to see that different prime powers do not spoil this.",
-      "formula": "\\frac1{L^2}\\Bigl(\\underbrace{\\frac{TL^3}{2\\pi}}_{\\mu\\text{ with }\\mu}+\\underbrace{\\frac T\\pi\\cdot\\frac{L^3}6}_{\\text{primes with primes}}\\Bigr)\\ =\\ \\Bigl(1+\\frac13\\Bigr)\\frac{TL}{2\\pi}\\ \\approx\\ \\tfrac43N",
+      "answer": "<b>The one.</b> Across the window $\\mu$ is practically the constant $L/2\\pi$. If zeros were spread perfectly evenly, this would be all.<span style='display:block;height:.55em'></span><b>The third.</b> $P_X$ is a sum of waves $\\cos(\\tau\\log n)$. Over a long window a wave resonates only with itself, so only equal prime powers count. The kernel weights $n$ by $L-\\log n$, and Chebyshev and Mertens tell us the rest, $$\\sum_{n\\le X}\\frac{\\Lambda(n)^2}n\\,(L-\\log n)\\allowbreak{}\\approx\\ \\int_0^L u\\,(L-u)\\,du\\ =\\ \\frac{L^3}6.$$ It remains to see that different prime powers do not spoil this.",
+      "formula": "\\frac1{L^2}\\Bigl(\\underbrace{\\frac{TL^3}{2\\pi}}_{\\mu\\text{ with }\\mu}+\\underbrace{\\frac T\\pi\\cdot\\frac{L^3}6}_{\\text{Primes with primes}}\\Bigr)\\allowbreak{}=\\ \\Bigl(1+\\frac13\\Bigr)\\frac{TL}{2\\pi}\\ \\approx\\ \\tfrac43N",
       "symbols": {
         "P": "Contribution of the primes."
       }
@@ -285,7 +303,7 @@ const edition = {
       "location": "§5.3 · Proof of Proposition 5.4",
       "title": "Different primes cancel, as long as X ≤ T",
       "intro": "Two waves with frequencies $\\log n\\ne\\log m$ beat against each other, and integrating over the window leaves a factor $1/(\\log n-\\log m)$. That is dangerous, since neighbours near $X$ have frequencies only about $1/X$ apart. But the factor changes sign when $n$ and $m$ trade places. The inequality of Montgomery and Vaughan [29] turns this into real cancellation.",
-      "answer": "Here $\\delta_n$ is the distance from $\\log n$ to its nearest neighbour, and $\\delta_n\\ge\\frac1{2n}$. Applied to our waves <span class=\"nw\">(Lemma 2.2),</span> it bounds everything off the diagonal, $$\\text{off-diagonal}\\ \\ll\\ L^2X\\qquad\\text{against a main term of size}\\qquad TL^3.$$ With $X=T/2\\pi$ we win by a factor $L$. With $X$ much larger than $T$ we would lose, and that single comparison is why the method stops where it does. Beyond it one would have to know how pairs of primes are distributed.",
+      "answer": "Here $\\delta_n$ is the distance from $\\log n$ to its nearest neighbour, and $\\delta_n\\ge\\frac1{2n}$. Applied to our waves <span class=\"nw\">(Lemma 2.2),</span> it bounds everything off the diagonal, $$\\begin{aligned}\\text{Off-diagonal terms}&\\ll L^2X\\\\\\text{Main term}&\\asymp TL^3.\\end{aligned}$$ With $X=T/2\\pi$ we win by a factor $L$. With $X$ much larger than $T$ we would lose, and that single comparison is why the method stops where it does. Beyond it one would have to know how pairs of primes are distributed.",
       "formula": "\\Bigl|\\sum_{n\\ne m}\\frac{x_n\\,\\overline{x_m}}{\\log n-\\log m}\\Bigr|\\ \\le\\ \\frac{3\\pi}2\\sum_n\\frac{|x_n|^2}{\\delta_n}",
       "symbols": {
         "P": "Contribution of the primes."
@@ -315,7 +333,7 @@ const edition = {
       "title": "Collect the three facts",
       "intro": "One last decision. Split $\\widetilde G=\\textcolor{#36495f}{P_1}+\\textcolor{#b32b16}{Q'}$ so that $P_1$ holds only the zeros that are both simple and on the line. Multiple zeros move to the other side, where each brings one positive eigenvalue, just like a pair. Let $b$ be the number of multiple zeros and pairs together. Now apply Lemma 3.2.",
       "answer": "The middle step is bookkeeping. A good zero has trace at most $1$ and uses one of the $N$ zeros, while a multiple zero or a pair uses at least two. Hence $\\operatorname{tr}\\textcolor{#36495f}{P_1}+2\\textcolor{#b32b16}{b}\\le N$. Fact 2 gave us $b$, and facts 1 and 3 do the rest. With the cosine window, $2-1.3275$ gives $0.6725$.<span style='display:block;height:.55em'></span>For distinct zeros, let $s$ count the good ones. The first two lines also say that $3\\textcolor{#36495f}{s}+4\\textcolor{#b32b16}{b}\\ge\\frac83N$. Subtract $\\textcolor{#36495f}{s}+2\\textcolor{#b32b16}{b}\\le N$ and halve, and out comes $$N_d\\ \\ge\\ \\textcolor{#36495f}{s}+\\textcolor{#b32b16}{b}\\ \\ge\\ \\tfrac56N.$$ This proves Theorem A.",
-      "formula": "\\begin{aligned}\\textcolor{#36495f}{N_0^s}\\ \\ge\\ \\operatorname{rank}\\textcolor{#36495f}{P_1}\\ &\\ge\\ 2\\operatorname{tr}\\textcolor{#36495f}{P_1}+4\\operatorname{tr}\\textcolor{#b32b16}{Q'}-4\\textcolor{#b32b16}{b}-\\|\\widetilde G\\|^2\\\\&=\\ 4\\operatorname{tr}\\widetilde G-2\\bigl(\\operatorname{tr}\\textcolor{#36495f}{P_1}+2\\textcolor{#b32b16}{b}\\bigr)-\\|\\widetilde G\\|^2\\\\&\\ge\\ 4N-2N-\\tfrac43N\\ =\\ \\tfrac23N\\end{aligned}",
+      "formula": "\\begin{aligned}\\textcolor{#36495f}{N_0^s}&\\ge\\ \\operatorname{rank}\\textcolor{#36495f}{P_1}\\\\&\\ge\\ 2\\operatorname{tr}\\textcolor{#36495f}{P_1}+4\\operatorname{tr}\\textcolor{#b32b16}{Q'}-4\\textcolor{#b32b16}{b}-\\|\\widetilde G\\|^2\\\\&=\\ 4\\operatorname{tr}\\widetilde G-2\\bigl(\\operatorname{tr}\\textcolor{#36495f}{P_1}+2\\textcolor{#b32b16}{b}\\bigr)-\\|\\widetilde G\\|^2\\\\&\\ge\\ 4N-2N-\\tfrac43N\\ =\\ \\tfrac23N\\end{aligned}",
       "aside": {
         "after": "just like a pair.",
         "ask": "Why not keep all zeros on the line together?",

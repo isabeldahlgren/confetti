@@ -150,7 +150,7 @@ const figuresByKey = Object.create(null)
         </g>
         <g fill="var(--blue)" font-size="21" font-style="italic">
           <path d="M320 65L375 34H468" fill="none" stroke="var(--blue)" stroke-width=".85"/>
-          <text x="478" y="40">critical line</text>
+          <text x="478" y="40">Critical line</text>
         </g>
       </g>
       <g class="mirrors">${mirrors}</g>
@@ -159,9 +159,9 @@ const figuresByKey = Object.create(null)
 
       <g class="tally" fill="var(--ink)">
         <text x="327" y="107" font-size="27">8 · 1 + <tspan class="red">2 · 4</tspan> = 16</text>
-        <text class="gloss" x="327" y="133">two pairs fill the budget</text>
+        <text class="gloss" x="327" y="133">Two pairs fill the budget.</text>
         <text x="327" y="203" font-size="27">6 · 1 + <tspan class="red">3 · 4</tspan> = 18</text>
-        <text class="gloss" x="327" y="229">a third pair is too much</text>
+        <text class="gloss" x="327" y="229">A third pair is too much.</text>
       </g>`
     story.append(art)
     const descriptions=[
@@ -266,28 +266,29 @@ const figuresByKey = Object.create(null)
 
   // ───────────── The parabola x² with its tangents at 1 and 2, the two inequalities behind Lemma 3.2.
   figuresByKey.tangents=section=>{
-    const figure=section.querySelector('.figure'),H=250,X=x=>150+128*x,Y=y=>196-25*y
+    const figure=section.querySelector('.figure'),H=274,X=x=>150+128*x,Y=y=>196-25*y
     const curve=(f,a,b)=>'M'+Array.from({length:81},(_,i)=>{const x=a+(b-a)*i/80;return X(x).toFixed(1)+' '+Y(f(x)).toFixed(1)}).join('L')
     const tag=(x,y,dx,dy,tex,c='')=>`<span class="tag ${c}" style="left:${(X(x)+dx)/6.4}%;top:${(Y(y)+dy)/H*100}%">${math(tex)}</span>`
     const plate=document.createElement('figure');plate.className='tangent'
     plate.innerHTML=`<div class="drawing"><svg viewBox="0 0 640 ${H}" role="img" aria-label="The parabola x squared with its tangent line 2x minus 1 at x equal to 1 and its tangent line 4x minus 4 at x equal to 2. Both lines lie below the parabola.">
         <path class="axis" d="M${X(-.75)} ${Y(0)}H${X(3.25)}M${X(0)} ${Y(-1.4)}V${Y(7.4)}"/>
         <path class="guide" d="M${X(1)} ${Y(0)}V${Y(1)}M${X(2)} ${Y(0)}V${Y(4)}"/>
-        <path class="line" d="M${X(-.2)} ${Y(-1.4)}L${X(3)} ${Y(5)}M${X(.5)} ${Y(-2)}L${X(2.8)} ${Y(7.2)}"/>
+        <path class="line" d="M${X(-.2)} ${Y(-1.4)}L${X(3)} ${Y(5)}"/><path class="line steep" d="M${X(.5)} ${Y(-2)}L${X(2.8)} ${Y(7.2)}"/>
         <path class="curve" d="${curve(x=>x*x,-.75,2.7)}"/>
         <circle class="touch" cx="${X(1)}" cy="${Y(1)}" r="4"/><circle class="touch" cx="${X(2)}" cy="${Y(4)}" r="4"/></svg>
-      ${tag(2.6,6.76,-26,-2,'x^2')}${tag(3,5,38,0,'2x-1')}${tag(.5,-2,50,-4,'4x-4')}${tag(1,0,6,13,'1')}${tag(2,0,0,13,'2')}${tag(3.25,0,11,0,'x')}</div>
+      ${tag(2.6,6.76,-26,-2,'x^2')}${tag(3,5,50,0,'2x-1','shallow')}${tag(.5,-2,57,3,'4x-4','steep')}${tag(1,0,0,16,'1')}${tag(2,0,0,16,'2')}${tag(3.25,0,17,0,'x')}</div>
       <figcaption>Both lines stay below the parabola. They touch it at the eigenvalues of a simple and of a double zero.</figcaption>`
     figure.querySelector('canvas').style.display='none';figure.append(plate)
     const style=document.createElement('style')
     style.textContent=`
-      .tangent{margin:.6em auto .2em;max-width:520px}
+      .tangent{margin:.6em auto .2em;max-width:28em}
       .tangent .drawing{position:relative}.tangent svg{display:block;width:100%;height:auto;overflow:visible}
       .tangent svg *{vector-effect:non-scaling-stroke;fill:none}
       .tangent .axis{stroke:#17160f40;stroke-width:.8}.tangent .guide{stroke:#17160f45;stroke-width:.8;stroke-dasharray:2 4}
-      .tangent .line{stroke:#36495f;stroke-width:1.1}.tangent .curve{stroke:var(--ink);stroke-width:1.7}
-      .tangent svg .touch{fill:var(--rubric)}
+      .tangent .line{stroke:var(--blue);stroke-width:1.15}.tangent .line.steep{stroke:var(--rubric)}.tangent .curve{stroke:var(--ink);stroke-width:1.7}
+      .tangent svg .touch{fill:var(--blue)}.tangent svg .touch:last-child{fill:var(--rubric)}
       .tangent .tag{position:absolute;transform:translate(-50%,-50%);font-size:clamp(12px,1.05vw,15px);line-height:1;white-space:nowrap;color:var(--ink)}
+      .tangent .tag.shallow{color:var(--blue)}.tangent .tag.steep{color:var(--rubric)}
       .tangent figcaption{display:block;padding:0;margin-top:.5em;font-size:.88em;line-height:1.45;color:#4a463d;text-align:center}`
     section.append(style)
     return {}

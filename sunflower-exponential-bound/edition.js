@@ -62,6 +62,12 @@ const edition = {
       "location": "§1 · Theorem 1.1",
       "title": "Exponentially many sets force a sunflower",
       "label": "The theorem",
+      "aside": {
+        "after": "Outside the core their petals are disjoint.",
+        "ask": "See a sunflower",
+        "toy": true,
+        "body": "Take $\\{a,b,c\\}$, $\\{a,d,e\\}$ and $\\{a,f,g\\}$. Every pair meets in exactly $\\{a\\}$. Remove that core and the three petals are $\\{b,c\\}$, $\\{d,e\\}$ and $\\{f,g\\}$."
+      },
       "takeaway": "The base depends on the number of petals, not on the size of the sets.",
       "intro": "In 1960 Erdős and Rado asked how large a family of small sets can be before some of its members must overlap in a regular way [11]. The question reaches beyond set theory, to lower bounds for monotone circuits [24] and to fast matrix multiplication [3].</p><p style=\"margin-top:.8em\">An $r$-sunflower consists of $r$ distinct sets, any two of which meet in the same core. Outside the core their petals are disjoint. Let $M_r(k)$ be the largest number of distinct $k$-element sets with no $r$-sunflower among them.",
       "answer": "<p>For $r\\ge3$ there is a base $B_r$ that depends on the number of petals, but not on $k$ or on the ground set <span class=\"nw\">(Theorem 1.1).</span> Erdős and Rado proved such a bound with an extra factor $k!$. Let us first see where it comes from.</p>",

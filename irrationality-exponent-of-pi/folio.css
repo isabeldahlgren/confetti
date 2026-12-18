@@ -504,8 +504,6 @@ span.gap{display:block;height:.6em}
  .scene.cover .prelude{gap:clamp(14px,3.8vh,36px);padding-top:3vh}
  .scene.cover .titlepage h1{font-size:clamp(25px,7.3vw,36px)}
  .scene.cover .abstract p{font-size:15px;line-height:1.42}
- .scene .plate.panes .engraved text{font-size:18px}
- .scene .plate.panes .engraved .lab{font-size:20px}
 }
 @media(max-width:900px) and (max-height:740px){
  .scene.cover .prelude{gap:12px;padding-top:12px}
@@ -531,5 +529,13 @@ span.gap{display:block;height:.6em}
  .scene.cover .abstract p,.scene .plate.panes .story p{font-size:12px;line-height:1.32}
  .scene .plate.panes .story{flex-shrink:0}
  .scene .plate.panes .engraved{padding:3px 0}
- .scene .plate.panes h2{font-size:18px}
+ .scene .plate.panes h2{font-size:17px}
+ .scene .plate.panes .story{--height:23svh}
+}
+@media(max-width:480px){
+ #top:has(.home) nav{font-size:12px;gap:.62em}
+}
+@media(max-width:365px){
+ #top:has(.home){gap:.4em;padding:0 6px}
+ #top:has(.home) nav{font-size:11px;gap:.32em}
 }

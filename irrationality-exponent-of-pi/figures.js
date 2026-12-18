@@ -2,10 +2,10 @@
 const figuresByKey = Object.create(null)
 
 // ───────────── Figures for “The irrationality exponent of π is 2”.
-// cover:   the Flint–Hills partial sums, whose two big jumps (n = 22, 355) become the exponents of 22/7 and 355/113, and then jumps again.
+// cover: the path to π in the Farey tessellation.
 // curve:   the Taylor polynomials of log(1+t) follow X = log Y to finite order only.
 ;(()=>{
-  const {log10,log,sin,cos,abs,min,max,round,PI}=Math
+  const {log,abs,min,max}=Math
   const NS='http://www.w3.org/2000/svg'
 
   // ───────────── Prelude
@@ -20,56 +20,98 @@ const figuresByKey = Object.create(null)
       pane.prepend(title)
     })
 
-    // Partial sums of 1/(n^3 sin^2 n) up to 10^6, computed here.
-    const x=n=>72+536*log10(n)/6,yS=s=>262-226*s/32,yE=m=>262-226*(m-1.6)/2
-    let S=0,pts=[],lastX=-1,sums={}
-    for(let n=1;n<=1e6;n++){
-      const s=sin(n);S+=1/(n*n*n*s*s)
-      if(n===21||n===22||n===354||n===355)sums[n]=S
-      const X=x(n)
-      if(n<=400||X-lastX>=.4||n===1e6){pts.push([X,yS(S)]);lastX=X}
-    }
-    const stair='M'+pts.map(([a,b],i)=>i?`H${a.toFixed(2)}V${b.toFixed(2)}`:`${a.toFixed(2)} ${b.toFixed(2)}`).join('')
-    // Exponents −log|π−p/q|/log q of the convergents with p ≤ 10^6, computed with 40 digits.
-    const conv=[[22,7,3.429],[333,106,2.014],[355,113,3.202],[103993,33102,2.044],[104348,33215,2.097],[208341,66317,2.056],[312689,99532,2.108],[833719,265381,2.039]]
-    const red=[[22,7,3.429,sums[21],sums[22]],[355,113,3.202,sums[354],sums[355]]]
-    const tick=k=>k?`10<tspan dy="-7" font-size="10">${k}</tspan>`:'1'
+    // Wrap the real line around the disk, fixing π at the top. Decreasing
+    // the scale magnifies a neighbourhood of π without changing adjacency.
     const art=document.createElementNS(NS,'svg')
-    art.setAttribute('viewBox','0 0 640 306');art.setAttribute('role','img');art.classList.add('engraved')
-    art.innerHTML=`
-      <g class="axes">
-        <path d="M72 262H612" />
-        ${[0,1,2,3,4,5,6].map(k=>`<path d="M${x(10**k)} 262v5"/>`).join('')}
-      </g>
-      <g class="ticks" text-anchor="middle">${[0,1,2,3,4,5,6].map(k=>`<text x="${x(10**k)}" y="284">${tick(k)}</text>`).join('')}<text class="var" x="624" y="266" text-anchor="start">n</text></g>
-      <g class="sumaxis">
-        ${[0,10,20,30].map(s=>`<path class="grid" d="M72 ${yS(s)}H612"/><text x="62" y="${yS(s)+5}" text-anchor="end">${s}</text>`).join('')}
-        <text class="axislabel" x="72" y="18">partial sum up to <tspan class="var">n</tspan></text>
-      </g>
-      <g class="expaxis">
-        <path class="grid" d="M72 ${yE(3)}H612"/><path class="grid" d="M72 ${yE(3.5)}H612"/>
-        <path class="two" d="M72 ${yE(2)}H612"/><path class="five" d="M72 ${yE(2.5)}H612"/>
-        <text x="62" y="${yE(2)+5}" text-anchor="end">2</text><text x="62" y="${yE(2.5)+5}" text-anchor="end">5/2</text>
-        <text x="62" y="${yE(3)+5}" text-anchor="end">3</text><text x="62" y="${yE(3.5)+5}" text-anchor="end">3.5</text>
-        <text class="axislabel" x="72" y="18">exponent achieved by <tspan class="var">p</tspan>/<tspan class="var">q</tspan>, placed at <tspan class="var">n</tspan> = <tspan class="var">p</tspan></text>
-        ${conv.filter(c=>c[0]!==22&&c[0]!==355).map(c=>`<circle class="minor" cx="${x(c[0])}" cy="${yE(c[2])}" r="3"/>`).join('')}
-      </g>
-      <path class="stair" d="${stair}"/>
-      <g class="limit"><path d="M${x(1e3)} ${yS(30.3145)}H612"/><text x="610" y="${yS(30.3145)-8}" text-anchor="end">30.3145 at <tspan class="var">n</tspan> = 10<tspan dy="-7" font-size="10">6</tspan></text></g>
-      ${red.map(([n,q,mu,a,b],i)=>`<g class="jump j${i}">
-        <path class="riser" d="M${x(n)} ${yS(a)}V${yS(b)}"/>
-        <circle class="dot" r="5" style="transform:translate(${x(n)}px,${yS(b)}px)"/>
-        <text class="lab sumlab" x="${x(n)+(i?-10:10)}" y="${yS(b)+(i?22:-10)}" text-anchor="${i?'end':'start'}">${n} ≈ ${q}π</text>
-        <text class="lab explab" x="${x(n)+11}" y="${yE(mu)+5}">${n}/${q}</text>
-        <text class="lab endlab" x="${x(n)+(i?-10:10)}" y="${yS(b)+(i?22:-10)}" text-anchor="${i?'end':'start'}">+${i?'24.6':'1.20'}</text>
-      </g>`).join('')}`
+    art.setAttribute('viewBox','0 0 660 462')
+    art.setAttribute('role','img')
+    art.classList.add('engraved')
     story.append(art)
-    const dotsAt=[red.map(([n,,,,b])=>[x(n),yS(b)]),red.map(([n,,mu])=>[x(n),yE(mu)]),red.map(([n,,,,b])=>[x(n),yS(b)])]
     const descriptions=[
-      'Partial sums of the Flint–Hills series for n up to one million, on a logarithmic axis. They jump by 1.20 at n = 22 and by 24.6 at n = 355.',
-      'The same two jumps as dots at the exponents achieved by 22/7 (3.43) and 355/113 (3.20). The later convergents of π lie near 2, below the dashed line at 5/2.',
-      'The partial sums again. After the jump at 355 they settle; at n equal to one million they are 30.3145.'
+      'In the Farey diagram the red triangle joins 3, 4 and their mediant 7/2. The orange triangles lead toward π at the top.',
+      'A closer view of the same path. The mediant of 333/106 and 22/7 is 355/113, just to the right of π.',
+      'Farther along the path, 103993/33102 and 104348/33215 bracket π. Their mediant is 208341/66317.'
     ]
+    const scales=[.36,.00016,5e-10].map(log)
+    const labels=[
+      [[3,1],[4,1],[7,2],[10,3],[13,4],[16,5],[19,6],[22,7],[8,3],[11,4],[14,5],[17,6],[20,7],[23,7],[25,8]],
+      [[333,106],[22,7],[355,113],[688,219],[1043,332],[1398,445],[1753,558],[311,99],[377,120]],
+      [[103993,33102],[104348,33215],[208341,66317],[355,113],[312689,99532],[103638,32989],[104703,33328]]
+    ]
+    const R=193
+    const render=(zoom,stage,opacity)=>{
+      const scale=Math.exp(zoom)
+      const point=(p,q)=>{
+        const angle=2*Math.atan2(p-Math.PI*q,scale*q)
+        return {p,q,angle,x:R*Math.sin(angle),y:-R*Math.cos(angle)}
+      }
+      const coord=a=>a.x.toFixed(2)+' '+a.y.toFixed(2)
+      // The circular arc orthogonal to the boundary is a hyperbolic line.
+      const arc=(a,b)=>{
+        const k=Math.tan((b.angle-a.angle)/2),r=abs(R*k).toFixed(2)
+        return abs(k)>1000?'L'+coord(b):'A'+r+' '+r+' 0 0 '+(k<0?1:0)+' '+coord(b)
+      }
+      const colors=['#112e46','#17465a','#216073','#307a86','#54989b','#80b3ab','#a7cbbd','#d3ded0','#ffd694','#f7a350','#e4703d','#ab301c']
+      const focus=labels[stage][2]
+      const paths=colors.map(()=>''),fine=colors.map(()=>''),narrow=colors.map(()=>'')
+      const cell=(a,b,c,hot)=>{
+        const size=max(Math.hypot(a.x-b.x,a.y-b.y),Math.hypot(a.x-c.x,a.y-c.y),Math.hypot(b.x-c.x,b.y-c.y))
+        const selected=hot&&b.p===focus[0]&&b.q===focus[1]
+        const j=selected?11:hot?(size>260?10:size>90?9:8):max(0,min(7,Math.floor(Math.log2(370/size))))
+        // At the tip of a fan, hundreds of edges can share a pixel.
+        const width=R*min(abs(a.angle-b.angle),abs(c.angle-b.angle))
+        const batch=width<.8?fine:width<4?narrow:paths
+        batch[j]+='M'+coord(a)+arc(a,b)+arc(b,c)+arc(c,a)+'Z'
+      }
+      const left=point(3,1),right=point(4,1),inf=point(1,0)
+      cell(left,right,inf,false)
+      const pending=[[point(-1,0),left,false],[left,right,true],[right,inf,false]]
+      while(pending.length){
+        const [a,b,hot]=pending.pop()
+        if((b.angle-a.angle)*R<5)continue
+        let m=point(a.p+b.p,a.q+b.q)
+        // Adjacent triangles in a narrow fan share one endpoint. Batch
+        // mediants (p+kP)/(q+kQ) while their other ends share a pixel.
+        const [near,far]=m.angle-a.angle<b.angle-m.angle?[a,b]:[b,a]
+        for(let k=2;R*abs(m.angle-near.angle)<.65&&k<=65536;k*=2){
+          const next=point(near.p+k*far.p,near.q+k*far.q)
+          if(R*abs(next.angle-near.angle)>.75||next.angle*near.angle<=0)break
+          m=next
+        }
+        cell(a,m,b,hot)
+        if((m.angle-a.angle)*R>=5)pending.push([a,m,hot&&m.angle>0])
+        if((b.angle-m.angle)*R>=5)pending.push([m,b,hot&&m.angle<0])
+      }
+      const tags=[],boxes=[]
+      const label=([p,q],i)=>{
+        const pt=point(p,q),x=pt.x/R,y=pt.y/R
+        const w=12*max(String(p).length,String(q).length)+4,h=q===1?25:44
+        let u=x*(R+15+w/2),v=y*(R+10+h/2)
+        if(stage===1&&i===1){u=112;v=188}
+        if(stage===1&&i===2){u=94;v=-199}
+        if(stage===2&&i===2){u=-118;v=-198}
+        if(i<3){
+          const endX=u-Math.sign(u)*(w/2+4)
+          if(abs(u-pt.x)>w/2+22)tags.push(`<path d="M${pt.x} ${pt.y}L${endX} ${v}" stroke="#aa5037" fill="none"/>`)
+          tags.push(`<circle cx="${pt.x}" cy="${pt.y}" r="4.3" stroke="var(--paper)" stroke-width="1.5" fill="#ab301c"/>`)
+        }
+        if(abs(v)+h/2>223||abs(u)<32&&v<0||boxes.some(([X,Y,W,H])=>abs(u-X)<(W+w)/2+7&&abs(v-Y)<(H+h)/2+5))return
+        boxes.push([u,v,w,h])
+        tags.push(`<g transform="translate(${u} ${v})" class="${i===2?'target':i<2?'primary':'minor'}">`+
+          (q===1?`<text y="7">${p}</text>`:`<text y="-4">${p}</text><path d="M${-w/2} 1h${w}" stroke="currentColor"/><text y="20">${q}</text>`)+'</g>')
+      }
+      labels[stage].forEach(label)
+      art.innerHTML=`<g transform="translate(330 237)">
+        <circle r="${R}" fill="#b9d1c8"/>
+        ${fine.map((d,i)=>d?'<path d="'+d+'" stroke="'+colors[i]+'" stroke-width=".4" fill="'+colors[i]+'"/>':'').join('')}
+        <g class="tiles" stroke-width=".45" stroke-opacity=".43">${narrow.map((d,i)=>d?'<path d="'+d+'" fill="'+colors[i]+'"/>':'').join('')}</g>
+        <g class="tiles">${paths.map((d,i)=>'<path d="'+d+'" stroke-width="'+(i<3 ? 1.1 : i<6 ? .65 : i<8 ? .35 : 1)+'" fill="'+colors[i]+'"/> ').join('')}</g>
+        <circle r="${R}" stroke="#315361" stroke-width=".8" fill="none"/>
+        <path d="M0 -216V-193" stroke="var(--rubric)" stroke-width="1.5"/>
+        <text class="pi" y="-219">π</text>
+        <g opacity="${opacity}">${tags.join('')}</g>
+      </g>`
+    }
     const dots=document.createElement('div');dots.className='dots'
     const stops=[0,.45,1]
     stops.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`Part ${i+1} of 3`);b.onclick=()=>setCover(p);dots.append(b)})
@@ -83,42 +125,24 @@ const figuresByKey = Object.create(null)
       .plate.panes .story>.on{transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s,visibility 0s}
       .plate.panes .story>.before{transform:translateX(-22%)}.plate.panes .story>.after{transform:translateX(22%)}
       .scene .plate.panes h2{font-size:clamp(22px,min(2.4vw,4.4vh),42px);margin:0;max-width:none;text-align:left;align-self:start}
-      .plate.panes .story{--height:clamp(185px,min(23vw,37vh),410px);--slide:.75s cubic-bezier(.22,.72,.22,1)}
+      .plate.panes .story{--height:clamp(205px,min(34vw,54svh),620px)}
       .plate.panes .story>div{display:grid;grid-template-rows:var(--heading,auto) var(--height) auto;align-content:start}
       .plate.panes .story p{grid-row:3}
       .plate.panes .engraved{grid-area:1/1;align-self:start;width:100%;height:var(--height);margin-top:var(--heading);box-sizing:border-box;padding:1.6vh 0;pointer-events:none;font-family:KaTeX_Main,serif;overflow:visible}
-      .engraved text{fill:var(--ink);font-size:15px}
-      .engraved .var{font-family:KaTeX_Math,serif;font-style:italic}
-      .engraved .ticks text,.engraved .sumaxis text,.engraved .expaxis text{fill:#6d675c;font-size:14px}
-      .engraved .axislabel{font-size:14px}
-      .engraved .axes path{stroke:#17160f66;stroke-width:1;fill:none}
-      .engraved .grid{stroke:#17160f1c;stroke-width:1;fill:none}
-      .engraved .two{stroke:#17160f80;stroke-width:1;fill:none}
-      .engraved .five{stroke:var(--rubric);stroke-width:1;stroke-dasharray:4 4;fill:none;opacity:.7}
-      .engraved .stair{stroke:var(--ink);stroke-width:1.4;fill:none;stroke-linejoin:round}
-      .engraved .riser{stroke:var(--rubric);stroke-width:2.2;fill:none}
-      .engraved .dot{fill:var(--rubric)}
-      .engraved .minor{fill:var(--ink)}
-      .engraved .lab{fill:var(--rubric);font-size:16px}
-      .engraved .limit path{stroke:#17160f80;stroke-width:1;stroke-dasharray:2 4;fill:none}
-      .engraved .limit text{font-size:14px;fill:#4a463d}
-      .engraved .expaxis,.engraved .limit,.engraved .explab,.engraved .endlab{opacity:0}
-      .engraved[data-step="1"] .sumaxis,.engraved[data-step="1"] .sumlab,.engraved[data-step="1"] .riser,.engraved[data-step="2"] .sumlab{opacity:0}
-      .engraved[data-step="1"] .stair{opacity:.07}
-      .engraved[data-step="1"] .expaxis,.engraved[data-step="1"] .explab,.engraved[data-step="2"] .limit,.engraved[data-step="2"] .endlab{opacity:1}
-      @media (prefers-reduced-motion:no-preference){
-        .engraved .dot{transition:transform var(--slide)}
-        .engraved .stair,.engraved .riser,.engraved g,.engraved text{transition:opacity .35s}
-        .engraved[data-step="1"] .expaxis,.engraved[data-step="1"] .explab,.engraved[data-step="2"] .limit,.engraved[data-step="2"] .endlab{transition-delay:.3s}
-      }
+      .engraved .tiles{stroke:var(--paper);stroke-linejoin:round}
+      .scene .plate.panes .engraved text{font-size:20px;text-anchor:middle;fill:currentColor}
+      .scene .plate.panes .engraved .pi{font:italic 26px KaTeX_Math;fill:var(--rubric)}
+      .engraved .minor{color:var(--muted)}
+      .engraved .primary{color:var(--ink)}.engraved .target{color:var(--rubric)}
       .scene .plate.panes .story p{font-size:clamp(15px,min(1.2vw,2.1vh),21px);line-height:1.48}
       .plate.panes .dots{display:flex;gap:2px;margin:1.1em 0 .5em -8px}
       .plate.panes .dots button{padding:8px;line-height:0}
       .plate.panes .dots button:before{content:'';display:block;width:7px;height:7px;border-radius:50%;background:#cdbfa9;transition:background .3s}
       .plate.panes .dots .on:before{background:var(--rubric)}
-      @media (max-width:900px){.plate.panes{justify-content:flex-start}.plate.panes .story{--height:min(46vw,23svh)}.scene .plate.panes h2{font-size:21px}.plate.panes .dots{margin:.4em 0 .2em -8px}}
+      @media(prefers-reduced-motion:reduce){.plate.panes .dots button:before{transition:none}}
+      @media (max-width:900px){.plate.panes{justify-content:flex-start}.plate.panes .story{--height:min(63vw,32svh)}.scene .plate.panes h2{font-size:21px}.plate.panes .dots{margin:.4em 0 .2em -8px}}
       @media (max-width:900px) and (max-height:740px){
-        .plate.panes .story{--height:19svh}
+        .plate.panes .story{--height:min(58vw,26svh)}
         .plate.panes .dots{margin-top:0}
         .scene .plate.panes .story p{font-size:13px;line-height:1.35}
       }
@@ -128,7 +152,7 @@ const figuresByKey = Object.create(null)
     const sizeHeading=()=>story.style.setProperty('--heading',max(...headings.map(h=>h.offsetHeight))+'px')
     const observer=new ResizeObserver(sizeHeading)
     headings.forEach(h=>observer.observe(h))
-    const reds=[...art.querySelectorAll('.dot')]
+    let zoom=scales[0],from,started
     let at=-1
     const turn=by=>{const to=max(0,min(2,at+by));if(to!==at)setCover(stops[to])}
     let down=null,calm=0
@@ -146,13 +170,21 @@ const figuresByKey = Object.create(null)
       if(fresh)turn(e.deltaX>0?1:-1)
     },{passive:false})
     return {paint(now,p){
-      const i=p<.2?0:p<.62?1:2;if(i===at)return
-      at=i
-      art.dataset.step=i
-      art.setAttribute('aria-label',descriptions[i])
-      reds.forEach((c,k)=>{const [a,b]=dotsAt[i][k];c.style.transform=`translate(${a}px,${b}px)`})
-      panes.forEach((el,k)=>{el.classList.toggle('before',k<i);el.classList.toggle('after',k>i)})
-      ;[...dots.children].forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-current',k===i)})
+      const i=p<.2?0:p<.62?1:2
+      if(i!==at){
+        from=zoom
+        started=reduce||at<0?now-2200:now
+        at=i
+        art.dataset.step=i
+        art.setAttribute('aria-label',descriptions[i])
+        panes.forEach((el,k)=>{el.classList.toggle('before',k<i);el.classList.toggle('after',k>i)})
+        ;[...dots.children].forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-current',k===i)})
+      }
+      if(started===null)return
+      const t=min(1,(now-started)/2200),u=t*t*(3-2*t)
+      zoom=from*(1-u)+scales[i]*u
+      render(zoom,i,max(0,1-8*(1-t)))
+      if(t===1)started=null
     }}
   }
 

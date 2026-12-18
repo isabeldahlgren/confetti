@@ -10,23 +10,23 @@ const edition = {
     "page": 1,
     "from": 219.7,
     "to": 267.0,
-    "question": "Does the Flint–Hills series converge?",
-    "context": "Its terms spike whenever n is close to a multiple of π.",
-    "answer": "Yes. Fractions cannot approach π much faster than the pigeonhole principle allows, so the spikes die out.",
+    "question": "How close can a fraction get to $\\pi$?",
+    "context": "Follow the fractions on either side of π.",
+    "answer": "Infinitely many fractions approximate π within 1/q². Any larger exponent leaves only finitely many.",
     "display": "\\mu(\\pi)=2",
     "abstract": "We prove the conjecture that the irrationality exponent of $\\pi$ is $2$. As a consequence, the classical Flint–Hills series $\\sum_{n\\ge1}1/(n^3\\sin^2n)$ converges, with angles in radians.",
     "story": [
       {
-        "title": "Why does the sum jump at $n=355$?",
-        "text": "The $n$th term of the Flint–Hills series is $1/(n^3\\sin^2 n)$. At $n=355$, the angle is so close to $113\\pi$ that a single term takes the sum from $4.81$ to $29.41$. Could an even closer encounter cause a bigger jump?"
+        "title": "How close can a fraction get to $\\pi$?",
+        "text": "Start with $3/1$ and $4/1$, on either side of $\\pi$. Adding the numerators and the denominators gives a fraction between them, $7/2$, and completes the red triangle. Now $\\pi$ lies between $3/1$ and $7/2$, so repeat the step with that pair. Each step adds a triangle to the orange path, which closes in on $\\pi$."
       },
       {
-        "title": "How close is $355/113$ to $\\pi$?",
-        "text": "The error is about $2.7\\cdot10^{-7}$, or $113^{-3.20}$. Each dot shows the exponent its fraction achieves. How high can infinitely many dots reach? Theorem 1.1 says that above any fixed level greater than $2$, there are only finitely many dots. The irrationality exponent is $\\mu(\\pi)=2$."
+        "title": "$355/113$ is surprisingly close.",
+        "text": "At step 22, the pair $333/106$ and $22/7$ gives $355/113$, which agrees with $\\pi$ to six decimal places. Every irrational number has infinitely many fractions $p/q$ with error below $1/q^2$. Here the error is even below $1/q^3$. Does that also happen infinitely often for $\\pi$?"
       },
       {
-        "title": "The Flint–Hills series converges.",
-        "text": "A large jump needs $p/q$ close to $\\pi$. Meiburg proved that if $\\mu(\\pi)<5/2$, the jumps are small enough and rare enough for the series to converge [15]. The paper proves $\\mu(\\pi)=2$, so the series converges (Corollary 1.2)."
+        "title": "No, such luck runs out.",
+        "text": "Further along, $208341/66317$ has error below $1/q^2$ but far above $1/q^3$. For every exponent $\\nu>2$, only finitely many fractions come within $1/q^\\nu$ of $\\pi$ <span class=\"nw\">(Theorem 1.1)</span>. So the critical exponent $\\mu(\\pi)$ is $2$. The best earlier upper bound was about $7.1$."
       }
     ]
   },

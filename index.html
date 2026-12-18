@@ -7,66 +7,46 @@
 <link rel="icon" href="data:,">
 <style>
 @font-face{font-family:Main;src:url(fonts/KaTeX_Main-Regular.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Main;font-style:italic;src:url(fonts/KaTeX_Main-Italic.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Main;font-weight:bold;src:url(fonts/KaTeX_Main-Bold.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Inter;font-weight:100 900;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2');font-display:swap}
 *{box-sizing:border-box}
 :root{--paper:#faf7f0;--ink:#17160f;--rubric:#b32b16;--muted:#6d665a;--hair:#dcd5c6;--sans:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Main,'Latin Modern Roman',Georgia,serif;-webkit-font-smoothing:antialiased}
-main{max-width:42em;margin:auto;padding:clamp(48px,11vh,120px) 24px 64px}
-h1{font-size:2.1em;line-height:1.1;font-weight:normal;margin:0 0 .5em}
-header p{font:14px/1.55 var(--sans);color:var(--muted);margin:0 0 .6em;max-width:36em}
-header{margin-bottom:42px}
-ul{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--hair)}
-li{border-top:1px solid var(--hair);padding:1.25em 0 1.35em}
-h2{font-size:1.18em;line-height:1.25;margin:0 0 .25em;text-wrap:balance}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+main{max-width:720px;margin:auto;padding:clamp(40px,9vh,96px) clamp(20px,4vw,40px) 64px}
+h1{font:normal 40px/1.1 Main,Georgia,serif;margin:0 0 16px}
+header{margin-bottom:36px}
+header p{color:var(--muted);margin:0 0 16px;max-width:39em;text-wrap:pretty}
 p{margin:0}
-.question{font-style:italic;margin:.6em 0 .5em}
-.authors,.source{color:var(--muted);font:13px/1.5 var(--sans)}
-a{color:var(--rubric);text-underline-offset:.18em}
-h2 a{color:inherit;text-decoration:none}
-h2 a:hover{color:var(--rubric);text-decoration:underline;text-decoration-thickness:1px}
-.make{display:inline-block;font:13px/1.5 var(--sans);color:var(--ink);text-decoration:none;margin-top:12px}
-.demo{font-size:13px;color:inherit;text-decoration-color:var(--hair);white-space:nowrap}
-.demo:hover,.make:hover{color:var(--rubric)}
-.credit{color:var(--muted);font:13px/1.5 var(--sans);margin-top:28px}
+a{color:inherit;text-decoration-color:var(--hair);text-underline-offset:.2em}
+a:hover{color:var(--rubric);text-decoration-color:currentColor}
 a:focus-visible{outline:2px dotted var(--rubric);outline-offset:4px}
+.links{display:flex;flex-wrap:wrap;gap:6px 24px}
+.links a{text-decoration:none}
+.folios{margin:0;padding-left:1.1em}
+.folios li{margin:7px 0;padding-left:.2em}
+.folios li::marker{color:var(--muted)}
+.folios li>a{text-decoration:none}
+.folios li>a:hover{text-decoration:underline}
+.folios sup{line-height:0}
+.folios span{color:var(--muted);font-size:13px;margin-left:.4em}
+footer{color:var(--muted);font-size:13px;margin-top:48px}
 </style>
 </head>
 <body>
 <main>
 <header>
 <h1>Confetti!</h1>
-<p>A folio is a paper together with a sequence of short scenes that explain it. Each scene takes one idea, often with a figure or a small example, and sits beside the passage it comes from. Read a folio to get the gist of a paper, or as a companion while you work through the details. <a class="demo" href="polynomial-resnets/folio.html">See the demo</a>.</p>
-<a class="make" href="make.html">Throw your own →</a>
+<p>A folio is a paper together with a sequence of short scenes that explain it. Each scene takes one idea, often with a figure or a small example, and sits beside the passage it comes from. Read a folio to get the gist of a paper, or as a companion while you work through the details. You’re welcome to <a href="make.html#share">post your own folio</a> here.</p>
+<p class="links"><a href="make.html">Throw your own →</a></p>
 </header>
-<ul>
-<li>
-<h2><a href="schanuels-conjecture/folio.html">Schanuel’s conjecture</a></h2>
-<p class="authors">OpenAI</p>
-<p class="question">How independent are z and e<sup>z</sup>?</p>
-<p class="source"><a href="schanuels-conjecture/paper.pdf">Preprint (PDF)</a>, 9 December 2026</p>
-</li>
-<li>
-<h2><a href="irrationality-exponent-of-pi/folio.html">The irrationality exponent of π is 2</a></h2>
-<p class="authors">OpenAI</p>
-<p class="question">How close can a fraction get to π?</p>
-<p class="source"><a href="irrationality-exponent-of-pi/paper.pdf">Preprint (PDF)</a>, 24 September 2026</p>
-</li>
-<li>
-<h2><a href="sunflower-exponential-bound/folio.html">An exponential bound for sunflowers</a></h2>
-<p class="authors">OpenAI</p>
-<p class="question">How many sets before a sunflower must appear?</p>
-<p class="source"><a href="sunflower-exponential-bound/paper.pdf">Preprint (PDF)</a>, 24 November 2026</p>
-</li>
-<li>
-<h2><a href="invariant-subspaces-hilbert/folio.html">A counterexample to the invariant subspace problem on ℓ²</a></h2>
-<p class="authors">Claude (Anthropic)</p>
-<p class="question">Must every bounded linear operator on ℓ² have a nontrivial closed invariant subspace?</p>
-<p class="source"><a href="invariant-subspaces-hilbert/paper.pdf">Preprint (PDF)</a>, 2026</p>
-</li>
+<ul class="folios">
+<!-- folios -->
+<li><a href="schanuels-conjecture/folio.html">Schanuel’s conjecture</a> <span>OpenAI, 2026</span></li>
+<li><a href="irrationality-exponent-of-pi/folio.html">The irrationality exponent of π is 2</a> <span>OpenAI, 2026</span></li>
+<li><a href="sunflower-exponential-bound/folio.html">An exponential bound for sunflowers</a> <span>OpenAI, 2026</span></li>
+<li><a href="invariant-subspaces-hilbert/folio.html">A counterexample to the invariant subspace problem on ℓ²</a> <span>Claude (Anthropic), 2026</span></li>
+<!-- /folios -->
 </ul>
-<footer class="credit">
+<footer>
 <p>The folio format was inspired by <a href="https://thelastboringslide.com">The Last Boring Slide</a>. Comments? <a href="mailto:isabel.dahlgren@gmail.com">Email</a> <a href="https://isabeldahlgren.github.io/">Isabel</a>.</p>
 </footer>
 </main>

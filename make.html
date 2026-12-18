@@ -102,6 +102,16 @@ cp -R folio-skills/skills/create-folio ~/.agents/skills/</pre></div>
 <div class="copy prompt"><pre>Check every scene of this folio against the PDF, and fix any mistakes.</pre></div>
 </div>
 <p>Read the result against the paper yourself too, since mistakes can remain. To fix one, reply with what is wrong, for example “Lemma 3.4 needs d ≥ 2”.</p>
+<h2 id="share">4. Share it</h2>
+<div class="for-app">
+<p>Paste this in the same chat:</p>
+<div class="copy prompt"><pre>Submit this folio to https://github.com/isabeldahlgren/confetti as a pull request, following its CONTRIBUTING.md. Show me before you submit.</pre></div>
+</div>
+<div class="for-cli">
+<p>Run this in the folio’s folder:</p>
+<div class="copy for-claude"><pre>claude "Submit this folio to https://github.com/isabeldahlgren/confetti as a pull request, following its CONTRIBUTING.md. Show me before you submit."</pre></div>
+<div class="copy for-codex"><pre>codex "Submit this folio to https://github.com/isabeldahlgren/confetti as a pull request, following its CONTRIBUTING.md. Show me before you submit."</pre></div>
+</div>
 </main>
 <script>
 const state={tool:'claude',mode:'app'}
@@ -117,6 +127,7 @@ for(const b of buttons)b.onclick=()=>{
  history.replaceState(null,'',hash?'#'+hash:location.pathname)
 }
 onhashchange=()=>{
+ if(location.hash==='#share')return
  const parts=location.hash.slice(1).split('-')
  state.tool=parts.includes('codex')?'codex':'claude';state.mode=parts.includes('cli')?'cli':'app';show()
 }

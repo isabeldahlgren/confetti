@@ -1,5 +1,5 @@
 # Folders listed here are kept in the private repository but never deployed.
-# To publish a folio, delete its line. To show it on the main page, also add it to index.html.
+# To publish a folio, delete its line. To show it on the main page, also give it a folio.json (see CONTRIBUTING.md).
 
 # Paper is under the arXiv non-exclusive licence; needs permission to redistribute.
 /pixel-is-all-you-need

@@ -274,3 +274,82 @@ figuresByKey.spacing=section=>{
     }).join('')).join('')+'</svg>')
   return {}
 }
+
+// Each vertical step adds one term, with angles in radians.
+figuresByKey.partialSums=(section,reduce)=>{
+  const x=n=>36+420*n/1000, y=s=>174-4.6*s
+  const sums=[0]
+  for(let n=1;n<=1000;n++) sums.push(sums[n-1]+1/(n**3*Math.sin(n)**2))
+
+  // Give the vertical step at 355 its own stretch of time.
+  const a=x(355), low=y(sums[354]), high=y(sums[355])
+  const steps=(from,to)=>{
+    let path=`M${x(from)} ${y(sums[from])}`
+    for(let n=from+1;n<=to;n++) path+='H'+x(n).toFixed(2)+'V'+y(sums[n]).toFixed(3)
+    return path
+  }
+  const left=steps(0,354)+'H'+a, right=steps(355,1000)
+  const gain=n=>'+'+(sums[n]-sums[n-1]).toFixed(2)
+  section.querySelector('canvas').outerHTML=`
+    <svg viewBox="0 0 492 206" role="img" aria-label="Flint–Hills partial sums through 1,000 terms. The sum rises by ${gain(355)} at 355 and by ${gain(710)} at 710."
+         style="display:block;width:100%;max-width:560px;margin:0 auto .6em;font:16px KaTeX_Main,serif;fill:var(--muted)">
+      <defs>
+        <linearGradient id="flint-wash" x2="0" y2="1">
+          <stop stop-color="var(--blue)" stop-opacity=".12"/>
+          <stop offset="1" stop-color="var(--blue)" stop-opacity=".015"/>
+        </linearGradient>
+        <clipPath id="flint-reveal"><rect x="36" width="420" height="174"/></clipPath>
+      </defs>
+      ${[0,10,20,30].map(s=>`
+        <path d="M36 ${y(s)}H456" stroke="var(--hair)" stroke-width=".8" ${s?'stroke-dasharray="2 4"':''}/>
+        <text x="26" y="${y(s)+5}" text-anchor="end">${s}</text>`).join('')}
+      ${[0,355,710,1000].map(n=>`
+        <path d="M${x(n)} 174v5" stroke="var(--muted)"/>
+        <text x="${x(n)}" y="197" text-anchor="middle" fill="${n===355?'var(--rubric)':'var(--muted)'}">${n}</text>`).join('')}
+      <g font-family="KaTeX_Math,serif" font-style="italic" fill="var(--ink)">
+        <text x="11" y="16">S<tspan font-size="12" dy="4">N</tspan></text>
+        <text x="471" y="179">N</text>
+      </g>
+      <path d="${left}V174Z ${right}V174H${a}Z" fill="url(#flint-wash)" clip-path="url(#flint-reveal)"/>
+      <g fill="none" stroke="var(--blue)" stroke-width="2.2" stroke-linejoin="round">
+        <path d="${left}" pathLength="1"/>
+        <path d="M${a} ${low}V${high}" stroke="var(--rubric)" stroke-width="3" pathLength="1"/>
+        <path d="${right}" pathLength="1"/>
+      </g>
+      <g class="rise" fill="var(--rubric)">
+        <circle cx="${a}" cy="${low}" r="3.5"/>
+        <circle cx="${a}" cy="${high}" r="3.5"/>
+        <text x="${a+12}" y="${(low+high)/2+6}" font-size="21">${gain(355)}</text>
+      </g>
+      <g class="echo" fill="var(--blue)">
+        <path d="M${x(710)} 24v7" stroke="var(--blue)"/>
+        <text x="${x(710)}" y="19" text-anchor="middle">${gain(710)}</text>
+      </g>
+    </svg>`
+  const svg=section.querySelector('.figure svg')
+  const lines=svg.querySelectorAll('[pathLength]'), wash=svg.querySelector('rect')
+  const rise=svg.querySelector('.rise'), echo=svg.querySelector('.echo')
+  let start=null
+  function draw(ms){
+    const progress=(delay,duration)=>Math.max(0,Math.min(1,(ms-delay)/duration))
+    const climb=progress(1450,750)
+    const stages=[progress(180,1150),climb*climb*(3-2*climb),progress(2600,1700)]
+    lines.forEach((line,i)=>line.setAttribute('stroke-dasharray',stages[i]+' 2'))
+    // The first steps include the climb from zero to S_354.
+    wash.setAttribute('width',Math.max(0,(a-36+174-low)*stages[0]-(174-low))+(456-a)*stages[2])
+    rise.style.opacity=progress(2050,300)
+    echo.style.opacity=progress(3550,300)
+  }
+  return {
+    activate(){
+      if(reduce)return
+      start=performance.now()
+      draw(0)
+    },
+    paint(now){
+      if(start===null)return
+      draw(now-start)
+      if(now-start>=4300)start=null
+    }
+  }
+}

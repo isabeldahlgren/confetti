@@ -542,7 +542,7 @@ function setCover(goal){
 }
 function buildScene(i){
  const [k,page,,loc,title,intro,formula,answer]=chapters[i]
- const el=document.createElement('section');el.className='scene';el.dataset.i=i;el.hidden=true
+ const el=document.createElement('section');el.className='scene';el.dataset.i=i;el.dataset.key=k;el.hidden=true
  const parts=loc.split(' · '),sec=parts[0],what=parts.slice(1).join(' · ')
  el.classList.add('l-'+(layouts[k]||'stack'))
  if(!Object.hasOwn(figuresByKey,k))el.classList.add('textonly')

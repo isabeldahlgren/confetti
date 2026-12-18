@@ -455,6 +455,9 @@ span.gap{display:block;height:.6em}
 /* One size and one measure for running text. */
 .scene:not(.cover)>:is(.equation,.figure){width:100%;max-width:calc(36*clamp(16px,min(1.18vw,2.05vh),21px))}
 .scene:not(.cover)>.text,.scene:not(.cover)>.answer{max-width:36em;font-size:1em;line-height:1.5;color:#24211b;text-wrap:pretty;hanging-punctuation:first}
+.scene[data-key="partialSums"] .text>p{text-wrap:balance}
+.scene[data-key="partialSums"] .answer>p{text-wrap:wrap}
+.scene[data-key="partialSums"] .phrase{display:inline-block}
 .scene:not(.cover)>.answer{margin-top:.75em}.scene:not(.cover)>.answer:first-child{margin-top:0}
 .answer>p{margin:0}.answer>p+p{margin-top:.6em}
 .answer .statement{max-width:none;margin:.95em 0;padding:.1em 0 .1em 1.15em;border-left:2px solid var(--rubric);font-size:1.06em;line-height:1.46}

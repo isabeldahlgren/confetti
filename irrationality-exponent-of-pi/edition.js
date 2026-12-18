@@ -305,9 +305,23 @@ const edition = {
       "answer": "<p><b>The dimension.</b> For an integer $m$ set</p><div class=\"show\">$$K=\\lfloor C^m\\rfloor,\\qquad w_0=B^{-m},\\qquad v_0=2K\\theta^mw_0.$$</div><p>Then $K\\theta^m<1$ and $K(w_0/v_0)\\theta^m=1/2$, as Theorem 2.1 requires. As $m\\to\\infty$, $K/w_0\\le(CB)^m\\to0$ and $m/v_0\\to0$, while $L=\\eta^2(B/A)^m/(2(m+1))\\to\\infty$. Fix $m$ so that these errors are below $\\varepsilon_0/3$ and $cL>2$.</p><p><b>The approximations.</b> Choose $p_1/q_1,\\ldots,p_m/q_m$ one after another, each $q_i$ so large that $w_i=\\lceil\\log q_i\\rceil$ clears the thresholds of Theorem 2.1 and the remaining errors fall below $\\varepsilon_0/3$. This is possible because the denominators are unbounded and the thresholds do not depend on the centers.</p><p><b>The degree.</b> Now $E_{\\mathrm{ar}}+E_{\\mathrm{an}}<\\varepsilon_0<g$ and $cL>2>1+E_{\\mathrm{ar}}+E_{\\mathrm{an}}$. Letting $H\\to\\infty$, Proposition 3.4 gives a contradiction.</p><p>So only finitely many $q$ admit $|\\pi-p/q|\\le q^{-\\nu}$, which is Theorem 1.1. Since zero error is included, $\\pi$ is irrational, and pigeonhole gives $\\mu(\\pi)\\ge2$. Hence $\\mu(\\pi)=2$.<span class=\"qed\">$\\square$</span></p>"
     },
     {
-      "key": "spacing",
+      "key": "partialSums",
       "page": 19,
       "from": 278.1,
+      "to": 343.9,
+      "label": "Partial sums",
+      "location": "§5 · Flint–Hills",
+      "title": "Large terms of the Flint–Hills series",
+      "takeaway": "Theorem 1.1 makes the terms tend to zero; convergence also needs large terms to be rare.",
+      "intro": "It remains to deduce Corollary 1.2 from <span class=\"nw\">Theorem 1.1.</span> The figure shows the first 1,000 partial sums of the Flint–Hills series, with angles in radians:",
+      "formula": "S_N:=\\sum_{n=1}^{N}\\frac{1}{n^3\\sin^2 n}.",
+      "layout": "stack",
+      "answer": "<p>A few terms account for most of the sum. The first $354$ terms add up to only $4.81$, and the term $n=355$ alone raises the sum to $29.41$. The cause is the approximation $355/113$ to $\\pi$. <span class=\"phrase\">Since $|355-113\\pi|\\approx3\\times10^{-5}$,</span> the factor $\\sin^2355$ is about $10^{-9}$.</p><p>At $n=710$ the distance to the nearest multiple of $\\pi$ is twice as large. So $\\sin^2n$ grows by a factor of about $4$ and $n^3$ by a <span class=\"phrase\">factor of $8$,</span> and the term is about $32$ times smaller.</p><p><span class=\"phrase\">Fix $2<\\nu<5/2$</span> and let $q\\pi$ be the multiple of $\\pi$ <span class=\"phrase\">nearest to $n$.</span> <span class=\"phrase\">For large $q$, Theorem 1.1 gives</span> $|n-q\\pi|\\ge q^{1-\\nu}$, so</p><div class=\"show\">$$\\frac1{n^3\\sin^2n}=O(q^{2\\nu-5}).$$</div><p>The negative exponent shows that the terms tend to zero. To prove convergence, we use the spacing of <span class=\"phrase\">$q\\pi$ modulo $1$</span> to show that large&nbsp;terms are&nbsp;rare.</p>"
+    },
+    {
+      "key": "spacing",
+      "page": 19,
+      "from": 345.5,
       "toPage": 20,
       "to": 460.6,
       "label": "The series",

@@ -7,6 +7,7 @@ A collection of folios. A folio is a paper together with a sequence of short sce
 Open `index.html` in a browser, or go straight to a folio:
 
 - [Schanuel’s conjecture](schanuels-conjecture/)
+- [The Euclidean plane is not five-colorable](plane-not-five-colorable/)
 - [The irrationality exponent of π is 2](irrationality-exponent-of-pi/)
 - [An exponential bound for sunflowers](sunflower-exponential-bound/)
 - [A counterexample to the invariant subspace problem on ℓ²](invariant-subspaces-hilbert/)

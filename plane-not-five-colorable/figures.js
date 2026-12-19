@@ -39,21 +39,27 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
     })
     // One unit of length is 1 in both groups, so the points glide into the region at its own scale.
     const c=[-.4714,.7785],line=([a,b],cls='')=>`<path class="${cls}" d="M${n(spot[a][0]-c[0])} ${n(c[1]-spot[a][1])}L${n(spot[b][0]-c[0])} ${n(c[1]-spot[b][1])}"/>`
+    const point=k=>`<circle class="point" style="--c:${shade[k]}" cx="${n(spot[k][0]-c[0])}" cy="${n(c[1]-spot[k][1])}" r=".045"/>`
     const art=document.createElementNS('http://www.w3.org/2000/svg','svg')
     art.setAttribute('viewBox','0 0 640 306')
     art.setAttribute('role','img')
     art.classList.add('spindle')
     art.innerHTML=`
-      <g class="region">
+      <g class="camera"><g class="region">
         <path class="three" fill-rule="evenodd" d="${flower}"/>
         ${corner.map(([x,y])=>`<path class="ray" d="M0 0L${n(2*x)} ${n(-2*y)}"/>`).join('')}
-        ${[0,1,2,3,4,5].map(k=>`<path class="arc" stroke="${k%2?violet:green}" d="${arc(k)}"/>`).join('')}
+        ${[0,1,2,3,4,5].map(k=>`<path class="arc" style="animation-delay:${.16+.085*k}s" stroke="${k%2?violet:green}" d="${arc(k)}"/>`).join('')}
         <circle class="centre" r=".02"/>
       </g>
       <g class="seven">
-        ${edges.map(e=>line(e,'edge')).join('')}${line(['T','uT'],'bad')}
-        ${Object.entries(spot).map(([k,[x,y]])=>`<circle class="point" style="--c:${shade[k]}" cx="${n(x-c[0])}" cy="${n(c[1]-y)}" r=".045"/>`).join('')}
-      </g>`
+        ${edges.slice(0,5).map(e=>line(e,'edge')).join('')}
+        ${line(['T','uT'],'bad')}
+        <g class="hinge">
+          ${edges.slice(5).map(e=>line(e,'edge')).join('')}
+          ${['uA','uB','uT'].map(point).join('')}
+        </g>
+        ${['O','A','B','T'].map(point).join('')}
+      </g></g>`
     story.append(art)
     const descriptions=[
       'Seven points joined by eleven segments of length 1, colored with red, blue and ochre. One segment joins two red points.',
@@ -91,13 +97,20 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
       .spindle[data-step="1"] .seven{transform:translate(108px,153px) scale(74)}
       .spindle[data-step="1"] .point{fill:var(--paper);stroke:var(--ink);r:.06px}
       .spindle[data-step="1"] .bad{stroke:var(--ink);stroke-width:1.3}
-      .spindle[data-step="2"] .region{transform:translate(380.8px,257px) scale(129);opacity:1}
-      .spindle[data-step="2"] .seven{transform:translate(320px,156.6px) scale(129)}
+      .spindle[data-step="2"] .region{opacity:1}
+      .spindle .camera{transform-origin:400px 153px}
+      .spindle[data-step="2"] .camera{transform:translate(-19.2px,104px) scale(${129/74})}
+      .spindle[data-step="2"] .seven{transform:translate(${400+c[0]*74}px,${153-c[1]*74}px) scale(74)}
       .spindle[data-step="2"] .point{r:.052px}
       @media (prefers-reduced-motion:no-preference){
         .spindle .region,.spindle .seven{transition:transform var(--slide),opacity .35s}
         .spindle .point{transition:fill .4s,stroke .4s,r var(--slide)}.spindle .bad{transition:stroke .4s,stroke-width .4s}
-        .spindle[data-step="2"] .point{transition-delay:.45s,.45s,0s}.spindle[data-step="2"] .bad{transition-delay:.9s}
+        .spindle .camera{transition:transform var(--slide)}
+        .spindle[data-step="2"] .camera{transition-delay:.62s}
+        .spindle[data-step="2"] .point{transition-delay:1s,1s,.62s}
+        .spindle[data-step="2"] .bad{transition-delay:1.4s}
+        .spindle[data-step="1"] .arc{animation:trace-sector .45s ease-out backwards}
+        @keyframes trace-sector{from{stroke-dasharray:0 1000}to{stroke-dasharray:120 1000}}
       }
       .scene .plate.panes .story p{font-size:clamp(15px,min(1.2vw,2.1vh),21px);line-height:1.48}
       .plate.panes .dots{display:flex;gap:2px;margin:1.1em 0 .5em -8px}
@@ -133,8 +146,28 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
       const now=performance.now(),fresh=now-calm>180;calm=now
       if(fresh)turnPane(e.deltaX>0?1:-1)
     },{passive:false})
+    // Undo the spindle rotation, then open the copy about the shared vertex.
+    const hinge=art.querySelector('.hinge'),closing=art.querySelector('.bad')
+    const pivot=[spot.O[0]-c[0],c[1]-spot.O[1]]
+    const ease=t=>{t=max(0,min(1,t));return t*t*(3-2*t)}
+    let opening=null
     return {paint(now,p){
-      const i=p<.2?0:p<.62?1:2;if(i===at)return
+      const i=p<.2?0:p<.62?1:2
+      if(at===-1&&i===0&&!reduce)opening=now
+      if(opening!==null){
+        const elapsed=now-opening
+        if(i!==0||elapsed>=2450){
+          hinge.removeAttribute('transform')
+          closing.removeAttribute('transform')
+          opening=null
+        }else{
+          const angle=acos(5/6)*180/PI*(1-ease((elapsed-350)/1450))
+          hinge.setAttribute('transform',`rotate(${angle} ${pivot.join(' ')})`)
+          const x=spot.T[0]-c[0],y=c[1]-spot.T[1]
+          closing.setAttribute('transform',`translate(${x} ${y}) scale(${ease((elapsed-1850)/600)}) translate(${-x} ${-y})`)
+        }
+      }
+      if(i===at)return
       at=i
       art.dataset.step=i
       art.setAttribute('aria-label',descriptions[i])
@@ -160,19 +193,55 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
   }
 
   // Hexagons of circumradius 2/5. The center a+bω has color a+2b modulo 7, as 2−ω generates the sublattice.
-  figuresByKey.history=section=>{
+  figuresByKey.history=(section,reduce)=>{
     const w=612,h=214,u=96,r=.4*u,step=s3*r,o=[306,107]
+    const hex=corner.map(([x,y])=>[n(r*y),n(r*x)]).join('L')
     let cells=''
     for(let b=-6;b<=6;b++)for(let a=-10;a<=10;a++){
       const x=o[0]+step*(a-b/2),y=o[1]-step*b*s3/2
       if(x<-r||x>w+r||y<-r||y>h+r)continue
-      const color=((a+2*b)%7+7)%7,hex=[0,1,2,3,4,5].map(k=>`${n(x+r*sin(k*PI/3))} ${n(y+r*cos(k*PI/3))}`).join('L')
-      cells+=`<path d="M${hex}Z" fill="${color?'none':'#b32b1624'}" stroke="#17160f55" stroke-width=".8"/>`
-      if(x>12&&x<w-12&&y>8&&y<h-8)cells+=`<text x="${n(x)}" y="${n(y+5)}" text-anchor="middle" fill="${color?'#6d665a':red}">${color+1}</text>`
+      const color=((a+2*b)%7+7)%7+1,visible=x>12&&x<w-12&&y>8&&y<h-8
+      cells+=`<g transform="translate(${n(x)} ${n(y)})" data-color="${color}" data-ring="${max(Math.abs(a),Math.abs(b),Math.abs(a-b))}" ${visible?'role="button" tabindex="0" aria-label="Color '+color+'" style="cursor:pointer"':''}>
+        <path d="M${hex}Z" stroke="#17160f55" stroke-width=".8"/>
+        ${visible?'<text y="5" text-anchor="middle" style="user-select:none">'+color+'</text>':''}</g>`
     }
-    drawing(section,w,h,`<svg viewBox="0 0 ${w} ${h}" style="font:15px KaTeX_Main,serif" role="img" aria-label="Regular hexagons numbered 1 to 7. The hexagons with number 1 are tinted. A circle of radius 1 around the center of one of them meets no other hexagon with number 1.">${cells}<circle cx="${o[0]}" cy="${o[1]}" r="${u}" fill="none" stroke="${red}" stroke-width="1.5"/></svg>`,[],
-      'One hexagon is $4/5$ across. Two hexagons of the same color are more than $1$ apart. The circle has radius $1$.')
-    return {}
+    const plate=drawing(section,w,h,`<svg viewBox="0 0 ${w} ${h}" style="font:15px KaTeX_Main,serif" role="group" aria-label="Choose a numbered hexagon to center the unit circle and highlight all hexagons of that color.">${cells}<circle r="${u}" fill="none" stroke="${red}" stroke-width="1.5" pointer-events="none"/></svg>`,[],
+      'Choose a hexagon to move the unit circle. Each hexagon is $4/5$ across. Hexagons of the same color are more than $1$ apart.')
+    const tiles=[...plate.querySelectorAll('g[data-color]')],ring=plate.querySelector('circle')
+    const center=tiles.find(t=>t.dataset.ring==='0')
+    const select=tile=>{
+      const {e:x,f:y}=tile.transform.baseVal.getItem(0).matrix
+      ring.style.transform=`translate(${x}px,${y}px)`
+      for(const t of tiles){
+        const same=t.dataset.color===tile.dataset.color
+        t.firstElementChild.setAttribute('fill',same?'#b32b1624':'transparent')
+        t.setAttribute('fill',same?red:'#6d665a')
+        if(t.hasAttribute('role'))t.setAttribute('aria-pressed',t===tile)
+      }
+    }
+    const finish=()=>plate.getAnimations({subtree:true}).forEach(a=>a.finish())
+    for(const t of tiles)if(t.hasAttribute('role')){
+      const choose=()=>{finish();select(t)}
+      t.onclick=choose
+      t.onkeydown=e=>{
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();choose()}
+      }
+    }
+    return {activate(){
+      finish()
+      ring.style.transition='none'
+      select(center)
+      if(reduce)return
+      for(const t of tiles){
+        const {e:x,f:y}=t.transform.baseVal.getItem(0).matrix
+        t.animate([{transform:`translate(${o[0]+.72*(x-o[0])}px,${o[1]+.72*(y-o[1])}px) scale(.7)`,opacity:0},
+          {transform:`translate(${x}px,${y}px) scale(1)`,opacity:1}],
+          {duration:660,delay:140*t.dataset.ring,fill:'backwards',easing:'cubic-bezier(.2,.7,.2,1)'})
+      }
+      ring.style.transition='transform .55s cubic-bezier(.22,.72,.22,1)'
+      ring.animate([{strokeDasharray:`0 ${2*PI*u}`},{strokeDasharray:`${2*PI*u} ${2*PI*u}`}],
+        {duration:1100,delay:860,fill:'backwards',easing:'ease-in-out'})
+    }}
   }
 
   // A connected set K through x. In polar coordinates around x, the union of the unit disks around the points of K
@@ -181,21 +250,57 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
     const w=560,h=236,u=88,o=[262,122]
     const K=[...Array(81)].map((_,i)=>{const t=i/80;return [.5*t+.035*sin(9*t)*(t<1),.2*t+.06*sin(13*t)*t]})
     const exit=([a,b],f)=>{const p=a*cos(f)+b*sin(f);return p+sqrt(p*p+1-a*a-b*b)}
-    const outer=[],inner=[]
-    for(let i=0;i<=360;i++){
-      const f=i*PI/180,all=K.map(q=>exit(q,f))
-      ;[[outer,max(...all)],[inner,min(...all)]].forEach(([list,r])=>list.push(`${n(o[0]+u*r*cos(f))} ${n(o[1]-u*r*sin(f))}`))
-    }
+    // Cache the envelope of each prefix so dragging backwards also removes its trail.
+    const directions=Array.from({length:360},(_,i)=>i*PI/180)
+    const outer=directions.map(()=>1),inner=outer.slice()
+    const outline=radii=>'M'+radii.map((r,i)=>[n(o[0]+u*r*cos(directions[i])),n(o[1]-u*r*sin(directions[i]))]).join('L')+'Z'
+    const bands=K.map(q=>{
+      directions.forEach((f,i)=>{
+        const r=exit(q,f)
+        outer[i]=max(outer[i],r);inner[i]=min(inner[i],r)
+      })
+      return outline(outer)+outline(inner)
+    })
     const at=([x,y])=>[o[0]+u*x,o[1]-u*y],z=at([1.27,-.06]),end=at(K[80])
-    drawing(section,w,h,`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="A short wiggly curve K leaves x to the right. The region cleared by K is a crescent outside the unit circle around x on the right and a crescent inside it on the left.">
-      <path fill-rule="evenodd" fill="#e9dcc3" stroke="#b7a581" stroke-width=".7" d="M${outer.join('L')}ZM${inner.join('L')}Z"/>
+    const plate=drawing(section,w,h,`<svg viewBox="0 0 ${w} ${h}" style="cursor:ew-resize;touch-action:pan-y" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="80" aria-label="Move the unit circle along K. A short wiggly curve K leaves x to the right. The region cleared by K is a crescent outside the unit circle around x on the right and a crescent inside it on the left.">
+      <path fill-rule="evenodd" fill="#e9dcc3" stroke="#b7a581" stroke-width=".7" class="band"/>
       <circle cx="${o[0]}" cy="${o[1]}" r="${u}" fill="none" stroke="currentColor" stroke-width=".9" stroke-dasharray="2 4"/>
-      <path d="M${o.join(' ')}L${z.join(' ')}M${end.join(' ')}L${z.join(' ')}" stroke="currentColor" stroke-width=".9" fill="none"/>
+      <circle class="sweep" r="${u}" fill="none" stroke="${red}" stroke-width="1.3"/>
+      <path class="distances" d="M${o.join(' ')}L${z.join(' ')}M${end.join(' ')}L${z.join(' ')}" stroke="currentColor" stroke-width=".9" fill="none"/>
       <path d="M${K.map(q=>at(q).map(n).join(' ')).join('L')}" stroke="${red}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="${o[0]}" cy="${o[1]}" r="3.2" fill="currentColor"/><circle cx="${z[0]}" cy="${z[1]}" r="3.2" fill="currentColor"/></svg>`,
+      <circle cx="${o[0]}" cy="${o[1]}" r="3.2" fill="currentColor"/><circle cx="${z[0]}" cy="${z[1]}" r="3.2" fill="currentColor" class="sample"/><circle class="handle" r="5" stroke="#faf7f0" stroke-width="1.5" fill="${red}"/></svg>`,
       [[o[0]-11,o[1]+3,'x'],[z[0]+1,z[1]+14,'z'],[end[0]-10,end[1]-15,'K','red'],[o[0]+54,o[1]+15,'>1'],[end[0]+21,end[1]-9,'<1'],[o[0]+163,o[1]-58,'\\Delta(K)','soft'],[o[0]-118,o[1]+40,'\\Delta(K)','soft']],
-      'The barrier $K$ clears a strip outside the unit circle around $x$ on one side, and a strip inside it on the other.')
-    return {}
+      'Drag the red point along $K$. Its unit circle sweeps out the shaded region $\\Delta(K)$.')
+    const svg=plate.querySelector('svg'),band=svg.querySelector('.band'),sweep=svg.querySelector('.sweep'),handle=svg.querySelector('.handle')
+    const details=plate.querySelectorAll('.distances,.sample,.tag:not(.red)')
+    let index=-1,drag=null
+    const show=i=>{
+      if(index===i)return
+      index=i
+      const [x,y]=at(K[i])
+      band.setAttribute('d',bands[i])
+      for(const el of [sweep,handle])el.setAttribute('transform',`translate(${x} ${y})`)
+      sweep.style.opacity=i===80?'.55':'1'
+      details.forEach(el=>el.style.opacity=i===80?'1':'0')
+      svg.setAttribute('aria-valuenow',i)
+    }
+    const move=e=>{
+      const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()).x
+      show(K.reduce((best,p,i)=>Math.abs(at(p)[0]-x)<Math.abs(at(K[best])[0]-x)?i:best,0))
+    }
+    svg.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0)return
+      drag=e.pointerId;svg.setPointerCapture(drag);move(e)
+    }
+    svg.onpointermove=e=>{if(e.pointerId===drag)move(e)}
+    svg.onlostpointercapture=()=>{drag=null}
+    svg.onkeydown=e=>{
+      const to={ArrowLeft:index-2,ArrowRight:index+2,ArrowDown:index-2,ArrowUp:index+2,Home:0,End:80}
+      if(!Object.hasOwn(to,e.key))return
+      e.stopPropagation();e.preventDefault();show(max(0,min(80,to[e.key])))
+    }
+    show(80)
+    return {activate(){show(80)}}
   }
 
   // The region without X and Y. The reader drags z, and its two arms e and v follow.
